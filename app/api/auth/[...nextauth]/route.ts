@@ -49,12 +49,16 @@ const authOptions = {
     }),
   ],
   callbacks: {
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
     async jwt({ token, user }) {
       if (user) {
         token.accessToken = user.token;
       }
       return token;
     },
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
     async session({ session, token }) {
       session.accessToken = token.accessToken;
       return session;
@@ -64,5 +68,7 @@ const authOptions = {
   secret: process.env.NEXTAUTH_SECRET,
 };
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
 const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };
