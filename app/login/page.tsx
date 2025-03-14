@@ -18,7 +18,7 @@ import Image from "next/image";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 
 const formSchema = z.object({
@@ -27,7 +27,6 @@ const formSchema = z.object({
 });
 
 const LoginPage = () => {
-  const router = useRouter();
   const [error, setError] = useState("");
 
   const form = useForm<z.infer<typeof formSchema>>({
