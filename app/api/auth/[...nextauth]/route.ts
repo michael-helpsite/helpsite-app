@@ -20,8 +20,7 @@ export const authOptions = {
               "Content-Type": "application/json",
               Accept: "application/json",
             },
-            body: JSON.stringify({ user: credentials }),
-            agent: new (require("https").Agent)({ rejectUnauthorized: false }), // Allow self-signed SSL
+            body: JSON.stringify({ user: credentials })
           });
 
           if (!res.ok) {
