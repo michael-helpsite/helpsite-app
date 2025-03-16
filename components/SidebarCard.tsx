@@ -14,30 +14,26 @@ import {
 } from "@/components/ui/sidebar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-const categories = [
-  {
-    title: "General",
-    isActive: true,
-    items: ["Something", "Another Thing"],
-  },
-  {
-    title: "Customizations",
-    isActive: false,
-    items: ["Something", "Another Thing"],
-  },
-];
+interface Category {
+  id: number;
+  title: string;
+}
 
-export default function SidebarCard() {
+interface SidebarCardProps {
+  categories?: Category[];
+  site_articles_count?: number;
+}
+
+export default function SidebarCard({
+  categories = [],
+  site_articles_count = 0,
+}: SidebarCardProps) {
   const [openCategories, setOpenCategories] = useState<{
-    [key: string]: boolean;
-  }>(
-    Object.fromEntries(
-      categories.map((category) => [category.title, category.isActive]),
-    ),
-  );
+    [key: number]: boolean;
+  }>(Object.fromEntries(categories.map((category) => [category.id, false])));
 
-  const toggleCategory = (title: string) => {
-    setOpenCategories((prev) => ({ ...prev, [title]: !prev[title] }));
+  const toggleCategory = (id: number) => {
+    setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   return (
@@ -50,33 +46,29 @@ export default function SidebarCard() {
         {/* All Articles Count */}
         <div className="flex justify-between items-center mb-2">
           <span>All Articles</span>
-          <span className="font-semibold">57</span>
+          <span className="font-semibold">{site_articles_count}</span>
         </div>
 
         {/* Sidebar Menu for Categories */}
         <SidebarMenu>
           {categories.map((category) => (
-            <SidebarMenuItem key={category.title}>
+            <SidebarMenuItem key={category.id}>
               <SidebarMenuButton
-                isActive={openCategories[category.title]}
-                onClick={() => toggleCategory(category.title)}
+                isActive={openCategories[category.id]}
+                onClick={() => toggleCategory(category.id)}
               >
                 {category.title}
-                <ChevronRight
-                  className={`ml-auto transition-transform duration-200 ${
-                    openCategories[category.title] ? "rotate-90" : ""
-                  }`}
-                />
+                <span className="ml-auto px-2 py-0.5 text-xs font-semibold bg-gray-200 text-gray-700 rounded-full">
+                  {category.articles_count}
+                </span>
               </SidebarMenuButton>
-              {openCategories[category.title] && (
+              {openCategories[category.id] && (
                 <SidebarMenuSub>
-                  {category.items.map((item) => (
-                    <SidebarMenuSubItem key={item}>
-                      <SidebarMenuSubButton asChild>
-                        <span>{item}</span>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  ))}
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton asChild>
+                      <span>Example Subcategory</span>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
                 </SidebarMenuSub>
               )}
             </SidebarMenuItem>
