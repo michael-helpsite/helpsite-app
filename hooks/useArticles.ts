@@ -4,7 +4,6 @@ import axios from "axios";
 const API_BASE_URL = "http://helpsite.test:3002/api/v2/sites";
 
 const fetchArticles = async (siteId: string, filters: Record<string, any>) => {
-  // Construct query parameters dynamically
   const params = new URLSearchParams();
 
   Object.entries(filters).forEach(([key, value]) => {
@@ -21,7 +20,6 @@ interface UseArticlesOptions {
   sort?: string;
   status?: string;
   visibility?: string;
-  category_id?: string;
 }
 
 export function useArticles(siteId: string, filters: UseArticlesOptions = {}) {

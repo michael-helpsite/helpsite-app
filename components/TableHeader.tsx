@@ -12,7 +12,7 @@ import { ChevronDown, Check } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 const sortingOptions = [
-  { id: "alphabetical", label: "Alphabetical" },
+  { id: "", label: "Alphabetical" },
   { id: "created_at", label: "Oldest First" },
   { id: "-created_at", label: "Newest First" },
   { id: "-updated_at", label: "Updated Recently" },

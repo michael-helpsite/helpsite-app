@@ -11,9 +11,15 @@ import TableHeader from "@/components/TableHeader";
 
 export default function Page() {
   const { siteId } = useParams(); // Get site ID from the URL
-  const [sort, setSort] = useState("alphabetical"); // Sort State
+  const [sort, setSort] = useState(""); // Sort state
+  const [status, setStatus] = useState(""); // Status state
+  const [visibility, setVisibility] = useState("");
 
-  const { data, error, isLoading } = useArticles(siteId, { sort }); // Pass sort state
+  const { data, error, isLoading } = useArticles(siteId, {
+    sort,
+    status,
+    visibility,
+  }); // Pass status and sort
 
   if (isLoading) {
     return (
@@ -40,6 +46,10 @@ export default function Page() {
         <SidebarCard
           categories={data.categories}
           site_articles_count={data.site_articles_count}
+          status={status}
+          visibility={visibility}
+          setStatus={setStatus} // Pass status handler to Sidebar
+          setVisibility={setVisibility}
         />
       </div>
       <div className="flex flex-1 flex-col gap-4 p-6 rounded-lg">

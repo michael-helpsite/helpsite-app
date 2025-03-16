@@ -3,39 +3,37 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, ChevronRight } from "lucide-react";
+import { Plus } from "lucide-react";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 interface Category {
   id: number;
   title: string;
+  articles_count: number;
 }
 
 interface SidebarCardProps {
   categories?: Category[];
   site_articles_count?: number;
+  setStatus: (status: string) => void;
+  status?: string;
+  visibility?: string;
+  setVisibility: (visibility: string) => void;
 }
 
 export default function SidebarCard({
   categories = [],
   site_articles_count = 0,
+  setStatus,
+  status,
+  visibility,
+  setVisibility,
 }: SidebarCardProps) {
-  const [openCategories, setOpenCategories] = useState<{
-    [key: number]: boolean;
-  }>(Object.fromEntries(categories.map((category) => [category.id, false])));
-
-  const toggleCategory = (id: number) => {
-    setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
   return (
     <Card className="w-72 p-4">
       {/* Categories */}
@@ -43,34 +41,19 @@ export default function SidebarCard({
         <CardTitle>Categories</CardTitle>
       </CardHeader>
       <CardContent>
-        {/* All Articles Count */}
         <div className="flex justify-between items-center mb-2">
           <span>All Articles</span>
           <span className="font-semibold">{site_articles_count}</span>
         </div>
-
-        {/* Sidebar Menu for Categories */}
         <SidebarMenu>
           {categories.map((category) => (
             <SidebarMenuItem key={category.id}>
-              <SidebarMenuButton
-                isActive={openCategories[category.id]}
-                onClick={() => toggleCategory(category.id)}
-              >
+              <SidebarMenuButton>
                 {category.title}
                 <span className="ml-auto px-2 py-0.5 text-xs font-semibold bg-gray-200 text-gray-700 rounded-full">
                   {category.articles_count}
                 </span>
               </SidebarMenuButton>
-              {openCategories[category.id] && (
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton asChild>
-                      <span>Example Subcategory</span>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
-              )}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -81,15 +64,18 @@ export default function SidebarCard({
         </Button>
       </CardContent>
 
-      {/* Status */}
+      {/* Status Filter */}
       <CardHeader>
         <CardTitle>Status</CardTitle>
       </CardHeader>
       <CardContent>
-        <RadioGroup defaultValue="all">
+        <RadioGroup
+          defaultValue={status}
+          onValueChange={(value) => setStatus(value)}
+        >
           <div className="flex flex-col space-y-2">
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="all" /> <span>All</span>
+              <RadioGroupItem value="" /> <span>All</span>
             </label>
             <label className="flex items-center space-x-2">
               <RadioGroupItem value="draft" /> <span>Draft</span>
@@ -106,16 +92,20 @@ export default function SidebarCard({
         <CardTitle>Visibility</CardTitle>
       </CardHeader>
       <CardContent>
-        <RadioGroup defaultValue="all">
+        <RadioGroup
+          defaultValue={visibility}
+          onValueChange={(value) => setVisibility(value)}
+        >
           <div className="flex flex-col space-y-2">
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="all" /> <span>All</span>
+              <RadioGroupItem value="" /> <span>All</span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="standard" /> <span>Standard</span>
+              <RadioGroupItem value="public_visibility" /> <span>Standard</span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="internal" /> <span>Internal</span>
+              <RadioGroupItem value="internal_visibility" />{" "}
+              <span>Internal</span>
             </label>
           </div>
         </RadioGroup>
