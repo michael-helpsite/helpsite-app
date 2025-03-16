@@ -1,22 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { searchClient } from "@algolia/client-search";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 
-const recentSearches = [
-  "Can I create more than one site?",
-  "Will my knowledge base article be more friendly?",
-  "What is HelpSite?",
-];
+// Algolia API Credentials
+const ALGOLIA_APP_ID = "II7E57M576";
+const ALGOLIA_SEARCH_KEY =
+  "ZDJlOWIzMWRjY2I2NjYyODA1MWMwZjk1ZjgwYzY2NWY2ZDg4ODlmMWIwYjU5MDc3OTBlYWIzMzhkMzQ5NDk0ZHRhZ0ZpbHRlcnM9JTVCJTIyc2l0ZV8xJTIyJTVEJnZhbGlkVW50aWw9MTc0MjM4OTc1Mg==";
+const ALGOLIA_INDEX_NAME = "Article_development";
+
+// ✅ Correct way to initialize Algolia
+const client = searchClient(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
 
 export default function SearchBox() {
   const [query, setQuery] = useState("");
-  const [showRecent, setShowRecent] = useState(false);
+  const [results, setResults] = useState<any[]>([]);
+  const [showResults, setShowResults] = useState(false);
 
-  const filteredResults = recentSearches.filter((search) =>
-    search.toLowerCase().includes(query.toLowerCase()),
-  );
+  // Fetch results from Algolia when query changes
+  useEffect(() => {
+    const fetchResults = async () => {
+      if (query.length > 2) {
+        try {
+          const { results } = await client.search({
+            requests: [
+              { indexName: ALGOLIA_INDEX_NAME, query: query, hitsPerPage: 50 },
+            ],
+          });
+
+          const { hits } = results[0];
+
+          setResults(hits);
+          setShowResults(true);
+        } catch (error) {
+          console.error("Algolia search error:", error);
+          setResults([]);
+          setShowResults(false);
+        }
+      } else {
+        setResults([]);
+        setShowResults(false);
+      }
+    };
+
+    fetchResults();
+  }, [query]);
 
   return (
     <div className="relative w-64">
@@ -28,31 +58,30 @@ export default function SearchBox() {
           placeholder="Find an Article..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => setShowRecent(true)}
-          onBlur={() => setTimeout(() => setShowRecent(false), 200)}
+          onFocus={() => setShowResults(true)}
+          onBlur={() => setTimeout(() => setShowResults(false), 200)}
           className="pl-10 pr-4 py-2 border rounded-lg focus:ring focus:ring-blue-300"
         />
       </div>
 
-      {/* Dropdown List for Recent & Search Results */}
-      {showRecent && (
+      {/* Dropdown List for Algolia Search Results */}
+      {showResults && (
         <div className="absolute left-0 mt-2 w-full bg-white shadow-md rounded-lg border z-10">
-          <p className="text-sm text-gray-500 p-2">Recent</p>
-          <ul className="divide-y divide-gray-200">
-            {filteredResults.length > 0 ? (
-              filteredResults.map((search, index) => (
+          {results.length > 0 ? (
+            <ul className="divide-y divide-gray-200">
+              {results.map((hit, index) => (
                 <li
                   key={index}
                   className="p-2 cursor-pointer hover:bg-gray-100"
-                  onMouseDown={() => setQuery(search)}
+                  onMouseDown={() => setQuery(hit.title)}
                 >
-                  {search}
+                  {hit.title}
                 </li>
-              ))
-            ) : (
-              <li className="p-2 text-gray-500 text-sm">No results found</li>
-            )}
-          </ul>
+              ))}
+            </ul>
+          ) : (
+            <p className="p-2 text-gray-500 text-sm">No results found</p>
+          )}
         </div>
       )}
     </div>
