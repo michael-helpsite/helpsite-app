@@ -1,31 +1,28 @@
 "use client";
 
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import SidebarCard from "@/components/SidebarCard";
 import MainContentHeader from "@/components/MainContentHeader";
 import ArticlesTable from "@/components/ArticlesTable";
 import { useArticles } from "@/hooks/useArticles";
 import { Skeleton } from "@/components/ui/skeleton";
+import TableHeader from "@/components/TableHeader";
 
 export default function Page() {
   const { siteId } = useParams(); // Get site ID from the URL
+  const [sort, setSort] = useState("alphabetical"); // Sort State
 
-  const { data, error, isLoading } = useArticles(siteId);
+  const { data, error, isLoading } = useArticles(siteId, { sort }); // Pass sort state
 
   if (isLoading) {
     return (
       <div className="flex gap-4 p-6">
-        {/* Sidebar Section */}
         <div className="w-72 flex-shrink-0">
           <Skeleton className="h-96 w-full rounded-lg" />
         </div>
-
-        {/* Main Content Section */}
         <div className="flex flex-1 flex-col gap-4 p-6 bg-gray-50 rounded-lg">
-          {/* Header Skeleton */}
           <Skeleton className="h-12 w-full rounded-lg" />
-
-          {/* Table Skeleton */}
           <div className="flex flex-col gap-4">
             <Skeleton className="h-8 w-1/2 rounded-lg" />
             <Skeleton className="h-64 w-full rounded-lg" />
@@ -39,20 +36,19 @@ export default function Page() {
 
   return (
     <div className="flex gap-4 p-6">
-      {/* Sidebar Section */}
       <div className="w-72 flex-shrink-0">
         <SidebarCard
           categories={data.categories}
           site_articles_count={data.site_articles_count}
         />
       </div>
-
-      {/* Main Content Section */}
-      <div className="flex flex-1 flex-col gap-4 p-6 bg-gray-50 rounded-lg">
-        {/* Header Section */}
+      <div className="flex flex-1 flex-col gap-4 p-6 rounded-lg">
         <MainContentHeader />
-
-        {/* Grid Content */}
+        <TableHeader
+          articles_count={data.articles_count}
+          sort={sort}
+          setSort={setSort}
+        />
         <ArticlesTable articles={data.articles} />
       </div>
     </div>

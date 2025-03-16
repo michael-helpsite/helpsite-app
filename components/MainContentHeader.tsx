@@ -17,7 +17,6 @@ export default function MainContentHeader() {
         {/* Right: Search Box */}
         <SearchBox />
       </div>
-      <TableHeader />
     </div>
   );
 }
