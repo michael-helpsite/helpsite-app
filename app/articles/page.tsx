@@ -1,8 +1,13 @@
+"use client";
+
+import { useParams } from "next/navigation";
 import SidebarCard from "@/components/SidebarCard";
 import MainContentHeader from "@/components/MainContentHeader";
 import ArticlesTable from "@/components/ArticlesTable";
 
 export default function Page() {
+  const { siteId } = useParams(); // Get site ID from the URL
+
   return (
     <div className="flex gap-4 p-6">
       {/* Sidebar Section */}
