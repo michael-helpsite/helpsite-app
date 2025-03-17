@@ -15,18 +15,20 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
-  password: z.string().min(8, "Password must be at least 8 characters long"),
+  password: z.string().min(6, "Password must be at least 6 characters long"),
 });
 
 const LoginPage = () => {
   const [error, setError] = useState("");
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -46,8 +48,16 @@ const LoginPage = () => {
     if (result?.error) {
       setError("Invalid email or password");
     } else {
-      console.log("Login successful");
-      //router.push("/dashboard"); // Redirect to dashboard after login
+      const session = await getSession();
+
+      if (session?.root_site) {
+        router.push(`/sites/${session.root_site}/articles`);
+      } else {
+        console.error(
+          "Session or root_site is null. Redirecting to a fallback page.",
+        );
+        router.push("/login"); // Or another fallback page
+      }
     }
   };
 
@@ -70,7 +80,10 @@ const LoginPage = () => {
         </p>
 
         {error && (
-          <Alert variant="destructive" className="flex items-center space-x-2 mt-5">
+          <Alert
+            variant="destructive"
+            className="flex items-center space-x-2 mt-5"
+          >
             <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
             <AlertDescription className="flex-1">{error}</AlertDescription>
           </Alert>
