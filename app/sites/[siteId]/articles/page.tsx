@@ -41,7 +41,7 @@ export default function Page() {
   if (error) return <p className="text-red-500">Error loading articles</p>;
 
   return (
-    <div className="flex gap-4 p-6">
+    <div className="flex gap-4 p-4">
       <div className="w-72 flex-shrink-0">
         <SidebarCard
           categories={data.categories}
@@ -52,7 +52,7 @@ export default function Page() {
           setVisibility={setVisibility}
         />
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-6 rounded-lg">
+      <div className="flex flex-1 flex-col">
         <MainContentHeader />
         <TableHeader
           articles_count={data.articles_count}

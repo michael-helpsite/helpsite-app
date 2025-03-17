@@ -1,7 +1,6 @@
 "use client";
 
-import { type LucideIcon } from "lucide-react";
-
+import Image from "next/image";
 import { Collapsible } from "@/components/ui/collapsible";
 import {
   SidebarGroup,
@@ -17,7 +16,7 @@ export function NavMain({
   items: {
     title: string;
     url: string;
-    icon?: LucideIcon;
+    icon?: string; // Use image path instead of LucideIcon
     isActive?: boolean;
     items?: {
       title: string;
@@ -27,7 +26,6 @@ export function NavMain({
 }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <Collapsible
@@ -38,7 +36,17 @@ export function NavMain({
           >
             <SidebarMenuItem>
               <SidebarMenuButton tooltip={item.title}>
-                {item.icon && <item.icon />}
+                {/* Use next/image for optimized icon rendering */}
+                {item.icon && (
+                  <Image
+                    src={item.icon}
+                    alt={item.title}
+                    width={20} // Define width
+                    height={20} // Define height
+                    className="mr-2"
+                    priority // Load icons faster
+                  />
+                )}
                 <span>{item.title}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>

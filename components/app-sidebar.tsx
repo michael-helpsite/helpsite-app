@@ -1,18 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  AudioWaveform,
-  BookOpen,
-  Bot,
-  Command,
-  Frame,
-  GalleryVerticalEnd,
-  Map,
-  PieChart,
-  Settings2,
-  SquareTerminal,
-} from "lucide-react";
+import { AudioWaveform, Command, GalleryVerticalEnd } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
@@ -22,11 +11,17 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import Image from "next/image";
 
-// This is sample data.
+// Sample Data with Image Icons
 const data = {
   user: {
     name: "shadcn",
@@ -35,7 +30,7 @@ const data = {
   },
   teams: [
     {
-      name: "Acme Inc",
+      name: "Company Name",
       logo: GalleryVerticalEnd,
       plan: "Enterprise",
     },
@@ -54,30 +49,30 @@ const data = {
     {
       title: "Analytics",
       url: "#",
-      icon: SquareTerminal,
+      icon: "/images/icons/chart-pie.svg",
       isActive: true,
     },
     {
       title: "Articles",
       url: "#",
-      icon: Bot
+      icon: "/images/icons/book-open.svg",
     },
     {
       title: "Categories",
       url: "#",
-      icon: Bot
+      icon: "/images/icons/folder-open.svg",
     },
   ],
   projects: [
     {
-      name: "Support",
+      title: "Support",
       url: "#",
-      icon: Frame,
+      icon: "/images/icons/lifebuoy.svg",
     },
     {
-      name: "Notifications",
+      title: "Notifications",
       url: "#",
-      icon: PieChart,
+      icon: "/images/icons/bell.svg",
     },
   ],
 };
@@ -85,11 +80,49 @@ const data = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+      <SidebarHeader className="border-b w-full">
+        <SidebarGroup>
+          <SidebarMenu className="flex justify-center items-center">
+            <SidebarMenuItem key={"Logo"}>
+              <SidebarMenuButton asChild>
+                <a href={"Logo"}>
+                  <Image
+                    src={"/images/logos/logo.svg"}
+                    alt={"Logo"}
+                    width={24}
+                    height={24}
+                    priority
+                  />
+                  <span>Helpsite</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarHeader>
       <SidebarContent>
+        <TeamSwitcher teams={data.teams} />
         <NavMain items={data.navMain} />
+        <SidebarGroup>
+          <SidebarGroupLabel>Company</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem key={"Settings"}>
+              <SidebarMenuButton asChild>
+                <a href={"settings"}>
+                  <Image
+                    src={"/images/icons/gear.svg"}
+                    alt={"settings"}
+                    width={20} // Define width
+                    height={20} // Define height
+                    className="mr-2"
+                    priority // Load icons faster
+                  />
+                  <span>Settings</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <NavProjects projects={data.projects} />

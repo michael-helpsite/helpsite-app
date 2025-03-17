@@ -38,7 +38,7 @@ export default function TableHeader({
   };
 
   return (
-    <div className="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm">
+    <div className="flex items-center justify-between bg-white p-4 rounded-lg">
       <span className="text-lg font-semibold">{articles_count} Articles</span>
 
       <DropdownMenu>
