@@ -16,10 +16,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
 import { signIn, getSession } from "next-auth/react";
-import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -29,6 +29,8 @@ const formSchema = z.object({
 const LoginPage = () => {
   const [error, setError] = useState("");
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [message, setMessage] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -61,6 +63,13 @@ const LoginPage = () => {
     }
   };
 
+  useEffect(() => {
+    const msg = searchParams.get("callbackUrl");
+    if (msg) {
+      setMessage("Please login to continue");
+    }
+  }, [searchParams]);
+
   return (
     <div className="min-h-screen flex flex-col justify-center items-center bg-gray-100 p-6 relative">
       <div className="absolute top-6 left-6">
@@ -86,6 +95,16 @@ const LoginPage = () => {
           >
             <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
             <AlertDescription className="flex-1">{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {message && (
+          <Alert
+            variant="destructive"
+            className="flex items-center space-x-2 mb-4"
+          >
+            <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
+            <AlertDescription className="flex-1">{message}</AlertDescription>
           </Alert>
         )}
 
