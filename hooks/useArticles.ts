@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
-
-const API_BASE_URL = "http://helpsite.test:3002/api/v2/sites";
+import api from "@/lib/axios";
 
 const fetchArticles = async (siteId: string, filters: Record<string, any>) => {
   const params = new URLSearchParams();
@@ -10,9 +8,9 @@ const fetchArticles = async (siteId: string, filters: Record<string, any>) => {
     if (value) params.append(key, value.toString());
   });
 
-  const url = `${API_BASE_URL}/${siteId}/articles?${params.toString()}`;
-
-  const { data } = await axios.get(url);
+  const { data } = await api.get(
+    `/api/v2/sites/${siteId}/articles?${params.toString()}`,
+  );
   return data;
 };
 
