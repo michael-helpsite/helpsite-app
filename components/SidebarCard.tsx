@@ -1,15 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, ChevronRight } from "lucide-react";
 import {
-  SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarMenu,
 } from "@/components/ui/sidebar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
 
 interface Category {
   id: number;
@@ -54,12 +61,39 @@ export default function SidebarCard({
         <SidebarMenu>
           {categories.map((category) => (
             <SidebarMenuItem key={category.id}>
-              <SidebarMenuButton>
-                {category.title}
-                <span className="ml-auto px-2 py-0.5 text-xs font-semibold bg-gray-200 text-gray-700 rounded-full">
-                  {category.articles_count}
-                </span>
-              </SidebarMenuButton>
+              {category.subcategories && category.subcategories.length > 0 ? (
+                <Collapsible className="group/collapsible">
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton tooltip={category.title} className="p-0">
+                      <ChevronRight className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                      <span>{category.title}</span>
+                      <span className="ml-auto">{category.articles_count}</span>
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      {category.subcategories.map((subcategory) => (
+                        <SidebarMenuSubItem key={subcategory.id}>
+                          <SidebarMenuSubButton asChild>
+                            <a href="#">
+                              <span>{subcategory.title}</span>
+                              <span className="ml-auto">
+                                {subcategory.articles_count}
+                              </span>
+                            </a>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      ))}
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </Collapsible>
+              ) : (
+                <SidebarMenuButton tooltip={category.title} className="p-0">
+                  <span>{category.title}</span>
+                  <span className="ml-auto">{category.articles_count}</span>
+                </SidebarMenuButton>
+              )}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>

@@ -66,13 +66,13 @@ export default function SearchBox() {
 
       {/* Dropdown List for Algolia Search Results */}
       {showResults && (
-        <div className="absolute left-0 mt-2 w-full bg-white shadow-md rounded-lg border z-10">
+        <div className="absolute left-0 mt-2 w-full bg-white shadow-md rounded-lg border z-10 overflow-hidden">
           {results.length > 0 ? (
             <ul className="divide-y divide-gray-200">
               {results.map((hit, index) => (
                 <li
                   key={index}
-                  className="p-2 cursor-pointer hover:bg-gray-100"
+                  className="p-2 cursor-pointer hover:bg-gray-100 truncate text-sm font-sans font-normal leading-[1.42857] text-[#18181B]"
                   onMouseDown={() => setQuery(hit.title)}
                 >
                   {hit.title}
@@ -80,7 +80,9 @@ export default function SearchBox() {
               ))}
             </ul>
           ) : (
-            <p className="p-2 text-gray-500 text-sm">No results found</p>
+            <p className="p-2 text-gray-500 text-sm truncate font-sans font-normal leading-[1.42857]">
+              No results found
+            </p>
           )}
         </div>
       )}
