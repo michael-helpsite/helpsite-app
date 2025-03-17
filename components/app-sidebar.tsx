@@ -93,7 +93,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     height={24}
                     priority
                   />
-                  <span>Helpsite</span>
+                  <span className="font-public-sans">HelpSite</span>
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>

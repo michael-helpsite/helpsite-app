@@ -7,9 +7,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Check } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
 
 const sortingOptions = [
   { id: "", label: "Alphabetical" },
@@ -43,26 +43,31 @@ export default function TableHeader({
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="flex items-center justify-between gap-2 w-[208px] overflow-hidden text-ellipsis text-[14px] leading-[20px] font-normal text-[#18181B] font-sans"
+          >
             {sortingOptions.find((opt) => opt.id === selectedSort)?.label}
             <ChevronDown className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
-          <div className="px-4 py-2 text-sm font-medium text-gray-500">
+          <div className="px-4 py-2 text-sm font-semibold leading-[20px] text-[#09090B] font-sans">
             Sort
           </div>
-          <Separator className="my-1" />
+          <DropdownMenuSeparator />
           {sortingOptions.map((option) => (
             <DropdownMenuItem
               key={option.id}
               onClick={() => handleSortChange(option.id)}
-              className="flex items-center justify-between"
+              className="flex items-center  gap-2"
             >
-              <span>{option.label}</span>
-              {selectedSort === option.id && (
-                <Check className="h-4 w-4 text-blue-500" />
+              {selectedSort === option.id ? (
+                <Check className="h-4 w-4 " />
+              ) : (
+                <span className="w-4 h-4" />
               )}
+              <span>{option.label}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

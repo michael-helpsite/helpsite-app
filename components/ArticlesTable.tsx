@@ -10,11 +10,11 @@ import {
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import {
-  GripVertical,
-  Globe,
+  GripHorizontal,
   Trash2,
   ExternalLink,
   Pencil,
+  Earth,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -52,14 +52,14 @@ export default function ArticlesTable({ articles }: ArticlesTableProps) {
     {
       id: "drag",
       cell: () => (
-        <GripVertical className="w-4 h-4 cursor-grab text-gray-400" />
+        <GripHorizontal className="w-4 h-4 cursor-grab text-[#18181B]" />
       ),
       enableSorting: false,
     },
     // Globe Icon (Visibility)
     {
       id: "global",
-      cell: () => <Globe className="w-4 h-4 text-gray-400" />,
+      cell: () => <Earth className="w-4 h-4 text-[#09090B]" />,
       enableSorting: false,
     },
     // Article Title + Category + Status (All in One Column)
@@ -72,7 +72,7 @@ export default function ArticlesTable({ articles }: ArticlesTableProps) {
           <div className="flex w-full gap-2">
             {/* Left Side: Article Title & Category */}
             <div className="flex flex-col">
-              <span className="font-medium">{row.title}</span>
+              <span className="text-indigo-500">{row.title}</span>
               <span className="text-sm text-gray-500">
                 {row.category_name || "Uncategorized"}
               </span>
@@ -82,13 +82,13 @@ export default function ArticlesTable({ articles }: ArticlesTableProps) {
               {row.status === "published" ? (
                 <Link
                   href={`/articles/${row.id}`}
-                  className="flex items-center gap-2 px-2 py-1 text-sm rounded-md font-semibold bg-green-100 text-green-800 hover:bg-green-200"
+                  className="flex items-center gap-2 px-2 text-sm rounded-full bg-white border"
                 >
                   View <ExternalLink className="w-4 h-4" />
                 </Link>
               ) : (
-                <span className="flex items-center gap-2 px-2 py-1 text-sm rounded-md font-semibold bg-yellow-100 text-yellow-800">
-                  Draft <Pencil className="w-4 h-4" />
+                <span className="flex items-center gap-2 px-2 text-sm rounded-full bg-[#FB923C] border text-white">
+                  <Pencil className="w-3 h-3" /> Draft
                 </span>
               )}
             </div>
@@ -143,7 +143,15 @@ export default function ArticlesTable({ articles }: ArticlesTableProps) {
                         className="cursor-grab"
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id} className="p-3">
+                          <TableCell
+                            key={cell.id}
+                            className={`p-4 ${
+                              cell.column.id === "drag" ||
+                              cell.column.id === "global"
+                                ? "w-[52px] text-center"
+                                : ""
+                            }`}
+                          >
                             {flexRender(
                               cell.column.columnDef.cell,
                               cell.getContext(),
