@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fetchArticles = async (siteId: string, filters: Record<string, any>) => {
   const params = new URLSearchParams();
 

@@ -35,7 +35,7 @@ interface ArticlesTableProps {
 export default function ArticlesTable({ articles }: ArticlesTableProps) {
   const [tableData, setTableData] = useState(articles);
 
-  // Handle Drag End
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
 

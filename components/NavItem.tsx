@@ -20,7 +20,6 @@ interface NavItemProps {
 
 export function NavItem({
   title,
-  url,
   icon: Icon,
   isActive,
   items,

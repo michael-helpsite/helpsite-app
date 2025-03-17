@@ -16,6 +16,7 @@ const client = searchClient(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
 
 export default function SearchBox() {
   const [query, setQuery] = useState("");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [results, setResults] = useState<any[]>([]);
   const [showResults, setShowResults] = useState(false);
 

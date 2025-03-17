@@ -30,6 +30,7 @@ const authOptions = {
           const user = res.data;
           user.token = token;
           return user;
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
           throw new Error("Login failed. Please check your credentials.");
         }
