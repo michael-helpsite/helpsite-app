@@ -17,7 +17,7 @@ import { z } from "zod";
 import Image from "next/image";
 import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -29,6 +29,7 @@ const formSchema = z.object({
 const LoginPage = () => {
   const [error, setError] = useState("");
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -41,6 +42,9 @@ const LoginPage = () => {
   });
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    setLoading(true);
+    setError("");
+
     const result = await signIn("credentials", {
       email: data.email,
       password: data.password,
@@ -54,10 +58,8 @@ const LoginPage = () => {
 
       if (session?.root_site) {
         router.push(`/sites/${session.root_site}/articles`);
+        setLoading(false);
       } else {
-        console.error(
-          "Session or root_site is null. Redirecting to a fallback page.",
-        );
         router.push("/login"); // Or another fallback page
       }
     }
@@ -66,7 +68,7 @@ const LoginPage = () => {
   useEffect(() => {
     const msg = searchParams.get("callbackUrl");
     if (msg) {
-      setMessage("Please login to continue");
+      setMessage("You need to sign in or sign up before continuing.");
     }
   }, [searchParams]);
 
@@ -101,7 +103,7 @@ const LoginPage = () => {
         {message && (
           <Alert
             variant="destructive"
-            className="flex items-center space-x-2 mb-4"
+            className="flex items-center space-x-2 mb-4 mt-5"
           >
             <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
             <AlertDescription className="flex-1">{message}</AlertDescription>
@@ -146,9 +148,14 @@ const LoginPage = () => {
             />
             <Button
               type="submit"
-              className="w-full bg-blue-500 text-white py-2 rounded-md"
+              className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
+              disabled={loading}
             >
-              Sign in
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                "Sign in"
+              )}
             </Button>
           </form>
         </Form>
