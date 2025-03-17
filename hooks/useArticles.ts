@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const fetchArticles = async (siteId: string, filters: Record<string, any>) => {
+const fetchArticles = async (
+  siteId: string | string[],
+  filters: Record<string, any>,
+) => {
   const params = new URLSearchParams();
 
   Object.entries(filters).forEach(([key, value]) => {
@@ -21,7 +24,10 @@ interface UseArticlesOptions {
   visibility?: string;
 }
 
-export function useArticles(siteId: string, filters: UseArticlesOptions = {}) {
+export function useArticles(
+  siteId: string | string[],
+  filters: UseArticlesOptions = {},
+) {
   return useQuery({
     queryKey: ["articles", siteId, filters],
     queryFn: () => fetchArticles(siteId, filters),

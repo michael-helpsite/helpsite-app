@@ -56,7 +56,9 @@ const LoginPage = () => {
     } else {
       const session = await getSession();
 
+      // @ts-ignore
       if (session?.root_site) {
+        // @ts-ignore
         router.push(`/sites/${session.root_site}/articles`);
         setLoading(false);
       } else {

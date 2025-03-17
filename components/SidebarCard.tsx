@@ -59,7 +59,7 @@ export default function SidebarCard({
           </span>
         </div>
         <SidebarMenu>
-          {categories.map((category) => (
+          {categories.map((category: any) => (
             <SidebarMenuItem key={category.id}>
               {category.subcategories && category.subcategories.length > 0 ? (
                 <Collapsible className="group/collapsible">
@@ -73,7 +73,7 @@ export default function SidebarCard({
 
                   <CollapsibleContent>
                     <SidebarMenuSub>
-                      {category.subcategories.map((subcategory) => (
+                      {category.subcategories.map((subcategory: any) => (
                         <SidebarMenuSubItem key={subcategory.id}>
                           <SidebarMenuSubButton asChild>
                             <a href="#">

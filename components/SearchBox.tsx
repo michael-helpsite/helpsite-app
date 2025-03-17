@@ -31,6 +31,7 @@ export default function SearchBox() {
             ],
           });
 
+          // @ts-ignore
           const { hits } = results[0];
 
           setResults(hits);

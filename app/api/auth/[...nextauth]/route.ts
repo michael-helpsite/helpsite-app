@@ -38,7 +38,7 @@ const authOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user }: any) {
       if (user) {
         token.accessToken = user.token;
         token.full_name = user.full_name;
@@ -46,7 +46,7 @@ const authOptions = {
       }
       return token;
     },
-    async session({ session, token }) {
+    async session({ session, token }: any) {
       session.accessToken = token.accessToken;
       session.full_name = token.full_name;
       session.root_site = token.root_site;
@@ -57,5 +57,6 @@ const authOptions = {
   secret: process.env.NEXTAUTH_SECRET,
 };
 
+// @ts-ignore
 const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };

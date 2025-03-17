@@ -19,7 +19,7 @@ export default function Page() {
     sort,
     status,
     visibility,
-  }); // Pass status and sort
+  });
 
   if (isLoading) {
     return (

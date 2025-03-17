@@ -15,7 +15,9 @@ api.interceptors.request.use(
   async (config) => {
     const session = await getSession();
 
+    // @ts-ignore
     if (session?.accessToken) {
+      // @ts-ignore
       config.headers.Authorization = `Bearer ${session.accessToken}`;
     }
 
