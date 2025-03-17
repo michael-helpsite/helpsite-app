@@ -38,7 +38,7 @@ export function NavProjects({
   const { isMobile } = useSidebar();
 
   return (
-    <SidebarGroup>
+    <SidebarGroup className="p-0">
       <SidebarMenu>
         {projects.map((item) => (
           <SidebarMenuItem key={item.title}>

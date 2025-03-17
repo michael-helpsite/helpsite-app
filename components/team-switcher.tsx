@@ -36,7 +36,7 @@ export function TeamSwitcher({
   }
 
   return (
-    <SidebarMenu>
+    <SidebarMenu className="p-2">
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
