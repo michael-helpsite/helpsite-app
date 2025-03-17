@@ -1,9 +1,9 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import api from "@/lib/axios"; // ✅ Import global Axios instance
+import api from "@/lib/axios";
 
 const authOptions = {
-  debug: true, // Enable debug mode for logging
+  debug: false,
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -13,19 +13,13 @@ const authOptions = {
       },
       async authorize(credentials) {
         try {
-          console.log("Attempting login with:", credentials);
-
-          // Use the global `api.ts` Axios instance
-          const res = await api.post("/signin", { user: credentials });
+          const res = await api.post("/api/login", { user: credentials });
 
           if (!res || !res.data) {
             console.error("Invalid API response");
             throw new Error("Invalid credentials");
           }
 
-          console.log(res.data);
-
-          // Extract JWT token from headers
           const authHeader = res.headers["authorization"];
           if (!authHeader || !authHeader.startsWith("Bearer ")) {
             throw new Error("Missing or invalid Authorization header");
@@ -35,11 +29,8 @@ const authOptions = {
 
           const user = res.data;
           user.token = token;
-
-          console.log("User authenticated:", user);
           return user;
         } catch (error) {
-          console.error("Login error:", error.response?.data || error.message);
           throw new Error("Login failed. Please check your credentials.");
         }
       },
