@@ -53,7 +53,15 @@ const articleSchema = z.object({
   keywords: z.string().optional(),
 });
 
-export default function ArticleForm() {
+interface ArticleFormProps {
+  froala_key?: any;
+  s3_upload_signature?: any;
+}
+
+export default function ArticleForm({
+  froala_key,
+  s3_upload_signature,
+}: ArticleFormProps) {
   const [content, setContent] = useState("");
 
   const { register, handleSubmit, setValue, watch } = useForm({
@@ -68,9 +76,21 @@ export default function ArticleForm() {
     },
   });
 
+  const froalaS3 = {
+    region: 's3',
+    bucket: s3_upload_signature.bucket,
+    keyStart: s3_upload_signature.key_start,
+    params: {
+      acl: s3_upload_signature.acl, // ACL according to Amazon Documentation.
+      AWSAccessKeyId: s3_upload_signature.access_key, // Access Key from Amazon.
+      policy: s3_upload_signature.policy, // Policy string computed in the backend.
+      signature: s3_upload_signature.signature, // Signature computed in the backend.
+    }
+  };
+
   // Froala Editor Config
   const froalaConfig = {
-    key: "9KH3cC4B3B3A2C1C1zPAENHMf1JPQRFZBTBf1WWEPYDbB3H3E2A13A19B7B6C6D3E1==",
+    key: froala_key,
     attribution: false,
     placeholderText: "Start typing...",
     heightMin: 300,
@@ -109,17 +129,10 @@ export default function ArticleForm() {
         buttonsVisible: 2,
       },
     },
-    imageUploadToS3: {
-      region: "s3",
-      bucket: "helpsite-uploads",
-      keyStart: "uploads/",
-      params: {
-        acl: "public-read",
-        AWSAccessKeyId: "AKIAJNES47XMFDQDBIHQ",
-        policy: "YOUR_POLICY_STRING",
-        signature: "YOUR_SIGNATURE",
-      },
-    },
+    imageUploadToS3: froalaS3,
+    videoUploadToS3: froalaS3,
+    fileUploadToS3: froalaS3,
+    videoResponsive: true,
   };
 
   const onSubmit = (data: any) => {

@@ -14,18 +14,16 @@ import {
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/Header";
 import ArticleForm from "@/app/(protected)/sites/[siteId]/articles/new/components/ArticleForm";
+import { useEditorCredentials } from "@/hooks/useEditorCredentials";
 
 export default function Page() {
-  const { siteId } = useParams(); // Get site ID from the URL
-  const [sort, setSort] = useState(""); // Sort state
-  const [status, setStatus] = useState(""); // Status state
-  const [visibility, setVisibility] = useState("");
+  const { siteId } = useParams();
+  const { data, isLoading, error } = useEditorCredentials(siteId);
 
-  const { data, error, isLoading } = useArticles(siteId, {
-    sort,
-    status,
-    visibility,
-  });
+  if (isLoading) return <p>Loading editor credentials...</p>;
+  if (error) return <p>Error fetching credentials</p>;
+
+  console.log(data);
 
   return (
     <>
@@ -57,7 +55,7 @@ export default function Page() {
         </div>
       )}
       {error && <p className="text-red-500">Error loading articles</p>}
-      <ArticleForm />
+      <ArticleForm froala_key={data.froala_key} s3_upload_signature={data.s3_upload_signature}/>
     </>
   );
 }
