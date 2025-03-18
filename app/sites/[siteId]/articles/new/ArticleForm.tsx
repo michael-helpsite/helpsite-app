@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -19,12 +19,26 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
+// Import required Froala CSS & Plugins
 import "froala-editor/css/froala_style.min.css";
 import "froala-editor/css/froala_editor.pkgd.min.css";
 import "froala-editor/js/plugins/align.min.js";
-import "froala-editor/js/plugins/char_counter.min.js";
+import "froala-editor/js/plugins/code_view.min.js";
+import "froala-editor/js/plugins/colors.min.js";
+import "froala-editor/js/plugins/file.min.js";
+import "froala-editor/js/plugins/font_family.min.js";
+import "froala-editor/js/plugins/font_size.min.js";
+import "froala-editor/js/plugins/fullscreen.min.js";
+import "froala-editor/js/plugins/image.min.js";
+import "froala-editor/js/plugins/link.min.js";
+import "froala-editor/js/plugins/lists.min.js";
+import "froala-editor/js/plugins/paragraph_format.min.js";
+import "froala-editor/js/plugins/paragraph_style.min.js";
+import "froala-editor/js/plugins/table.min.js";
+import "froala-editor/js/plugins/video.min.js";
+import "froala-editor/js/plugins/word_paste.min.js";
 
-// Lazy load FroalaEditor for Next.js
+// Lazy load Froala Editor for Next.js
 const FroalaEditorComponent = dynamic(() => import("react-froala-wysiwyg"), {
   ssr: false,
 });
@@ -41,6 +55,7 @@ const articleSchema = z.object({
 
 export default function ArticleForm() {
   const [content, setContent] = useState("");
+
   const { register, handleSubmit, setValue, watch } = useForm({
     resolver: zodResolver(articleSchema),
     defaultValues: {
@@ -53,23 +68,58 @@ export default function ArticleForm() {
     },
   });
 
-  const options = {
-    toolbarButtons: [
-      "bold",
-      "italic",
-      "underline",
-      "alignRight",
-      "alignCenter",
-      "alignLeft",
-      "outdent",
-      "indent",
-      "undo",
-      "redo",
-      "clearFormatting",
-      "selectAll",
-    ],
-    pluginsEnabled: ["align", "charCounter"],
-    charCounterMax: 140,
+  // Froala Editor Config
+  const froalaConfig = {
+    key: "9KH3cC4B3B3A2C1C1zPAENHMf1JPQRFZBTBf1WWEPYDbB3H3E2A13A19B7B6C6D3E1==",
+    attribution: false,
+    placeholderText: "Start typing...",
+    heightMin: 300,
+    charCounterMax: 5000,
+    toolbarButtons: {
+      moreText: {
+        buttons: [
+          "bold",
+          "italic",
+          "underline",
+          "strikeThrough",
+          "textColor",
+          "backgroundColor",
+          "clearFormatting",
+        ],
+        buttonsVisible: 4,
+      },
+      moreParagraph: {
+        buttons: [
+          "alignLeft",
+          "alignCenter",
+          "alignRight",
+          "formatOL",
+          "formatUL",
+          "quote",
+        ],
+        buttonsVisible: 4,
+      },
+      moreRich: {
+        buttons: ["insertLink", "insertImage", "insertVideo", "insertTable"],
+        buttonsVisible: 4,
+      },
+      moreMisc: {
+        buttons: ["fullscreen", "codeView", "html"],
+        align: "right",
+        buttonsVisible: 2,
+      },
+    },
+    imageUploadToS3: {
+      region: "s3",
+      bucket: "helpsite-uploads",
+      keyStart: "uploads/",
+      params: {
+        acl: "public-read",
+        AWSAccessKeyId: "AKIAJNES47XMFDQDBIHQ",
+        policy: "YOUR_POLICY_STRING",
+        signature: "YOUR_SIGNATURE",
+      },
+    },
   };
 
   const onSubmit = (data: any) => {
@@ -86,7 +136,7 @@ export default function ArticleForm() {
             Article Title
           </Label>
           <Input
-            placeholder="E.g., “How do I get started?” or “Getting Started”"
+            placeholder="E.g., 'How do I get started?' or 'Getting Started'"
             {...register("title")}
             className="mt-2 border border-[#E4E4E7] bg-white rounded-md"
           />
@@ -101,7 +151,7 @@ export default function ArticleForm() {
             <FroalaEditorComponent
               tag="textarea"
               model={content}
-              config={options}
+              config={froalaConfig}
               onModelChange={(newContent) => {
                 setContent(newContent);
                 setValue("content", newContent);
