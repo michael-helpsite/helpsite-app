@@ -59,7 +59,7 @@ export default function Page() {
         <ArticleForm
           siteId={siteId}
           froala_key={data.froala_key}
-          s3_upload_signature={data.s3_upload_signature}
+          s3UploadSignature={data.s3_upload_signature}
           categories={categoriesData}
         />
       )}

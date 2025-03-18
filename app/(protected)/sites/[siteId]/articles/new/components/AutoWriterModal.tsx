@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCreateAiDraft } from "@/hooks/useCreateAiDraft"; // API Hook
 import {
   Dialog,
   DialogContent,
@@ -12,29 +16,66 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, Loader2 } from "lucide-react";
 
-export default function AutoWriterModal() {
-  const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [notes, setNotes] = useState("");
+// 🔹 Define Validation Schema
+const autoWriterSchema = z.object({
+  title: z.string().min(5, "Title must be at least 5 characters long"),
+  outline: z.string().min(10, "Outline must be at least 10 characters"),
+});
 
-  const handleGenerate = () => {
-    console.log("Generating article with:", { title, notes });
-    // Implement AI logic here
-    setOpen(false);
+interface AutoWriterModalProps {
+  siteId: number | string;
+  isOpen?: boolean;
+  setDraftContent?: (content: string) => void;
+}
+
+export default function AutoWriterModal({
+  siteId,
+  isOpen,
+  setDraftContent,
+}: AutoWriterModalProps) {
+  const [open, setOpen] = useState(isOpen);
+  const { mutate, isLoading, error } = useCreateAiDraft();
+
+  // 🔹 Initialize Form with react-hook-form & Zod
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(autoWriterSchema),
+    defaultValues: {
+      title: "",
+      outline: "",
+    },
+  });
+
+  // 🔹 Handle Form Submission
+  const onSubmit = (data: z.infer<typeof autoWriterSchema>) => {
+    mutate(
+      { site_id: siteId, ...data },
+      {
+        onSuccess: (result) => {
+          setOpen(false); // ✅ Close Modal
+          reset(); // ✅ Reset Form
+
+          if (result?.html) {
+            setDraftContent(result.html); // ✅ Ensure AI-generated content is set
+          } else {
+            console.warn("No AI-generated content returned.");
+          }
+        },
+        onError: (err) => {
+          console.error("AI Draft Creation Failed:", err);
+        },
+      },
+    );
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          className="bg-white text-[#18181B] border border-[#E4E4E7] rounded-md"
-        >
-          Auto-Writer
-        </Button>
-      </DialogTrigger>
       <DialogContent className="max-w-lg rounded-lg">
         <DialogHeader>
           <DialogTitle className="text-[#18181B] text-lg font-semibold leading-none">
@@ -52,12 +93,20 @@ export default function AutoWriterModal() {
           <label className="text-[#18181B] text-sm font-medium leading-none block">
             Title
           </label>
-          <Input
-            className="mt-2 rounded-md bg-white border border-[#E4E4E7]"
-            placeholder="Enter your article title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+          <Controller
+            name="title"
+            control={control}
+            render={({ field }) => (
+              <Input
+                {...field}
+                className="mt-2 rounded-md bg-white border border-[#E4E4E7]"
+                placeholder="Enter your article title"
+              />
+            )}
           />
+          {errors.title && (
+            <p className="text-red-500 text-xs">{errors.title.message}</p>
+          )}
         </div>
 
         {/* Notes Textarea */}
@@ -65,14 +114,22 @@ export default function AutoWriterModal() {
           <label className="text-[#18181B] text-sm font-medium leading-none block">
             Make a quick list of any key points or rough notes
           </label>
-          <Textarea
-            className="mt-2 rounded-md bg-white border border-[#E4E4E7]"
-            placeholder={
-              "Key point one\nAnother important point\nOne last point"
-            }
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+          <Controller
+            name="outline"
+            control={control}
+            render={({ field }) => (
+              <Textarea
+                {...field}
+                className="mt-2 rounded-md bg-white border border-[#E4E4E7]"
+                placeholder={
+                  "Key point one\nAnother important point\nOne last point"
+                }
+              />
+            )}
           />
+          {errors.outline && (
+            <p className="text-red-500 text-xs">{errors.outline.message}</p>
+          )}
         </div>
 
         {/* Experimental Notice */}
@@ -83,6 +140,13 @@ export default function AutoWriterModal() {
             know how you like it!
           </span>
         </div>
+
+        {/* API Error Message */}
+        {error && (
+          <p className="text-red-500 text-xs mt-2">
+            Error: {error.message || "Something went wrong"}
+          </p>
+        )}
 
         {/* Footer */}
         <DialogFooter className="flex justify-between mt-4">
@@ -95,9 +159,14 @@ export default function AutoWriterModal() {
           </Button>
           <Button
             className="bg-[#3B82F6] text-white rounded-md h-10 px-4"
-            onClick={handleGenerate}
+            onClick={handleSubmit(onSubmit)}
+            disabled={isLoading}
           >
-            Generate Article
+            {isLoading ? (
+              <Loader2 className="animate-spin h-4 w-4" />
+            ) : (
+              "Generate Article"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,8 +18,34 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Fragment } from "react";
+import { Sparkles } from "lucide-react";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
+import { useRouter } from "next/navigation";
+import AutoWriterModal from "./AutoWriterModal";
+
+// Import required Froala CSS & Plugins
+import "froala-editor/css/froala_style.min.css";
+import "froala-editor/css/froala_editor.pkgd.min.css";
+import "froala-editor/js/plugins/align.min.js";
+import "froala-editor/js/plugins/code_view.min.js";
+import "froala-editor/js/plugins/colors.min.js";
+import "froala-editor/js/plugins/file.min.js";
+import "froala-editor/js/plugins/font_family.min.js";
+import "froala-editor/js/plugins/font_size.min.js";
+import "froala-editor/js/plugins/fullscreen.min.js";
+import "froala-editor/js/plugins/image.min.js";
+import "froala-editor/js/plugins/link.min.js";
+import "froala-editor/js/plugins/lists.min.js";
+import "froala-editor/js/plugins/paragraph_format.min.js";
+import "froala-editor/js/plugins/paragraph_style.min.js";
+import "froala-editor/js/plugins/table.min.js";
+import "froala-editor/js/plugins/video.min.js";
+import "froala-editor/js/plugins/word_paste.min.js";
+import dynamic from "next/dynamic";
+
+const FroalaEditor = dynamic(() => import("react-froala-wysiwyg"), {
+  ssr: false,
+});
 
 // ✅ Define validation schema
 const articleSchema = z.object({
@@ -33,17 +59,80 @@ const articleSchema = z.object({
 
 interface ArticleFormProps {
   froala_key?: string;
-  s3_upload_signature?: any;
+  s3UploadSignature?: any;
   categories?: any[];
   siteId?: string | string[];
 }
 
 export default function ArticleForm({
   froala_key,
-  s3_upload_signature,
+  s3UploadSignature,
   categories = [],
   siteId,
 }: ArticleFormProps) {
+  const router = useRouter();
+  const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
+  const [aiContent, setAiContent] = useState("");
+  const editorRef = useRef(null);
+
+  const froalaS3 = {
+    region: "s3",
+    bucket: s3UploadSignature.bucket,
+    keyStart: s3UploadSignature.key_start,
+    params: {
+      acl: s3UploadSignature.acl,
+      AWSAccessKeyId: s3UploadSignature.access_key,
+      policy: s3UploadSignature.policy,
+      signature: s3UploadSignature.signature,
+    },
+  };
+
+  const froalaConfig = {
+    key: froala_key,
+    attribution: false,
+    placeholderText: "Start typing...",
+    heightMin: 300,
+    charCounterMax: 5000,
+    toolbarButtons: {
+      moreText: {
+        buttons: [
+          "bold",
+          "italic",
+          "underline",
+          "strikeThrough",
+          "textColor",
+          "backgroundColor",
+          "clearFormatting",
+        ],
+        buttonsVisible: 4,
+      },
+      moreParagraph: {
+        buttons: [
+          "alignLeft",
+          "alignCenter",
+          "alignRight",
+          "formatOL",
+          "formatUL",
+          "quote",
+        ],
+        buttonsVisible: 4,
+      },
+      moreRich: {
+        buttons: ["insertLink", "insertImage", "insertVideo", "insertTable"],
+        buttonsVisible: 4,
+      },
+      moreMisc: {
+        buttons: ["fullscreen", "codeView", "html"],
+        align: "right",
+        buttonsVisible: 2,
+      },
+    },
+    imageUploadToS3: froalaS3,
+    videoUploadToS3: froalaS3,
+    fileUploadToS3: froalaS3,
+    videoResponsive: true,
+  };
+
   const {
     control,
     handleSubmit,
@@ -66,8 +155,7 @@ export default function ArticleForm({
   const onSubmit = (data: any) => {
     mutate(data, {
       onSuccess: () => {
-        console.log("Article saved successfully!");
-        // router.push(`/sites/${siteId}/articles`);
+        router.push(`/sites/${siteId}/articles`);
       },
       onError: (error) => {
         console.error("Failed to save article", error);
@@ -102,18 +190,43 @@ export default function ArticleForm({
 
         {/* Froala Editor */}
         <div>
-          <Label className="text-[#18181B] text-sm font-medium leading-none">
-            Answer / Text
-          </Label>
+          <div className="flex justify-between">
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              Answer / Text
+            </Label>
+            <div className="ml-4">
+              <Button
+                variant="outline"
+                type="button"
+                className="flex items-center gap-2 text-indigo-600 border-indigo-500 hover:bg-indigo-100"
+                onClick={() => {
+                  setIsAutoWriterOpen(true);
+                }}
+              >
+                <Sparkles className="h-4 w-4 text-indigo-600" />
+                Auto-Write Article (Beta)
+              </Button>
+            </div>
+          </div>
           <Controller
             name="content"
             control={control}
             render={({ field }) => (
-              <FroalaEditorComponent
-                value={field.value}
-                onChange={field.onChange}
-                froalaKey={froala_key}
-                s3UploadSignature={s3_upload_signature}
+              <FroalaEditor
+                tag="textarea"
+                model={field.value}
+                config={{
+                  ...froalaConfig,
+                  events: {
+                    initialized: function () {
+                      editorRef.current = this;
+                    },
+                    contentChanged: function () {
+                      setValue("content", this.html.get());
+                    },
+                  },
+                }}
+                onModelChange={(newContent) => field.onChange(newContent)}
               />
             )}
           />
@@ -208,16 +321,25 @@ export default function ArticleForm({
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((category) => (
-                      <Fragment key={category.id}>
-                        <SelectItem value={category.id.toString()}>
+                      <>
+                        {/* Parent Category */}
+                        <SelectItem
+                          key={`parent-${category.id}`}
+                          value={category.id.toString()}
+                        >
                           {category.title}
                         </SelectItem>
+
+                        {/* Subcategories - Ensure unique keys */}
                         {category.subcategories?.map((sub) => (
-                          <SelectItem key={sub.id} value={sub.id.toString()}>
+                          <SelectItem
+                            key={`sub-${sub.id}`}
+                            value={sub.id.toString()}
+                          >
                             - {sub.title}
                           </SelectItem>
                         ))}
-                      </Fragment>
+                      </>
                     ))}
                   </SelectContent>
                 </Select>
@@ -244,6 +366,17 @@ export default function ArticleForm({
           </div>
         </CardContent>
       </Card>
+
+      {isAutoWriterOpen && (
+        <AutoWriterModal
+          siteId={siteId}
+          isOpen={isAutoWriterOpen}
+          onClose={() => setIsAutoWriterOpen(false)}
+          setDraftContent={(content: string) => {
+            editorRef.current.html.insert(content);
+          }}
+        />
+      )}
     </form>
   );
 }
