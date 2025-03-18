@@ -8,6 +8,15 @@ import ArticlesTable from "@/components/ArticlesTable";
 import { useArticles } from "@/hooks/useArticles";
 import { Skeleton } from "@/components/ui/skeleton";
 import TableHeader from "@/components/TableHeader";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import Header from "@/components/Header";
 
 export default function Page() {
   const { siteId } = useParams(); // Get site ID from the URL
@@ -41,26 +50,37 @@ export default function Page() {
   if (error) return <p className="text-red-500">Error loading articles</p>;
 
   return (
-    <div className="flex gap-4 p-4">
-      <div className="w-72 flex-shrink-0">
-        <SidebarCard
-          categories={data.categories}
-          site_articles_count={data.site_articles_count}
-          status={status}
-          visibility={visibility}
-          setStatus={setStatus} // Pass status handler to Sidebar
-          setVisibility={setVisibility}
-        />
+    <>
+      <Header>
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbPage>Articles</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </Header>
+      <div className="flex gap-4 p-4">
+        <div className="w-72 flex-shrink-0">
+          <SidebarCard
+            categories={data.categories}
+            site_articles_count={data.site_articles_count}
+            status={status}
+            visibility={visibility}
+            setStatus={setStatus} // Pass status handler to Sidebar
+            setVisibility={setVisibility}
+          />
+        </div>
+        <div className="flex flex-1 flex-col">
+          <MainContentHeader siteId={siteId} />
+          <TableHeader
+            articles_count={data.articles_count}
+            sort={sort}
+            setSort={setSort}
+          />
+          <ArticlesTable articles={data.articles} />
+        </div>
       </div>
-      <div className="flex flex-1 flex-col">
-        <MainContentHeader siteId={siteId}/>
-        <TableHeader
-          articles_count={data.articles_count}
-          sort={sort}
-          setSort={setSort}
-        />
-        <ArticlesTable articles={data.articles} />
-      </div>
-    </div>
+    </>
   );
 }

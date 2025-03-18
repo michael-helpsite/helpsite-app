@@ -23,15 +23,15 @@ export default function Page() {
   if (isLoading) return <p>Loading editor credentials...</p>;
   if (error) return <p>Error fetching credentials</p>;
 
-  console.log(data, categoriesData);
-
   return (
     <>
       <Header>
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Articles</BreadcrumbLink>
+              <BreadcrumbLink href={`/sites/${siteId}/articles`}>
+                Articles
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>

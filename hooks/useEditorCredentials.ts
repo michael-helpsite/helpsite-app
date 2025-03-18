@@ -10,6 +10,6 @@ export function useEditorCredentials(siteId: string | string[]) {
   return useQuery({
     queryKey: ["editor-credentials", siteId],
     queryFn: () => fetchEditorCredentials(siteId),
-    staleTime: 5 * 60 * 1000, // Cache credentials for 5 minutes
+    staleTime: 86_400_000,
   });
 }

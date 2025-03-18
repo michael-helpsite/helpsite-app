@@ -198,12 +198,10 @@ export default function ArticleForm({
               <Button
                 variant="outline"
                 type="button"
-                className="flex items-center gap-2 text-indigo-600 border-indigo-500 hover:bg-indigo-100"
-                onClick={() => {
-                  setIsAutoWriterOpen(true);
-                }}
+                className="flex items-center gap-2 border-none border-green-500 text-green-500 hover:bg-green-100 font-semibold text-sm leading-[20px] px-4 py-2 rounded-md"
+                onClick={() => setIsAutoWriterOpen(true)}
               >
-                <Sparkles className="h-4 w-4 text-indigo-600" />
+                <Sparkles className="h-4 w-4 text-green-500" />
                 Auto-Write Article (Beta)
               </Button>
             </div>
