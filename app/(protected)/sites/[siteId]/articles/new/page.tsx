@@ -11,7 +11,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/Header";
-import ArticleForm from "@/app/(protected)/sites/[siteId]/articles/new/components/ArticleForm";
+import ArticleForm from "@/components/articles/ArticleForm";
 import { useEditorCredentials } from "@/hooks/useEditorCredentials";
 import { useCategories } from "@/hooks/useCategories";
 

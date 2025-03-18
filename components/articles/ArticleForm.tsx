@@ -4,7 +4,6 @@ import { useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import FroalaEditorComponent from "./FroalaEditorComponent";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +20,7 @@ import {
 import { Sparkles } from "lucide-react";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
-import AutoWriterModal from "./AutoWriterModal";
+import AutoWriterModal from "@/components/articles/AutoWriterModal";
 
 // Import required Froala CSS & Plugins
 import "froala-editor/css/froala_style.min.css";
