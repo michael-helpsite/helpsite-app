@@ -11,10 +11,8 @@ import TableHeader from "@/components/TableHeader";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
-  BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/Header";
 
@@ -23,11 +21,13 @@ export default function Page() {
   const [sort, setSort] = useState(""); // Sort state
   const [status, setStatus] = useState(""); // Status state
   const [visibility, setVisibility] = useState("");
+  const [categoryId, setCategoryId] = useState("");
 
   const { data, error, isLoading } = useArticles(siteId, {
     sort,
     status,
     visibility,
+    category_id: categoryId,
   });
 
   if (isLoading) {
@@ -69,6 +69,7 @@ export default function Page() {
             visibility={visibility}
             setStatus={setStatus} // Pass status handler to Sidebar
             setVisibility={setVisibility}
+            setCategoryId={setCategoryId}
           />
         </div>
         <div className="flex flex-1 flex-col">
@@ -78,7 +79,7 @@ export default function Page() {
             sort={sort}
             setSort={setSort}
           />
-          <ArticlesTable articles={data.articles} />
+          <ArticlesTable siteId={siteId} articles={data.articles} />
         </div>
       </div>
     </>

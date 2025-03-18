@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-interface AlertDialogProps {
+interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmText?: string;
@@ -20,18 +20,20 @@ interface AlertDialogProps {
   triggerText?: string;
 }
 
-export default function AlertDialogComponent({
+export default function ConfirmDialog({
   title,
   description,
   confirmText = "Confirm",
   cancelText = "Cancel",
   onConfirm,
   triggerText = "Show Dialog",
-}: AlertDialogProps) {
+}: ConfirmDialogProps) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">{triggerText}</Button>
+        <Button variant="outline" className="border-none">
+          {triggerText}
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

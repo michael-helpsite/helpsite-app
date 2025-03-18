@@ -18,6 +18,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { useDeleteArticle } from "@/hooks/useDeleteArticle";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface Article {
   id: number;
@@ -30,10 +33,16 @@ interface Article {
 
 interface ArticlesTableProps {
   articles: Article[];
+  siteId?: string | string[];
 }
 
-export default function ArticlesTable({ articles }: ArticlesTableProps) {
+export default function ArticlesTable({
+  articles,
+  siteId,
+}: ArticlesTableProps) {
+  const queryClient = useQueryClient();
   const [tableData, setTableData] = useState(articles);
+  const { mutate, isLoading } = useDeleteArticle(siteId);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleDragEnd = (result: any) => {
@@ -44,6 +53,20 @@ export default function ArticlesTable({ articles }: ArticlesTableProps) {
     items.splice(result.destination.index, 0, reorderedItem);
 
     setTableData(items);
+  };
+
+  const handleDelete = (articleId: number) => {
+    mutate(
+      { siteId, articleId },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries(["articles", siteId]);
+        },
+        onError: (error) => {
+          console.error("Failed to save article", error);
+        },
+      },
+    );
   };
 
   // Define Table Columns
@@ -99,14 +122,26 @@ export default function ArticlesTable({ articles }: ArticlesTableProps) {
     // Delete Button
     {
       id: "actions",
-      cell: () => (
-        <Button
-          size="icon"
-          className="bg-[#DC2626] text-white hover:bg-red-700"
-        >
-          <Trash2 className="w-4 h-4" />
-        </Button>
-      ),
+      cell: (info) => {
+        const row = info.row.original;
+        return (
+          <ConfirmDialog
+            title="Delete Article?"
+            description={`Are you sure you want to delete "${row.title}"? This action cannot be undone.`}
+            confirmText="Delete"
+            cancelText="Cancel"
+            onConfirm={() => handleDelete(row.id)}
+            triggerText={
+              <Button
+                size="icon"
+                className="bg-[#DC2626] text-white hover:bg-red-700"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            }
+          />
+        );
+      },
       enableSorting: false,
     },
   ];

@@ -22,6 +22,7 @@ interface UseArticlesOptions {
   sort?: string;
   status?: string;
   visibility?: string;
+  category_id?: string;
 }
 
 export function useArticles(

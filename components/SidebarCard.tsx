@@ -22,6 +22,7 @@ interface Category {
   id: number;
   title: string;
   articles_count: number;
+  subcategories?: Category[];
 }
 
 interface SidebarCardProps {
@@ -31,6 +32,7 @@ interface SidebarCardProps {
   status?: string;
   visibility?: string;
   setVisibility: (visibility: string) => void;
+  setCategoryId: (categoryId: number) => void; // ✅ Added category handler
 }
 
 export default function SidebarCard({
@@ -40,31 +42,36 @@ export default function SidebarCard({
   status,
   visibility,
   setVisibility,
+  setCategoryId,
 }: SidebarCardProps) {
   return (
     <Card className="w-72 rounded-md border border-[#E4E4E7] bg-white shadow-none">
       {/* Categories */}
       <CardHeader>
-        <CardTitle className="overflow-hidden text-[#18181B] text-ellipsis font-sans text-sm font-medium leading-none ">
+        <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none">
           Categories
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex justify-between items-center mb-2">
-          <span className="overflow-hidden text-[#3F3F46] text-ellipsis font-sans text-sm font-normal leading-none">
+          <span className="overflow-hidden text-[#3F3F46] text-sm font-normal">
             All Articles
           </span>
-          <span className="overflow-hidden text-[#3F3F46] text-ellipsis font-sans text-sm font-normal leading-none">
+          <span className="text-[#3F3F46] text-sm font-normal">
             {site_articles_count}
           </span>
         </div>
         <SidebarMenu>
-          {categories.map((category: any) => (
+          {categories.map((category: Category) => (
             <SidebarMenuItem key={category.id}>
               {category.subcategories && category.subcategories.length > 0 ? (
                 <Collapsible className="group/collapsible">
                   <CollapsibleTrigger asChild>
-                    <SidebarMenuButton tooltip={category.title} className="p-0">
+                    <SidebarMenuButton
+                      tooltip={category.title}
+                      className="p-0"
+                      onClick={() => setCategoryId(category.id)} // ✅ Set category on click
+                    >
                       <ChevronRight className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
                       <span>{category.title}</span>
                       <span className="ml-auto">{category.articles_count}</span>
@@ -73,11 +80,14 @@ export default function SidebarCard({
 
                   <CollapsibleContent>
                     <SidebarMenuSub>
-                      {category.subcategories.map((subcategory: any) => (
+                      {category.subcategories.map((subcategory) => (
                         <SidebarMenuSubItem key={subcategory.id}>
-                          <SidebarMenuSubButton asChild>
+                          <SidebarMenuSubButton
+                            asChild
+                            onClick={() => setCategoryId(subcategory.id)} // ✅ Set subcategory on click
+                          >
                             <a href="#">
-                              <span>{subcategory.title}</span>
+                              <span>- {subcategory.title}</span>
                               <span className="ml-auto">
                                 {subcategory.articles_count}
                               </span>
@@ -89,7 +99,11 @@ export default function SidebarCard({
                   </CollapsibleContent>
                 </Collapsible>
               ) : (
-                <SidebarMenuButton tooltip={category.title} className="p-0">
+                <SidebarMenuButton
+                  tooltip={category.title}
+                  className="p-0"
+                  onClick={() => setCategoryId(category.id)} // ✅ Set category on click
+                >
                   <span>{category.title}</span>
                   <span className="ml-auto">{category.articles_count}</span>
                 </SidebarMenuButton>
@@ -106,7 +120,7 @@ export default function SidebarCard({
 
       {/* Status Filter */}
       <CardHeader>
-        <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none">
+        <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Status
         </CardTitle>
       </CardHeader>
@@ -117,29 +131,16 @@ export default function SidebarCard({
         >
           <div className="flex flex-col space-y-2">
             <label className="flex items-center space-x-2">
-              <RadioGroupItem
-                value=""
-                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-              />
-              <span className="text-[#18181B] text-sm font-medium leading-none">
-                All
-              </span>
+              <RadioGroupItem value="" />
+              <span className="text-[#18181B] text-sm font-medium">All</span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem
-                value="draft"
-                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-              />
-              <span className="text-[#18181B] text-sm font-medium leading-none">
-                Draft
-              </span>
+              <RadioGroupItem value="draft" />
+              <span className="text-[#18181B] text-sm font-medium">Draft</span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem
-                value="published"
-                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-              />
-              <span className="text-[#18181B] text-sm font-medium leading-none">
+              <RadioGroupItem value="published" />
+              <span className="text-[#18181B] text-sm font-medium">
                 Published
               </span>
             </label>
@@ -149,7 +150,7 @@ export default function SidebarCard({
 
       {/* Visibility */}
       <CardHeader>
-        <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none">
+        <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Visibility
         </CardTitle>
       </CardHeader>
@@ -160,29 +161,18 @@ export default function SidebarCard({
         >
           <div className="flex flex-col space-y-2">
             <label className="flex items-center space-x-2">
-              <RadioGroupItem
-                value=""
-                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-              />
-              <span className="text-[#18181B] text-sm font-medium leading-none">
-                All
-              </span>
+              <RadioGroupItem value="" />
+              <span className="text-[#18181B] text-sm font-medium">All</span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem
-                value="public_visibility"
-                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-              />
-              <span className="text-[#18181B] text-sm font-medium leading-none">
+              <RadioGroupItem value="public_visibility" />
+              <span className="text-[#18181B] text-sm font-medium">
                 Standard
               </span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem
-                value="internal_visibility"
-                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-              />
-              <span className="text-[#18181B] text-sm font-medium leading-none">
+              <RadioGroupItem value="internal_visibility" />
+              <span className="text-[#18181B] text-sm font-medium">
                 Internal
               </span>
             </label>
