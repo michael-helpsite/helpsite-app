@@ -13,7 +13,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/Header";
-import ArticleForm from "@/app/sites/[siteId]/articles/new/ArticleForm";
+import ArticleForm from "@/app/(protected)/sites/[siteId]/articles/new/components/ArticleForm";
 
 export default function Page() {
   const { siteId } = useParams(); // Get site ID from the URL
