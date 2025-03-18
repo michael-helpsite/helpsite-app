@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useArticles } from "@/hooks/useArticles";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Breadcrumb,
@@ -15,15 +13,17 @@ import {
 import Header from "@/components/Header";
 import ArticleForm from "@/app/(protected)/sites/[siteId]/articles/new/components/ArticleForm";
 import { useEditorCredentials } from "@/hooks/useEditorCredentials";
+import { useCategories } from "@/hooks/useCategories";
 
 export default function Page() {
   const { siteId } = useParams();
   const { data, isLoading, error } = useEditorCredentials(siteId);
+  const { data: categoriesData } = useCategories(siteId);
 
   if (isLoading) return <p>Loading editor credentials...</p>;
   if (error) return <p>Error fetching credentials</p>;
 
-  console.log(data);
+  console.log(data, categoriesData);
 
   return (
     <>
@@ -55,7 +55,14 @@ export default function Page() {
         </div>
       )}
       {error && <p className="text-red-500">Error loading articles</p>}
-      <ArticleForm froala_key={data.froala_key} s3_upload_signature={data.s3_upload_signature}/>
+      {data && categoriesData && (
+        <ArticleForm
+          siteId={siteId}
+          froala_key={data.froala_key}
+          s3_upload_signature={data.s3_upload_signature}
+          categories={categoriesData}
+        />
+      )}
     </>
   );
 }
