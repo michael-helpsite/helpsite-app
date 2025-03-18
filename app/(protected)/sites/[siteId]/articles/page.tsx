@@ -53,7 +53,7 @@ export default function Page() {
         />
       </div>
       <div className="flex flex-1 flex-col">
-        <MainContentHeader />
+        <MainContentHeader siteId={siteId}/>
         <TableHeader
           articles_count={data.articles_count}
           sort={sort}

@@ -3,15 +3,22 @@
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import SearchBox from "@/components/SearchBox";
+import Link from "next/link";
 
-export default function MainContentHeader() {
+interface MainContentHeaderProps {
+  siteId?: string | string[];
+}
+
+export default function MainContentHeader({ siteId }: MainContentHeaderProps) {
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-between bg-white rounded-lg">
-        {/* Left: New Article Button */}
-        <Button className="flex items-center bg-blue-500 text-white hover:bg-blue-600">
-          <Plus className="h-4 w-4" /> New Article
-        </Button>
+        <Link href={`/sites/${siteId}/articles/new`} passHref>
+          {/* Left: New Article Button */}
+          <Button className="flex items-center bg-blue-500 text-white hover:bg-blue-600">
+            <Plus className="h-4 w-4" /> New Article
+          </Button>
+        </Link>
 
         {/* Right: Search Box */}
         <SearchBox />
