@@ -12,12 +12,12 @@ import {
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/Header";
 import ArticleForm from "@/components/articles/ArticleForm";
-import { useEditorCredentials } from "@/hooks/useEditorCredentials";
 import { useCategories } from "@/hooks/useCategories";
+import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 
 export default function Page() {
   const { siteId, articleId } = useParams();
-  const { data, isLoading, error } = useEditorCredentials(siteId);
+  const { siteCredentials, isLoading, error } = useSiteCredentials(siteId);
   const { data: categoriesData } = useCategories(siteId);
 
   if (isLoading) return <p>Loading editor credentials...</p>;
@@ -55,11 +55,11 @@ export default function Page() {
         </div>
       )}
       {error && <p className="text-red-500">Error loading articles</p>}
-      {data && categoriesData && (
+      {siteCredentials && categoriesData && (
         <ArticleForm
           siteId={siteId}
-          froala_key={data.froala_key}
-          s3UploadSignature={data.s3_upload_signature}
+          froala_key={siteCredentials.froala_key}
+          s3UploadSignature={siteCredentials.s3_upload_signature}
           categories={categoriesData}
         />
       )}

@@ -3,27 +3,27 @@ import { useSession } from "next-auth/react";
 import { useEditorCredentials } from "@/hooks/useEditorCredentials";
 
 export const useSiteCredentials = (siteId) => {
-  const { data: session, status, update } = useSession();
+  const { data: session, update } = useSession();
+
+  // Only fetch if credentials don't exist in the session
+  const shouldFetch = !session?.credentials || siteId !== session?.site_id;
   const {
-    data: editorCredentials,
+    data: fetchedCredentials,
     isLoading,
     error,
-  } = useEditorCredentials(siteId);
+  } = useEditorCredentials(siteId, shouldFetch);
 
-  // Memoize credentials to prevent unnecessary recalculations
+  // Use session credentials if available, otherwise use fetched credentials
   const siteCredentials = useMemo(() => {
-    return session?.credentials ?? editorCredentials;
-  }, [session?.credentials, editorCredentials]);
+    return session?.credentials ?? fetchedCredentials;
+  }, [session?.credentials, fetchedCredentials]);
 
+  // Update session only if new credentials are fetched
   useEffect(() => {
-    if (siteId && siteId !== session?.site_id) {
-      update((prevSession) => ({
-        ...prevSession,
-        site_id: siteId, // Update only when siteId changes
-        credentials: editorCredentials, // Store credentials globally, not per siteId
-      }));
+    if (siteId && fetchedCredentials && siteId !== session?.site_id) {
+      update({ site_id: siteId, credentials: fetchedCredentials });
     }
-  }, [siteId, editorCredentials, session?.site_id, update]);
+  }, [siteId, fetchedCredentials, session?.site_id, update]);
 
   return { siteCredentials, isLoading, error };
 };
