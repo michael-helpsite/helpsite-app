@@ -44,7 +44,6 @@ export default function ArticlesTable({
   const [tableData, setTableData] = useState(articles);
   const { mutate, isLoading } = useDeleteArticle(siteId);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
 
@@ -69,13 +68,16 @@ export default function ArticlesTable({
     );
   };
 
-  // Define Table Columns
   const columns: ColumnDef<Article>[] = [
-    // Drag Icon
+    // Drag Icon (Only This is Draggable)
     {
       id: "drag",
-      cell: () => (
-        <GripHorizontal className="w-4 h-4 cursor-grab text-[#18181B]" />
+      cell: ({ row }) => (
+        <div // Ensures proper drag interaction
+          className="cursor-grab"
+        >
+          <GripHorizontal className="w-4 h-4 text-[#18181B]" />
+        </div>
       ),
       enableSorting: false,
     },
@@ -146,7 +148,6 @@ export default function ArticlesTable({
     },
   ];
 
-  // Initialize React Table
   const table = useReactTable({
     data: tableData,
     columns,
@@ -173,9 +174,8 @@ export default function ArticlesTable({
                     {(provided) => (
                       <TableRow
                         ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        className="cursor-grab"
+                        {...provided.draggableProps} // Attach only to row
+                        className="cursor-default" // Prevent entire row from being draggable
                       >
                         {row.getVisibleCells().map((cell) => (
                           <TableCell
@@ -186,6 +186,9 @@ export default function ArticlesTable({
                                 ? "w-[52px] text-center"
                                 : ""
                             }`}
+                            {...(cell.column.id === "drag"
+                              ? provided.dragHandleProps
+                              : {})} // Attach drag handle only to icon
                           >
                             {flexRender(
                               cell.column.columnDef.cell,
