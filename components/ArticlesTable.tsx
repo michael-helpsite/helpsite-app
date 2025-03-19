@@ -136,7 +136,7 @@ export default function ArticlesTable({
             triggerText={
               <Button
                 size="icon"
-                className="bg-[#DC2626] text-white hover:bg-red-700"
+                className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
               >
                 <Trash2 className="w-4 h-4" />
               </Button>

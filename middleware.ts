@@ -7,5 +7,5 @@ export default withAuth({
 });
 
 export const config = {
-  matcher: ["/sites/:path*"], // Protect all routes under `/sites/`
+  matcher: ["/sites/:path*", "/settings/:path*"],
 };
