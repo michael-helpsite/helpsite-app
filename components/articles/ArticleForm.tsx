@@ -41,8 +41,8 @@ import "froala-editor/js/plugins/table.min.js";
 import "froala-editor/js/plugins/video.min.js";
 import "froala-editor/js/plugins/word_paste.min.js";
 import FroalaEditor from "react-froala-wysiwyg";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 
-// ✅ Define validation schema
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
   content: z.string().min(10, "Content is required"),
@@ -69,6 +69,8 @@ export default function ArticleForm({
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
   const [aiContent, setAiContent] = useState("");
   const editorRef = useRef(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  useUnsavedChangesWarning(hasUnsavedChanges);
 
   const froalaS3 = {
     region: "s3",
@@ -91,35 +93,47 @@ export default function ArticleForm({
     toolbarButtons: {
       moreText: {
         buttons: [
+          "paragraphFormat",
           "bold",
           "italic",
-          "underline",
           "strikeThrough",
+          "subscript",
+          "superscript",
           "textColor",
           "backgroundColor",
           "clearFormatting",
         ],
-        buttonsVisible: 4,
+        buttonsVisible: 3,
       },
       moreParagraph: {
         buttons: [
-          "alignLeft",
-          "alignCenter",
-          "alignRight",
           "formatOL",
           "formatUL",
           "quote",
+          "alignLeft",
+          "alignCenter",
+          "alignRight",
+          "alignJustify",
+          "outdent",
+          "indent",
         ],
-        buttonsVisible: 4,
+        buttonsVisible: 3,
       },
       moreRich: {
-        buttons: ["insertLink", "insertImage", "insertVideo", "insertTable"],
-        buttonsVisible: 4,
+        buttons: [
+          "insertLink",
+          "insertImage",
+          "insertVideo",
+          "insertTable",
+          "insertFile",
+          "insertHR",
+        ],
+        buttonsVisible: 6,
       },
       moreMisc: {
-        buttons: ["fullscreen", "codeView", "html"],
+        buttons: ["fullscreen", "print", "html"],
         align: "right",
-        buttonsVisible: 2,
+        buttonsVisible: 3,
       },
     },
     imageUploadToS3: froalaS3,
@@ -213,13 +227,18 @@ export default function ArticleForm({
                   events: {
                     initialized: function () {
                       editorRef.current = this;
+                      setHasUnsavedChanges(false);
                     },
                     contentChanged: function () {
                       setValue("content", this.html.get());
+                      setHasUnsavedChanges(true);
                     },
                   },
                 }}
-                onModelChange={(newContent) => field.onChange(newContent)}
+                onModelChange={(newContent) => {
+                  field.onChange(newContent);
+                  setHasUnsavedChanges(true);
+                }}
               />
             )}
           />
