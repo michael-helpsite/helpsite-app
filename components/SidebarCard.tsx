@@ -32,7 +32,7 @@ interface SidebarCardProps {
   status?: string;
   visibility?: string;
   setVisibility: (visibility: string) => void;
-  setCategoryId: (categoryId: number) => void; // ✅ Added category handler
+  setCategoryId: (categoryId: number | null) => void; // ✅ Added category handler
 }
 
 export default function SidebarCard({
@@ -53,8 +53,11 @@ export default function SidebarCard({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex justify-between items-center mb-2">
-          <span className="overflow-hidden text-[#3F3F46] text-sm font-normal">
+        <div className="flex justify-between items-center mb-2 hover:bg-[#E4E4E7] hover:text-[#18181B] transition-colors">
+          <span
+            className="overflow-hidden text-[#3F3F46] text-sm font-normal  cursor-pointer"
+            onClick={() => setCategoryId(null)}
+          >
             All Articles
           </span>
           <span className="text-[#3F3F46] text-sm font-normal">

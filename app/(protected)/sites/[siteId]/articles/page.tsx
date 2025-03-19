@@ -15,6 +15,7 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/Header";
+import { useSiteCategories } from "@/hooks/useSiteCategories";
 
 export default function Page() {
   const { siteId } = useParams(); // Get site ID from the URL
@@ -30,22 +31,8 @@ export default function Page() {
     category_id: categoryId,
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex gap-4 p-6">
-        <div className="w-72 flex-shrink-0">
-          <Skeleton className="h-96 w-full rounded-lg" />
-        </div>
-        <div className="flex flex-1 flex-col gap-4 p-6 bg-gray-50 rounded-lg">
-          <Skeleton className="h-12 w-full rounded-lg" />
-          <div className="flex flex-col gap-4">
-            <Skeleton className="h-8 w-1/2 rounded-lg" />
-            <Skeleton className="h-64 w-full rounded-lg" />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const { data: siteCategories, isLoading: isCategoriesLoading } =
+    useSiteCategories(siteId);
 
   if (error) return <p className="text-red-500">Error loading articles</p>;
 
@@ -62,24 +49,42 @@ export default function Page() {
       </Header>
       <div className="flex gap-4 p-4">
         <div className="w-72 flex-shrink-0">
-          <SidebarCard
-            categories={data.categories}
-            site_articles_count={data.site_articles_count}
-            status={status}
-            visibility={visibility}
-            setStatus={setStatus} // Pass status handler to Sidebar
-            setVisibility={setVisibility}
-            setCategoryId={setCategoryId}
-          />
+          {isCategoriesLoading ? (
+            <div className="w-72 flex-shrink-0">
+              <Skeleton className="h-96 w-full rounded-lg" />
+            </div>
+          ) : (
+            <SidebarCard
+              categories={siteCategories}
+              site_articles_count={data.site_articles_count}
+              status={status}
+              visibility={visibility}
+              setStatus={setStatus} // Pass status handler to Sidebar
+              setVisibility={setVisibility}
+              setCategoryId={setCategoryId}
+            />
+          )}
         </div>
         <div className="flex flex-1 flex-col">
-          <MainContentHeader siteId={siteId} />
-          <TableHeader
-            articles_count={data.articles_count}
-            sort={sort}
-            setSort={setSort}
-          />
-          <ArticlesTable siteId={siteId} articles={data.articles} />
+          {isLoading ? (
+            <div className="flex flex-1 flex-col gap-4 p-6 bg-gray-50 rounded-lg">
+              <Skeleton className="h-12 w-full rounded-lg" />
+              <div className="flex flex-col gap-4">
+                <Skeleton className="h-8 w-1/2 rounded-lg" />
+                <Skeleton className="h-64 w-full rounded-lg" />
+              </div>
+            </div>
+          ) : (
+            <>
+              <MainContentHeader siteId={siteId} />
+              <TableHeader
+                articles_count={data.articles_count}
+                sort={sort}
+                setSort={setSort}
+              />
+              <ArticlesTable siteId={siteId} articles={data.articles} />
+            </>
+          )}
         </div>
       </div>
     </>
