@@ -38,18 +38,25 @@ const authOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }: any) {
+    async jwt({ token, trigger, session, user }: any) {
       if (user) {
         token.accessToken = user.token;
         token.full_name = user.full_name;
-        token.root_site = user.root_site;
+        token.site_id = user.root_site;
+        token.credentials = {};
+      }
+
+      if (trigger === "update" && session?.credentials) {
+        token.site_id = session.site_id;
+        token.credentials = session.credentials;
       }
       return token;
     },
     async session({ session, token }: any) {
       session.accessToken = token.accessToken;
       session.full_name = token.full_name;
-      session.root_site = token.root_site;
+      session.site_id = token.site_id;
+      session.credentials = token.credentials;
       return session;
     },
   },

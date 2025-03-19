@@ -57,9 +57,9 @@ const LoginPage = () => {
       const session = await getSession();
 
       // @ts-ignore
-      if (session?.root_site) {
+      if (session?.site_id) {
         // @ts-ignore
-        router.push(`/sites/${session.root_site}/articles`);
+        router.push(`/sites/${session.site_id}/articles`);
         setLoading(false);
       } else {
         router.push("/login"); // Or another fallback page

@@ -40,11 +40,7 @@ import "froala-editor/js/plugins/paragraph_style.min.js";
 import "froala-editor/js/plugins/table.min.js";
 import "froala-editor/js/plugins/video.min.js";
 import "froala-editor/js/plugins/word_paste.min.js";
-import dynamic from "next/dynamic";
-
-const FroalaEditor = dynamic(() => import("react-froala-wysiwyg"), {
-  ssr: false,
-});
+import FroalaEditor from "react-froala-wysiwyg";
 
 // ✅ Define validation schema
 const articleSchema = z.object({
