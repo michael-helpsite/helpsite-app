@@ -55,8 +55,8 @@ export default function Page() {
             </div>
           ) : (
             <SidebarCard
-              categories={siteCategories}
-              site_articles_count={data.site_articles_count}
+              categories={siteCategories.categories}
+              site_articles_count={siteCategories.site_articles_count}
               status={status}
               visibility={visibility}
               setStatus={setStatus} // Pass status handler to Sidebar

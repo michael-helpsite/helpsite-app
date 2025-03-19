@@ -14,7 +14,7 @@ const fetchCategories = async (
   siteId: string | number,
 ): Promise<Category[]> => {
   const { data } = await api.get(`/api/v2/sites/${siteId}/categories`);
-  return data.categories;
+  return data;
 };
 
 // Hook to use categories
