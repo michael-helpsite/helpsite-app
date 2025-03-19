@@ -45,7 +45,7 @@ export default function SidebarCard({
   setCategoryId,
 }: SidebarCardProps) {
   return (
-    <Card className="w-72 rounded-md border border-[#E4E4E7] bg-white shadow-none">
+    <Card className="w-72 rounded-md border border-[#E4E4E7] bg-white shadow-none h-[752px]">
       {/* Categories */}
       <CardHeader>
         <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none">
@@ -122,7 +122,7 @@ export default function SidebarCard({
       </CardContent>
 
       {/* Status Filter */}
-      <CardHeader>
+      <CardHeader className="py-3 px-6">
         <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Status
         </CardTitle>
@@ -131,19 +131,33 @@ export default function SidebarCard({
         <RadioGroup
           defaultValue={status}
           onValueChange={(value) => setStatus(value)}
+          className="pb-0"
         >
           <div className="flex flex-col space-y-2">
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="" />
-              <span className="text-[#18181B] text-sm font-medium">All</span>
+              <RadioGroupItem
+                value=""
+                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
+              />
+              <span className="text-[#18181B] text-sm font-medium leading-none">
+                All
+              </span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="draft" />
-              <span className="text-[#18181B] text-sm font-medium">Draft</span>
+              <RadioGroupItem
+                value="draft"
+                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
+              />
+              <span className="text-[#18181B] text-sm font-medium leading-none">
+                Draft
+              </span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="published" />
-              <span className="text-[#18181B] text-sm font-medium">
+              <RadioGroupItem
+                value="published"
+                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
+              />
+              <span className="text-[#18181B] text-sm font-medium leading-none">
                 Published
               </span>
             </label>
@@ -152,7 +166,7 @@ export default function SidebarCard({
       </CardContent>
 
       {/* Visibility */}
-      <CardHeader>
+      <CardHeader className="py-3 px-6">
         <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Visibility
         </CardTitle>
@@ -164,17 +178,26 @@ export default function SidebarCard({
         >
           <div className="flex flex-col space-y-2">
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="" />
+              <RadioGroupItem
+                value=""
+                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
+              />
               <span className="text-[#18181B] text-sm font-medium">All</span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="public_visibility" />
+              <RadioGroupItem
+                value="public_visibility"
+                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
+              />
               <span className="text-[#18181B] text-sm font-medium">
                 Standard
               </span>
             </label>
             <label className="flex items-center space-x-2">
-              <RadioGroupItem value="internal_visibility" />
+              <RadioGroupItem
+                value="internal_visibility"
+                className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
+              />
               <span className="text-[#18181B] text-sm font-medium">
                 Internal
               </span>
