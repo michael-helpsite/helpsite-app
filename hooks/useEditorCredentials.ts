@@ -11,6 +11,6 @@ export function useEditorCredentials(siteId, enabled: boolean) {
     queryKey: ["editor-credentials", siteId],
     queryFn: () => fetchEditorCredentials(siteId),
     staleTime: 86_400_000, // Cache for 1 day
-    enabled: false,
+    enabled: enabled,
   });
 }

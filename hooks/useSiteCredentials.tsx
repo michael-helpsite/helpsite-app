@@ -3,10 +3,12 @@ import { useSession } from "next-auth/react";
 import { useEditorCredentials } from "@/hooks/useEditorCredentials";
 
 export const useSiteCredentials = (siteId) => {
-  const { data: session, update } = useSession();
+  const { data: session, status, update } = useSession();
 
   // Only fetch if credentials don't exist in the session
-  const shouldFetch = !session?.credentials || siteId !== session?.site_id;
+  const shouldFetch =
+    status == "authenticated" &&
+    (!session?.credentials || siteId !== session?.site_id);
   const {
     data: fetchedCredentials,
     isLoading,
