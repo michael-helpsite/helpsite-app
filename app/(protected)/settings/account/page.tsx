@@ -21,6 +21,7 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { Loader2 } from "lucide-react"; // Loading spinner icon
+import DeleteAccountModal from "@/components/DeleteAccountModal";
 
 // ✅ Validation Schema
 const profileSchema = z.object({
@@ -198,9 +199,7 @@ export default function MyProfile() {
           You can permanently delete your account by clicking below. This action
           cannot be undone.
         </p>
-        <Button className="bg-[#DC2626] text-white mt-4">
-          Delete my account
-        </Button>
+        <DeleteAccountModal />
       </div>
 
       {/* ✅ Success Alert Dialog */}
