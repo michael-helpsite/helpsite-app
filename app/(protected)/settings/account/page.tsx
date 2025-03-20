@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,8 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useUser } from "@/hooks/users/useUser";
 import { useUpdateUser } from "@/hooks/users/useUpdateUser";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+import { Loader2 } from "lucide-react"; // Loading spinner icon
 
 // ✅ Validation Schema
 const profileSchema = z.object({
@@ -22,6 +33,8 @@ const profileSchema = z.object({
 export default function MyProfile() {
   const { data: user, isLoading, error } = useUser();
   const { mutate: updateUser, isLoading: isUpdating } = useUpdateUser();
+
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const {
     control,
@@ -49,16 +62,13 @@ export default function MyProfile() {
   const onSubmit = (formData: any) => {
     updateUser(formData, {
       onSuccess: () => {
-        alert("Profile updated successfully!");
+        setShowSuccessDialog(true); // Show success alert
       },
       onError: (error) => {
         console.error("Failed to update profile:", error);
       },
     });
   };
-
-  if (isLoading) return <p>Loading profile...</p>;
-  if (error) return <p className="text-red-500">Failed to load user data</p>;
 
   return (
     <div className="bg-white max-w-full">
@@ -70,81 +80,97 @@ export default function MyProfile() {
         This is how others will see you on the site.
       </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-5">
-        {/* Full Name */}
-        <div>
-          <Label className="text-[#18181B] text-sm font-medium leading-none">
-            Full Name
-          </Label>
-          <Controller
-            name="full_name"
-            control={control}
-            render={({ field }) => <Input {...field} className="mt-2" />}
-          />
-          {errors.full_name && (
-            <p className="text-red-500 text-xs mt-1">
-              {errors.full_name.message}
-            </p>
-          )}
+      {isLoading ? (
+        <div className="space-y-5 pb-5">
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-10 w-1/2" />
         </div>
-
-        {/* Email */}
-        <div>
-          <Label className="text-[#18181B] text-sm font-medium leading-none">
-            Email
-          </Label>
-          <Controller
-            name="email"
-            control={control}
-            render={({ field }) => <Input {...field} className="mt-2" />}
-          />
-          {errors.email && (
-            <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
-          )}
-        </div>
-
-        {/* New Password */}
-        <div>
-          <Label className="text-[#18181B] text-sm font-medium leading-none">
-            New Password (leave blank if you don’t want to change)
-          </Label>
-          <Controller
-            name="password"
-            control={control}
-            render={({ field }) => (
-              <Input type="password" {...field} className="mt-2" />
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-5">
+          {/* Full Name */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              Full Name
+            </Label>
+            <Controller
+              name="full_name"
+              control={control}
+              render={({ field }) => <Input {...field} className="mt-2" />}
+            />
+            {errors.full_name && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.full_name.message}
+              </p>
             )}
-          />
-        </div>
+          </div>
 
-        {/* Current Password */}
-        <div>
-          <Label className="text-[#18181B] text-sm font-medium leading-none">
-            Current Password (required to confirm changes)
-          </Label>
-          <Controller
-            name="current_password"
-            control={control}
-            render={({ field }) => (
-              <Input type="password" {...field} className="mt-2" />
+          {/* Email */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              Email
+            </Label>
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => <Input {...field} className="mt-2" />}
+            />
+            {errors.email && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.email.message}
+              </p>
             )}
-          />
-          {errors.current_password && (
-            <p className="text-red-500 text-xs mt-1">
-              {errors.current_password.message}
-            </p>
-          )}
-        </div>
+          </div>
 
-        {/* Update Button */}
-        <Button
-          type="submit"
-          className="bg-[#3B82F6] text-white mt-4"
-          disabled={isUpdating}
-        >
-          {isUpdating ? "Updating..." : "Update"}
-        </Button>
-      </form>
+          {/* New Password */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              New Password (leave blank if you don’t want to change)
+            </Label>
+            <Controller
+              name="password"
+              control={control}
+              render={({ field }) => (
+                <Input type="password" {...field} className="mt-2" />
+              )}
+            />
+          </div>
+
+          {/* Current Password */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              Current Password (required to confirm changes)
+            </Label>
+            <Controller
+              name="current_password"
+              control={control}
+              render={({ field }) => (
+                <Input type="password" {...field} className="mt-2" />
+              )}
+            />
+            {errors.current_password && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.current_password.message}
+              </p>
+            )}
+          </div>
+
+          {/* Update Button */}
+          <Button
+            type="submit"
+            className="bg-[#3B82F6] text-white mt-4"
+            disabled={isUpdating}
+          >
+            {isUpdating ? (
+              <Loader2 className="animate-spin w-5 h-5" />
+            ) : (
+              "Update"
+            )}
+          </Button>
+        </form>
+      )}
 
       {/* Separator */}
       <Separator />
@@ -176,6 +202,23 @@ export default function MyProfile() {
           Delete my account
         </Button>
       </div>
+
+      {/* ✅ Success Alert Dialog */}
+      <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Profile Updated</AlertDialogTitle>
+            <AlertDialogDescription>
+              You updated your account successfully.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowSuccessDialog(false)}>
+              OK
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
