@@ -1,46 +1,64 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useState } from "react";
+import { useUser } from "@/hooks/users/useUser";
+import { useUpdateUser } from "@/hooks/users/useUpdateUser";
 
 // ✅ Validation Schema
 const profileSchema = z.object({
-  fullName: z.string().min(3, "Full name must be at least 3 characters"),
+  full_name: z.string().min(3, "Full name must be at least 3 characters"),
   email: z.string().email("Invalid email"),
-  newPassword: z.string().optional(),
-  currentPassword: z.string().min(6, "Current password is required"),
+  password: z.string().optional(),
+  current_password: z.string().min(6, "Current password is required"),
 });
 
 export default function MyProfile() {
+  const { data: user, isLoading, error } = useUser();
+  const { mutate: updateUser, isLoading: isUpdating } = useUpdateUser();
+
   const {
-    register,
+    control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      fullName: "",
+      full_name: "",
       email: "",
-      newPassword: "",
-      currentPassword: "",
+      password: "",
+      current_password: "",
     },
   });
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // ✅ Prepopulate form when user data is available
+  useEffect(() => {
+    if (user) {
+      setValue("full_name", user.full_name || "");
+      setValue("email", user.email || "");
+    }
+  }, [user, setValue]);
 
-  const onSubmit = async (data: any) => {
-    setIsSubmitting(true);
-    console.log("Updating Profile:", data);
-    setTimeout(() => {
-      setIsSubmitting(false);
-    }, 2000);
+  const onSubmit = (formData: any) => {
+    updateUser(formData, {
+      onSuccess: () => {
+        alert("Profile updated successfully!");
+      },
+      onError: (error) => {
+        console.error("Failed to update profile:", error);
+      },
+    });
   };
+
+  if (isLoading) return <p>Loading profile...</p>;
+  if (error) return <p className="text-red-500">Failed to load user data</p>;
 
   return (
     <div className="bg-white max-w-full">
@@ -58,10 +76,14 @@ export default function MyProfile() {
           <Label className="text-[#18181B] text-sm font-medium leading-none">
             Full Name
           </Label>
-          <Input {...register("fullName")} className="mt-2" />
-          {errors.fullName && (
+          <Controller
+            name="full_name"
+            control={control}
+            render={({ field }) => <Input {...field} className="mt-2" />}
+          />
+          {errors.full_name && (
             <p className="text-red-500 text-xs mt-1">
-              {errors.fullName.message}
+              {errors.full_name.message}
             </p>
           )}
         </div>
@@ -71,7 +93,11 @@ export default function MyProfile() {
           <Label className="text-[#18181B] text-sm font-medium leading-none">
             Email
           </Label>
-          <Input {...register("email")} className="mt-2" />
+          <Controller
+            name="email"
+            control={control}
+            render={({ field }) => <Input {...field} className="mt-2" />}
+          />
           {errors.email && (
             <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
           )}
@@ -82,10 +108,12 @@ export default function MyProfile() {
           <Label className="text-[#18181B] text-sm font-medium leading-none">
             New Password (leave blank if you don’t want to change)
           </Label>
-          <Input
-            type="password"
-            {...register("newPassword")}
-            className="mt-2"
+          <Controller
+            name="password"
+            control={control}
+            render={({ field }) => (
+              <Input type="password" {...field} className="mt-2" />
+            )}
           />
         </div>
 
@@ -94,14 +122,16 @@ export default function MyProfile() {
           <Label className="text-[#18181B] text-sm font-medium leading-none">
             Current Password (required to confirm changes)
           </Label>
-          <Input
-            type="password"
-            {...register("currentPassword")}
-            className="mt-2"
+          <Controller
+            name="current_password"
+            control={control}
+            render={({ field }) => (
+              <Input type="password" {...field} className="mt-2" />
+            )}
           />
-          {errors.currentPassword && (
+          {errors.current_password && (
             <p className="text-red-500 text-xs mt-1">
-              {errors.currentPassword.message}
+              {errors.current_password.message}
             </p>
           )}
         </div>
@@ -110,9 +140,9 @@ export default function MyProfile() {
         <Button
           type="submit"
           className="bg-[#3B82F6] text-white mt-4"
-          disabled={isSubmitting}
+          disabled={isUpdating}
         >
-          {isSubmitting ? "Updating..." : "Update"}
+          {isUpdating ? "Updating..." : "Update"}
         </Button>
       </form>
 

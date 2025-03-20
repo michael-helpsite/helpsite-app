@@ -18,10 +18,6 @@ export const useUpdateUser = () => {
       const { data } = await api.patch(`/api/v2/users/me`, userData);
       return data;
     },
-    onSuccess: (updatedUser) => {
-      queryClient.setQueryData(["user"], updatedUser); // Update user cache
-      queryClient.invalidateQueries(["user"]); // Ensure fresh data
-    },
     onError: (error) => {
       console.error("Failed to update user:", error);
     },
