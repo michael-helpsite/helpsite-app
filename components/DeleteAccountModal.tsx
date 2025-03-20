@@ -1,114 +1,212 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useUser } from "@/hooks/users/useUser";
+import { useUpdateUser } from "@/hooks/users/useUpdateUser";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+import { Loader2 } from "lucide-react"; // Loading spinner icon
+import DeleteAccountModal from "@/components/DeleteAccountModal"; // Import the modal
 
-// ✅ Fix: Use refine instead of z.literal to prevent TypeScript errors
-const deleteSchema = z.object({
-  confirmText: z
-    .string()
-    .refine((val) => val === "delete", {
-      message: "You must type 'delete' to confirm",
-    }),
+// ✅ Validation Schema
+const profileSchema = z.object({
+  full_name: z.string().min(3, "Full name must be at least 3 characters"),
+  email: z.string().email("Invalid email"),
+  password: z.string().optional(),
+  current_password: z.string().min(6, "Current password is required"),
 });
 
-// Define TypeScript types
-type DeleteForm = z.infer<typeof deleteSchema>;
+export default function MyProfile() {
+  const { data: user, isLoading, error } = useUser();
+  const { mutate: updateUser, isLoading: isUpdating } = useUpdateUser();
 
-export default function DeleteAccountModal() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const {
-    register,
+    control,
     handleSubmit,
-    formState: { errors, isValid },
-  } = useForm<DeleteForm>({
-    resolver: zodResolver(deleteSchema),
-    defaultValues: { confirmText: "" },
-    mode: "onChange", // ✅ Real-time validation
+    setValue,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      full_name: "",
+      email: "",
+      password: "",
+      current_password: "",
+    },
   });
 
-  const onDelete = (data: DeleteForm) => {
-    console.log("Account deleted:", data);
-    setIsOpen(false);
+  useEffect(() => {
+    if (user) {
+      setValue("full_name", user.full_name || "");
+      setValue("email", user.email || "");
+    }
+  }, [user, setValue]);
+
+  const onSubmit = (formData: any) => {
+    updateUser(formData, {
+      onSuccess: () => {
+        setShowSuccessDialog(true); // Show success alert
+      },
+      onError: (error) => {
+        console.error("Failed to update profile:", error);
+      },
+    });
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      {/* Trigger Button */}
-      <DialogTrigger asChild>
-        <Button variant="destructive">Delete Account</Button>
-      </DialogTrigger>
+    <div className="bg-white max-w-full">
+      <h2 className="text-[#18181B] text-lg font-medium leading-[28px]">
+        My Profile
+      </h2>
+      <p className="text-[#71717A] text-sm leading-[20px] pb-5">
+        This is how others will see you on the site.
+      </p>
 
-      {/* Modal Content */}
-      <DialogContent className="max-w-lg rounded-lg">
-        <DialogHeader>
-          <DialogTitle className="text-[#18181B] text-lg font-medium leading-none text-center">
-            Delete Account
-          </DialogTitle>
-        </DialogHeader>
+      {isLoading ? (
+        <div className="space-y-5 pb-5">
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-10 w-1/2" />
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-5">
+          {/* Full Name */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              Full Name
+            </Label>
+            <Controller
+              name="full_name"
+              control={control}
+              render={({ field }) => <Input {...field} className="mt-2" />}
+            />
+            {errors.full_name && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.full_name.message}
+              </p>
+            )}
+          </div>
 
-        {/* Body */}
-        <p className="text-[#18181B] text-sm leading-[20px]">
-          We’re sorry to see you go. Once you delete your account, all of your
-          content will be permanently deleted.
-        </p>
-        <p className="text-[#71717A] text-sm leading-[20px]">
-          Deleting your HelpSite account will not delete any payment account you
-          have connected. If you’re unsure about that, we suggest you submit a
-          request at{" "}
-          <a href="mailto:help@helpsite.com" className="text-blue-500">
-            help@helpsite.com
-          </a>{" "}
-          instead.
-        </p>
+          {/* Email */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              Email
+            </Label>
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => <Input {...field} className="mt-2" />}
+            />
+            {errors.email && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
 
-        {/* Confirmation Form */}
-        <form onSubmit={handleSubmit(onDelete)} className="space-y-4">
-          <label className="text-[#18181B] text-sm font-medium leading-none block">
-            To confirm deletion, type ‘delete’ below
-          </label>
-          <Input
-            {...register("confirmText")}
-            className="rounded-md bg-white border border-[#E4E4E7] text-[#18181B]"
-            placeholder="Type 'delete' here"
-          />
-          {errors.confirmText && (
-            <p className="text-red-500 text-xs">{errors.confirmText.message}</p>
-          )}
+          {/* New Password */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              New Password (leave blank if you don’t want to change)
+            </Label>
+            <Controller
+              name="password"
+              control={control}
+              render={({ field }) => (
+                <Input type="password" {...field} className="mt-2" />
+              )}
+            />
+          </div>
 
-          {/* Buttons */}
-          <DialogFooter className="flex justify-between mt-4">
-            <Button
-              variant="outline"
-              className="bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7] rounded-md"
-              onClick={() => setIsOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="destructive"
-              disabled={!isValid}
-              className="bg-[#DC2626] text-white rounded-md"
-            >
-              Delete Account
-            </Button>
-          </DialogFooter>
+          {/* Current Password */}
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium leading-none">
+              Current Password (required to confirm changes)
+            </Label>
+            <Controller
+              name="current_password"
+              control={control}
+              render={({ field }) => (
+                <Input type="password" {...field} className="mt-2" />
+              )}
+            />
+            {errors.current_password && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.current_password.message}
+              </p>
+            )}
+          </div>
+
+          {/* Update Button */}
+          <Button
+            type="submit"
+            className="bg-[#3B82F6] text-white mt-4"
+            disabled={isUpdating}
+          >
+            {isUpdating ? (
+              <Loader2 className="animate-spin w-5 h-5" />
+            ) : (
+              "Update"
+            )}
+          </Button>
         </form>
-      </DialogContent>
-    </Dialog>
+      )}
+
+      {/* Separator */}
+      <Separator />
+
+      {/* Two-Factor Authentication */}
+      <div className="py-5">
+        <h3 className="text-[#18181B] text-lg font-medium leading-[28px]">
+          Two-Factor Authentication
+        </h3>
+        <p className="text-[#71717A] text-sm leading-[20px]">
+          Two-factor authentication adds an additional layer of protection.
+        </p>
+        <Button className=" bg-[#F4F4F5] text-[#18181B] mt-4">Enable...</Button>
+      </div>
+
+      {/* Separator */}
+      <Separator className="my-7" />
+
+      {/* Delete Account Modal */}
+      <DeleteAccountModal />
+
+      {/* ✅ Success Alert Dialog */}
+      <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Profile Updated</AlertDialogTitle>
+            <AlertDialogDescription>
+              You updated your account successfully.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowSuccessDialog(false)}>
+              OK
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
