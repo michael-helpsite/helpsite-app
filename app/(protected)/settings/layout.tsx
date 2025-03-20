@@ -1,3 +1,5 @@
+"use client";
+
 import ProtectedLayout from "@/components/protected-layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Header from "@/components/Header";
@@ -7,6 +9,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const tabs = [
   { name: "My Account", value: "home", path: "/settings/account" },
@@ -21,6 +25,10 @@ export default function SettingsLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const activeTab =
+    tabs.find((tab) => pathname.startsWith(tab.path))?.value || tabs[0].value;
+
   return (
     <ProtectedLayout>
       <Header>
@@ -34,26 +42,28 @@ export default function SettingsLayout({
       </Header>
 
       <div className="flex min-h-screen w-full p-[40px]">
-        <Tabs
-          orientation="vertical"
-          defaultValue={tabs[0].value}
-          className="w-full flex items-start gap-4"
-        >
+        <Tabs defaultValue={tabs[0].value} className="w-full">
           {/* Sidebar Tabs */}
-          <TabsList className="shrink-0 grid grid-cols-1 gap-1 p-0 bg-background w-[225px]">
+          <TabsList>
             {tabs.map((tab) => (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                className="data-[state=active]:bg-[#F4F4F5] data-[state=active]:text-[#18181B] justify-start px-3 py-1.5 text-[#18181B] shadow-none"
-              >
-                {tab.name}
-              </TabsTrigger>
+              <Link key={tab.value} href={tab.path} passHref>
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  className={`${
+                    pathname.startsWith(tab.path)
+                      ? "bg-gray-100 text-primary"
+                      : ""
+                  }`}
+                >
+                  {tab.name}
+                </TabsTrigger>
+              </Link>
             ))}
           </TabsList>
 
           {/* Content Area */}
-          <div className="max-w-2xl w-full pl-[55px]">
+          <div className="w-full pt-[24px]">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="w-full">
                 {children}

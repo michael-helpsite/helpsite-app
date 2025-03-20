@@ -72,7 +72,7 @@ export default function MyProfile() {
   };
 
   return (
-    <div className="bg-white max-w-full">
+    <div className="bg-white max-w-xl">
       {/* My Profile */}
       <h2 className="text-[#18181B] text-lg font-medium leading-[28px]">
         My Profile
