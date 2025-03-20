@@ -1,0 +1,27 @@
+"use client";
+
+import SiteForm from "@/components/sites/SiteForm";
+
+export default function OnboardingPage() {
+  return (
+    <div className="max-w-2xl mx-auto py-12 px-6">
+      {/* Logo (Replace with your actual logo) */}
+      <div className="flex justify-center mb-6">
+        <img src="/logo.png" alt="HelpSite Logo" className="h-12" />
+      </div>
+
+      {/* Welcome Alert */}
+      <div className="rounded-lg border border-blue-400 bg-blue-50 p-4 mb-8">
+        <span className="text-blue-700 text-base font-medium flex items-center gap-2">
+          👋 Welcome!
+        </span>
+        <p className="text-blue-700 text-sm mt-1">
+          You’ve signed up successfully!
+        </p>
+      </div>
+
+      {/* Form Component */}
+      <SiteForm />
+    </div>
+  );
+}

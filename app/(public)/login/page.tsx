@@ -53,6 +53,7 @@ const LoginPage = () => {
 
     if (result?.error) {
       setError("Invalid email or password");
+      setLoading(false);
     } else {
       const session = await getSession();
 
