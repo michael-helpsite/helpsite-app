@@ -20,8 +20,9 @@ import {
   AlertDialogDescription,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { Loader2 } from "lucide-react"; // Loading spinner icon
+import { Loader2 } from "lucide-react";
 import DeleteAccountModal from "@/components/DeleteAccountModal";
+import Link from "next/link";
 
 // ✅ Validation Schema
 const profileSchema = z.object({
@@ -184,7 +185,11 @@ export default function MyProfile() {
         <p className="text-[#71717A] text-sm leading-[20px]">
           Two-factor authentication adds an additional layer of protection.
         </p>
-        <Button className=" bg-[#F4F4F5] text-[#18181B] mt-4">Enable...</Button>
+        <Link href="/settings/two-factor" passHref>
+          <Button className=" bg-[#F4F4F5] text-[#18181B] mt-4">
+            Enable...
+          </Button>
+        </Link>
       </div>
 
       {/* Separator */}

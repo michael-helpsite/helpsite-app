@@ -1,36 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
+import { useEnableTwoFactor } from "@/hooks/two-factors/useEnableTwoFactor";
+import { useTwoFactor } from "@/hooks/two-factors/useTwoFactor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+} from "@/components/ui/alert-dialog";
 
-// ✅ Zod schema for 6-digit validation
+// ✅ Zod Schema for Validation
 const twoFactorSchema = z.object({
-  code: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit code"),
+  otp_attempt: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit code"),
 });
 
 export default function TwoFactorAuthPage() {
-  const [qrCode, setQrCode] = useState("/qr-placeholder.png"); // Replace with actual QR Code URL
+  const { data: twoFactorData, isLoading, error } = useTwoFactor();
+  const { mutate: enableTwoFactor, isLoading: isEnabling } =
+    useEnableTwoFactor();
+  const [qrCodeSvg, setQrCodeSvg] = useState<string | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  // ✅ Pre-fill QR Code SVG
+  useEffect(() => {
+    if (twoFactorData?.qr_code) {
+      setQrCodeSvg(twoFactorData.qr_code);
+    }
+  }, [twoFactorData]);
 
   const {
-    register,
+    control,
     handleSubmit,
     formState: { errors, isValid },
+    reset,
   } = useForm({
     resolver: zodResolver(twoFactorSchema),
     mode: "onChange",
+    defaultValues: { otp_attempt: "" },
   });
 
-  const onSubmit = (data: { code: string }) => {
-    console.log("Verification Code Submitted:", data);
+  const onSubmit = (formData: { otp_attempt: string }) => {
+    enableTwoFactor(formData, {
+      onSuccess: () => {
+        setIsDialogOpen(true); // ✅ Show success alert dialog
+        reset(); // Clear input field after success
+      },
+    });
   };
 
   return (
-    <div className="mx-auto space-y-6">
+    <div className="space-y-6 max-w-2xl">
       {/* Title */}
       <h1 className="text-[#18181B] text-lg font-medium leading-[28px]">
         Two-Factor Authentication
@@ -60,14 +89,16 @@ export default function TwoFactorAuthPage() {
         <p className="text-[#71717A] text-sm leading-[20px]">
           Using your two-factor app, scan the QR code below.
         </p>
-        <div className="flex justify-center py-4">
-          <Image
-            src={qrCode}
-            width={150}
-            height={150}
-            alt="QR Code"
-            className="border rounded-md shadow-sm"
-          />
+        <div className="py-4">
+          {isLoading ? (
+            <Skeleton className="w-[150px] h-[150px] rounded-md" />
+          ) : error ? (
+            <p className="text-red-500 text-sm">Failed to load QR code.</p>
+          ) : qrCodeSvg ? (
+            <div dangerouslySetInnerHTML={{ __html: qrCodeSvg }} />
+          ) : (
+            <p className="text-red-500 text-sm">Invalid QR code format.</p>
+          )}
         </div>
       </div>
 
@@ -85,25 +116,50 @@ export default function TwoFactorAuthPage() {
           <label className="text-[#18181B] text-sm font-medium leading-none block">
             Verification Code
           </label>
-          <Input
-            {...register("code")}
-            className="rounded-md bg-white border border-[#E4E4E7] text-[#18181B] placeholder-gray-400"
-            placeholder="6-digit code"
+          <Controller
+            name="otp_attempt"
+            control={control}
+            render={({ field }) => (
+              <Input
+                {...field}
+                className="rounded-md bg-white border border-[#E4E4E7] text-[#18181B] placeholder-gray-400"
+                placeholder="6-digit code"
+              />
+            )}
           />
-          {errors.code && (
-            <p className="text-red-500 text-xs">{errors.code.message}</p>
+          {errors.otp_attempt && (
+            <p className="text-red-500 text-xs">{errors.otp_attempt.message}</p>
           )}
 
           {/* Submit Button */}
           <Button
             type="submit"
             className="w-full bg-[#3B82F6] text-[#FAFAFA] rounded-md"
-            disabled={!isValid}
+            disabled={!isValid || isEnabling}
           >
-            Enable Two-Factor Authentication
+            {isEnabling ? "Enabling..." : "Enable Two-Factor Authentication"}
           </Button>
         </form>
       </div>
+
+      {/* ✅ Success Alert Dialog */}
+      <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <AlertDialogTrigger />
+        <AlertDialogContent className="rounded-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Two-Factor Authentication Enabled
+            </AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogDescription>
+            You have successfully enabled two-factor authentication on your
+            account.
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <Button onClick={() => setIsDialogOpen(false)}>OK</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
