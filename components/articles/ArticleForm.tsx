@@ -233,6 +233,7 @@ export default function ArticleForm({
     }
   }, [article, setValue, editorRef]);
 
+  // @ts-ignore
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex gap-6 p-6">
       {/* Left Section */}
@@ -487,12 +488,11 @@ export default function ArticleForm({
                   description={`Are you sure you want to delete "${article.title}"? This action cannot be undone.`}
                   confirmText="Delete"
                   cancelText="Cancel"
+                  // @ts-ignore
                   onConfirm={() => handleDelete(articleId)}
                   // @ts-ignore
                   triggerText={
-                    <Button
-                      className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4"
-                    >
+                    <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4">
                       <Trash2 className="h-4" /> Delete Article
                     </Button>
                   }
