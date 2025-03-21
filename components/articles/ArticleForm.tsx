@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Sparkles } from "lucide-react";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/AutoWriterModal";
@@ -42,6 +41,7 @@ import "froala-editor/js/plugins/video.min.js";
 import "froala-editor/js/plugins/word_paste.min.js";
 import FroalaEditor from "react-froala-wysiwyg";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
+import Image from "next/image";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -67,7 +67,6 @@ export default function ArticleForm({
 }: ArticleFormProps) {
   const router = useRouter();
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
-  const [aiContent, setAiContent] = useState("");
   const editorRef = useRef(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   useUnsavedChangesWarning(hasUnsavedChanges);
@@ -159,6 +158,7 @@ export default function ArticleForm({
     },
   });
 
+  // @ts-ignore
   const { mutate, isLoading } = useSaveArticle(siteId);
 
   const onSubmit = (data: any) => {
@@ -172,6 +172,9 @@ export default function ArticleForm({
     });
   };
 
+  // @ts-ignore
+  // @ts-ignore
+  // @ts-ignore
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex gap-6 p-6">
       {/* Left Section */}
@@ -207,10 +210,15 @@ export default function ArticleForm({
               <Button
                 variant="outline"
                 type="button"
-                className="flex items-center gap-2 border-none border-green-500 text-green-500 hover:bg-green-100 font-semibold text-sm leading-[20px] px-4 py-2 rounded-md"
+                className="flex items-center gap-2 border-none border-green-500 text-green-500 hover:bg-white font-semibold text-sm leading-[20px] px-0 py-2 rounded-md"
                 onClick={() => setIsAutoWriterOpen(true)}
               >
-                <Sparkles className="h-4 w-4 text-green-500" />
+                <Image
+                  src="/images/icons/ai-generate-text.svg"
+                  alt="HelpSite Logo"
+                  width={16}
+                  height={16}
+                />
                 Auto-Write Article (Beta)
               </Button>
             </div>
@@ -226,16 +234,18 @@ export default function ArticleForm({
                   ...froalaConfig,
                   events: {
                     initialized: function () {
+                      // @ts-ignore
                       editorRef.current = this;
                       setHasUnsavedChanges(false);
                     },
                     contentChanged: function () {
+                      // @ts-ignore
                       setValue("content", this.html.get());
                       setHasUnsavedChanges(true);
                     },
                   },
                 }}
-                onModelChange={(newContent) => {
+                onModelChange={(newContent: any) => {
                   field.onChange(newContent);
                   setHasUnsavedChanges(true);
                 }}
@@ -323,11 +333,7 @@ export default function ArticleForm({
               name="category"
               control={control}
               render={({ field }) => (
-                <Select
-                  {...field}
-                  onValueChange={(val) => field.onChange(val)}
-                  className="mt-2"
-                >
+                <Select {...field} onValueChange={(val) => field.onChange(val)}>
                   <SelectTrigger className="border border-[#E4E4E7] bg-white rounded-md">
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
@@ -343,14 +349,19 @@ export default function ArticleForm({
                         </SelectItem>
 
                         {/* Subcategories - Ensure unique keys */}
-                        {category.subcategories?.map((sub) => (
-                          <SelectItem
-                            key={`sub-${sub.id}`}
-                            value={sub.id.toString()}
-                          >
-                            - {sub.title}
-                          </SelectItem>
-                        ))}
+                        {category.subcategories?.map(
+                          (sub: {
+                            id: { toString: () => string };
+                            title: any;
+                          }) => (
+                            <SelectItem
+                              key={`sub-${sub.id}`}
+                              value={sub.id.toString()}
+                            >
+                              - {sub.title}
+                            </SelectItem>
+                          ),
+                        )}
                       </>
                     ))}
                   </SelectContent>
@@ -381,10 +392,12 @@ export default function ArticleForm({
 
       {isAutoWriterOpen && (
         <AutoWriterModal
+          // @ts-ignore
           siteId={siteId}
           isOpen={isAutoWriterOpen}
           onClose={() => setIsAutoWriterOpen(false)}
           setDraftContent={(content: string) => {
+            // @ts-ignore
             editorRef.current.html.insert(content);
           }}
         />

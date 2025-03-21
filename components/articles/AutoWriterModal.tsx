@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +10,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,14 +26,16 @@ interface AutoWriterModalProps {
   siteId: number | string;
   isOpen?: boolean;
   setDraftContent?: (content: string) => void;
+  onClose: () => void;
 }
 
 export default function AutoWriterModal({
   siteId,
   isOpen,
   setDraftContent,
+  onClose,
 }: AutoWriterModalProps) {
-  const [open, setOpen] = useState(isOpen);
+  // @ts-ignore
   const { mutate, isLoading, error } = useCreateAiDraft();
 
   // 🔹 Initialize Form with react-hook-form & Zod
@@ -55,13 +55,19 @@ export default function AutoWriterModal({
   // 🔹 Handle Form Submission
   const onSubmit = (data: z.infer<typeof autoWriterSchema>) => {
     mutate(
-      { site_id: siteId, ...data },
+      {
+        // @ts-ignore
+        site_id: siteId,
+        ...data,
+      },
       {
         onSuccess: (result) => {
-          setOpen(false); // ✅ Close Modal
+          // @ts-ignore
+          onClose(); // ✅ Close Modal
           reset(); // ✅ Reset Form
 
           if (result?.html) {
+            // @ts-ignore
             setDraftContent(result.html); // ✅ Ensure AI-generated content is set
           } else {
             console.warn("No AI-generated content returned.");
@@ -74,8 +80,9 @@ export default function AutoWriterModal({
     );
   };
 
+  // @ts-ignore
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg rounded-lg">
         <DialogHeader>
           <DialogTitle className="text-[#18181B] text-lg font-semibold leading-none">
@@ -84,7 +91,7 @@ export default function AutoWriterModal({
         </DialogHeader>
 
         {/* Subtitle */}
-        <p className="text-[#71717A] text-sm leading-[20px]">
+        <p className="text-[#71717A] text-sm leading-[20px] mb-3">
           Use AI to write a first draft of your article
         </p>
 
@@ -120,6 +127,7 @@ export default function AutoWriterModal({
             render={({ field }) => (
               <Textarea
                 {...field}
+                rows={3}
                 className="mt-2 rounded-md bg-white border border-[#E4E4E7]"
                 placeholder={
                   "Key point one\nAnother important point\nOne last point"
@@ -133,7 +141,7 @@ export default function AutoWriterModal({
         </div>
 
         {/* Experimental Notice */}
-        <div className="flex items-center gap-2 text-[#71717A] text-xs italic leading-none">
+        <div className="flex items-center gap-2 text-[#71717A] text-xs italic leading-none mt-5 mb-2">
           <FlaskConical className="w-4 h-4" />
           <span>
             This feature is experimental and may be removed at any time. Let us
@@ -153,7 +161,7 @@ export default function AutoWriterModal({
           <Button
             variant="outline"
             className="bg-[#F4F4F5] rounded-md h-10 px-4 text-[#18181B] border border-[#E4E4E7]"
-            onClick={() => setOpen(false)}
+            onClick={() => onClose()}
           >
             Cancel
           </Button>

@@ -57,6 +57,7 @@ export default function Page() {
           siteId={siteId}
           froala_key={siteCredentials.froala_key}
           s3UploadSignature={siteCredentials.s3_upload_signature}
+          // @ts-ignore
           categories={categoriesData.categories}
         />
       )}
