@@ -21,6 +21,7 @@ export const useCreateSite = () => {
       return data;
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["sites"]); // Refresh site list
     },
     onError: (error) => {

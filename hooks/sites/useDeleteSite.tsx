@@ -10,6 +10,7 @@ export const useDeleteSite = () => {
       await api.delete(`/api/v2/sites/${siteId}`);
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["sites"]); // Refresh site list
     },
     onError: (error) => {

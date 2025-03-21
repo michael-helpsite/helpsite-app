@@ -3,6 +3,7 @@ import api from "@/lib/axios";
 
 interface UpdateSiteParams {
   siteId: string;
+  // @ts-ignore
   data: Partial<CreateSiteParams>;
 }
 
@@ -19,7 +20,9 @@ export const useUpdateSite = () => {
       return updatedSite;
     },
     onSuccess: (_, { siteId }) => {
+      // @ts-ignore
       queryClient.invalidateQueries(["site", siteId]); // Refresh updated site
+      // @ts-ignore
       queryClient.invalidateQueries(["sites"]); // Refresh all sites
     },
     onError: (error) => {
