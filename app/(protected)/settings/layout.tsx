@@ -31,18 +31,20 @@ export default function SettingsLayout({
 
   return (
     <ProtectedLayout>
-      <Header>
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbPage>Settings</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </Header>
+      <div className="sticky top-0 z-50 bg-white">
+        <Header>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbPage>Settings</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </Header>
+      </div>
 
       <div className="flex min-h-screen w-full p-[40px]">
-        <Tabs defaultValue={tabs[0].value} className="w-full">
+        <Tabs defaultValue={activeTab} className="w-full">
           {/* Sidebar Tabs */}
           <TabsList>
             {tabs.map((tab) => (
@@ -50,11 +52,6 @@ export default function SettingsLayout({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className={`${
-                    pathname.startsWith(tab.path)
-                      ? "bg-gray-100 text-primary"
-                      : ""
-                  }`}
                 >
                   {tab.name}
                 </TabsTrigger>

@@ -10,8 +10,6 @@ interface UpdateUserParams {
 }
 
 export const useUpdateUser = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationKey: ["updateUser"],
     mutationFn: async (userData: UpdateUserParams) => {

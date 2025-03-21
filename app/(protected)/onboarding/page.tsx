@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import SiteForm from "@/components/sites/SiteForm";
 
 export default function OnboardingPage() {
@@ -7,7 +8,7 @@ export default function OnboardingPage() {
     <div className="max-w-2xl mx-auto py-12 px-6">
       {/* Logo (Replace with your actual logo) */}
       <div className="flex justify-center mb-6">
-        <img src="/logo.png" alt="HelpSite Logo" className="h-12" />
+        <Image src="/logo.png" alt="HelpSite Logo" className="h-12" />
       </div>
 
       {/* Welcome Alert */}

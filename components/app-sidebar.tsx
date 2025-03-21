@@ -80,7 +80,7 @@ const data = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="icon" {...props} className="w-[256px]">
       <SidebarHeader className="border-b w-full h-16">
         <SidebarGroup>
           <SidebarMenu className="flex justify-center items-center">

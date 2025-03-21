@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSites } from "@/hooks/sites/useSites";
+import { useState } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -30,108 +31,108 @@ import {
   Table as TableIcon,
   Trash2,
 } from "lucide-react";
-
-// Sample Data
-const sites = [
-  {
-    id: 1,
-    name: "Company A",
-    url: "company-a.helpsite.com",
-    articles: 7,
-    email: "company_a@helpsite.com",
-    privacy: "Public",
-  },
-  {
-    id: 2,
-    name: "Company B",
-    url: "company-b.helpsite.com",
-    articles: 12,
-    email: "company_b@helpsite.com",
-    privacy: "Private",
-  },
-];
-
-// Column Definitions
-const columns: ColumnDef<(typeof sites)[0]>[] = [
-  {
-    accessorKey: "name",
-    header: "Status",
-    cell: ({ row }) => (
-      <div className="flex flex-col">
-        <a href="#" className="text-blue-600 hover:underline">
-          {row.original.name}
-        </a>
-        <span className="text-sm text-gray-500">
-          {row.original.articles} articles
-        </span>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "url",
-    header: "URL",
-    cell: ({ row }) => (
-      <a
-        href={`https://${row.original.url}`}
-        target="_blank"
-        className="text-blue-600 hover:underline"
-      >
-        {row.original.url}
-      </a>
-    ),
-  },
-  {
-    accessorKey: "privacy",
-    header: "Privacy",
-    cell: ({ row }) => (
-      <span className="text-gray-700">{row.original.privacy}</span>
-    ),
-  },
-  {
-    id: "actions",
-    header: "Actions",
-    cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon">
-            <MoreVertical className="w-5 h-5" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>
-            <Settings className="w-4 h-4 mr-2" />
-            Settings
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Folder className="w-4 h-4 mr-2" />
-            Categories ({row.original.articles})
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <TableIcon className="w-4 h-4 mr-2" />
-            Export
-          </DropdownMenuItem>
-          <DropdownMenuItem className="text-red-600">
-            <Trash2 className="w-4 h-4 mr-2" />
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ),
-  },
-];
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+} from "@/components/ui/alert-dialog";
+import { useExportSites } from "@/hooks/sites/useExportSites";
 
 export default function SitesPage() {
   const router = useRouter();
-  const [tableData] = useState(sites);
+  const { data: sites, isLoading, error } = useSites();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { exportCSV } = useExportSites();
 
+  // ✅ Column Definitions
+  const columns: ColumnDef<any>[] = [
+    {
+      accessorKey: "title",
+      header: "Status",
+      cell: ({ row }) => (
+        <div className="flex flex-col">
+          <a href="#" className="text-blue-600 hover:underline">
+            {row.original.title}
+          </a>
+          <span className="text-sm text-gray-500">
+            {row.original.articles_count || 0} articles
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "subdomain",
+      header: "URL",
+      cell: ({ row }) => (
+        <a
+          href={`https://${row.original.subdomain}.helpsite.com`}
+          target="_blank"
+          className="text-blue-600 hover:underline"
+        >
+          {row.original.subdomain}.helpsite.com
+        </a>
+      ),
+    },
+    {
+      accessorKey: "privacy",
+      header: "Privacy",
+      cell: ({ row }) => (
+        <span className="text-gray-700">
+          {row.original.privacy || "Public"}
+        </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <MoreVertical className="w-5 h-5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={() => router.push(`/sites/${row.original.id}/edit`)}
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Folder className="w-4 h-4 mr-2" />
+              Categories ({row.original.articles_count || 0})
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={exportCSV}>
+              <TableIcon className="w-4 h-4 mr-2" />
+              Export
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-red-600"
+              onClick={() => setIsDialogOpen(true)}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
+    },
+  ];
+
+  // ✅ React Table Setup
   const table = useReactTable({
-    data: tableData,
+    data: sites || [],
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6">
+    <div className="max-w-5xl space-y-6">
       {/* Header Section */}
       <div>
         <h1 className="text-[#18181B] text-lg font-medium leading-[28px]">
@@ -171,18 +172,66 @@ export default function SitesPage() {
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className="text-sm text-gray-900">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            {isLoading ? (
+              // ✅ Show Skeleton While Loading
+              [...Array(3)].map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell colSpan={4}>
+                    <Skeleton className="h-8 w-full" />
                   </TableCell>
-                ))}
+                </TableRow>
+              ))
+            ) : error ? (
+              // ✅ Handle API Error
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-red-500">
+                  Failed to load sites.
+                </TableCell>
               </TableRow>
-            ))}
+            ) : sites.length === 0 ? (
+              // ✅ Handle No Sites Available
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-gray-500">
+                  No sites available.
+                </TableCell>
+              </TableRow>
+            ) : (
+              // ✅ Render Table Rows
+              table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id} className="text-sm text-gray-900">
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </div>
+
+      {/* ✅ Delete Confirmation Dialog */}
+      <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <AlertDialogContent className="rounded-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Site</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogDescription>
+            Are you sure you want to delete this site? This action cannot be
+            undone.
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <Button onClick={() => setIsDialogOpen(false)} variant="outline">
+              Cancel
+            </Button>
+            <Button className="bg-[#DC2626] text-white">Delete</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

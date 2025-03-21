@@ -63,7 +63,7 @@ const LoginPage = () => {
         router.push(`/sites/${session.site_id}/articles`);
         setLoading(false);
       } else {
-        router.push("/login"); // Or another fallback page
+        router.push("/login");
       }
     }
   };

@@ -17,7 +17,7 @@ export const useUnsavedChangesWarning = (hasUnsavedChanges: boolean) => {
         "You have unsaved changes. Are you sure you want to leave?";
     };
 
-    const handleNavigation = (url: string) => {
+    const handleNavigation = () => {
       if (!hasUnsavedChanges) return;
       const confirmExit = window.confirm(
         "You have unsaved changes. Are you sure you want to leave?",
@@ -29,6 +29,7 @@ export const useUnsavedChangesWarning = (hasUnsavedChanges: boolean) => {
     window.addEventListener("beforeunload", handleBeforeUnload);
 
     // Intercept Next.js router navigation
+    // @ts-ignore
     router.prefetch = (url) => handleNavigation(url);
 
     return () => {
