@@ -14,14 +14,13 @@ import Header from "@/components/Header";
 import ArticleForm from "@/components/articles/ArticleForm";
 import { useCategories } from "@/hooks/useCategories";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
+import { useArticle } from "@/hooks/articles/useArticle";
 
-export default function Page() {
-  const { siteId } = useParams();
-  const { siteCredentials, isLoading, error } = useSiteCredentials(siteId);
+export default function EditPage() {
+  const { siteId, articleId } = useParams();
+  const { siteCredentials, error } = useSiteCredentials(siteId);
   const { data: categoriesData } = useCategories(siteId);
-
-  if (isLoading) return <p>Loading editor credentials...</p>;
-  if (error) return <p>Error fetching credentials</p>;
+  const { data: article, isLoading } = useArticle(siteId, articleId);
 
   return (
     <>
@@ -35,7 +34,7 @@ export default function Page() {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>New Article</BreadcrumbPage>
+              <BreadcrumbPage>Edit Article</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -55,13 +54,15 @@ export default function Page() {
         </div>
       )}
       {error && <p className="text-red-500">Error loading articles</p>}
-      {siteCredentials && categoriesData && (
+      {siteCredentials && categoriesData && article && (
         <ArticleForm
           siteId={siteId}
           froala_key={siteCredentials.froala_key}
           s3UploadSignature={siteCredentials.s3_upload_signature}
           // @ts-ignore
           categories={categoriesData.categories}
+          article={article}
+          articleId={articleId}
         />
       )}
     </>

@@ -138,7 +138,7 @@ export default function ArticlesTable({
             {/* Left Side: Article Title & Category */}
             <div className="flex flex-col">
               <Link
-                href={`/sites/${siteId}/articles/${row.id}`}
+                href={`/sites/${siteId}/articles/${row.id}/edit`}
                 className="text-indigo-500"
               >
                 {row.title}

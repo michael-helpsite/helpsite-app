@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +20,7 @@ import {
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/AutoWriterModal";
+import { Trash2 } from "lucide-react";
 
 // Import required Froala CSS & Plugins
 import "froala-editor/css/froala_style.min.css";
@@ -43,10 +44,12 @@ import FroalaEditor from "react-froala-wysiwyg";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
 import React from "react";
+import { useUpdateArticle } from "@/hooks/useUpdateArticle";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
-  content: z.string().min(10, "Content is required"),
+  text: z.string().min(10, "Answer / Text is required"),
   status: z.enum(["draft", "published"]),
   visibility: z.enum(["public_visibility", "internal_visibility"]),
   category: z.string(),
@@ -58,6 +61,8 @@ interface ArticleFormProps {
   s3UploadSignature?: any;
   categories?: any[];
   siteId?: string | string[];
+  article?: any;
+  articleId?: string | string[];
 }
 
 export default function ArticleForm({
@@ -65,6 +70,8 @@ export default function ArticleForm({
   s3UploadSignature,
   categories = [],
   siteId,
+  article,
+  articleId,
 }: ArticleFormProps) {
   const router = useRouter();
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
@@ -152,7 +159,7 @@ export default function ArticleForm({
     resolver: zodResolver(articleSchema),
     defaultValues: {
       title: "",
-      content: "",
+      text: "",
       status: "draft",
       visibility: "public_visibility",
       category: "",
@@ -162,26 +169,70 @@ export default function ArticleForm({
 
   // @ts-ignore
   const { mutate, isLoading } = useSaveArticle(siteId);
+  const { mutate: mutateUpdate } = useUpdateArticle(siteId, articleId);
 
-  const onSubmit = (data: any) => {
-    mutate(data, {
-      onSuccess: () => {
-        if (submitType === "done") {
-          router.push(`/sites/${siteId}/articles`);
-        } else {
-          // Stay on the page for "Save & continue editing"
-          console.log("Saved and continued editing");
-        }
+  const handleDelete = (articleId: number) => {
+    mutate(
+      {
+        // @ts-ignore
+        siteId,
+        articleId,
       },
-      onError: (error) => {
-        console.error("Failed to save article", error);
+      {
+        onSuccess: () => {
+          // @ts-ignore
+          queryClient.invalidateQueries(["articles", siteId]);
+        },
+        onError: (error) => {
+          console.error("Failed to save article", error);
+        },
       },
-    });
+    );
   };
 
-  // @ts-ignore
-  // @ts-ignore
-  // @ts-ignore
+  const onSubmit = (data: any) => {
+    if (articleId) {
+      mutateUpdate(data, {
+        onSuccess: () => {
+          if (submitType === "done") {
+            router.push(`/sites/${siteId}/articles`);
+          } else {
+            // Stay on the page for "Save & continue editing"
+            console.log("Saved and continued editing");
+          }
+        },
+        onError: (error) => {
+          console.error("Failed to save article", error);
+        },
+      });
+    } else {
+      mutate(data, {
+        onSuccess: () => {
+          if (submitType === "done") {
+            router.push(`/sites/${siteId}/articles`);
+          } else {
+            // Stay on the page for "Save & continue editing"
+            console.log("Saved and continued editing");
+          }
+        },
+        onError: (error) => {
+          console.error("Failed to save article", error);
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (article) {
+      setValue("title", article.title || "");
+      // @ts-ignore
+      if (editorRef.current) editorRef.current.html.insert(article.text || "");
+      setValue("visibility", article.visibility || "");
+      setValue("category", article.category || "");
+      setValue("keywords", article.keywords || "");
+    }
+  }, [article, setValue, editorRef]);
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex gap-6 p-6">
       {/* Left Section */}
@@ -231,7 +282,7 @@ export default function ArticleForm({
             </div>
           </div>
           <Controller
-            name="content"
+            name="text"
             control={control}
             render={({ field }) => (
               <FroalaEditor
@@ -247,7 +298,7 @@ export default function ArticleForm({
                     },
                     contentChanged: function () {
                       // @ts-ignore
-                      setValue("content", this.html.get());
+                      setValue("text", this.html.get());
                       setHasUnsavedChanges(true);
                     },
                   },
@@ -259,8 +310,8 @@ export default function ArticleForm({
               />
             )}
           />
-          {errors.content && (
-            <p className="text-red-500 text-xs">{errors.content.message}</p>
+          {errors.text && (
+            <p className="text-red-500 text-xs">{errors.text.message}</p>
           )}
         </div>
       </div>
@@ -408,6 +459,47 @@ export default function ArticleForm({
               )}
             />
           </div>
+
+          {article && (
+            <div className="space-y-4 pt-4">
+              {/* Metadata */}
+              <div className="text-[12px] leading-[16px] font-medium text-[#71717A] space-y-2">
+                <p>
+                  Created: {new Date(article.created_at).toLocaleDateString()}{" "}
+                  by{" "}
+                  <span className="text-[#71717A] font-medium">
+                    {article.created_by?.full_name}
+                  </span>
+                </p>
+                <p>
+                  Updated: {new Date(article.updated_at).toLocaleDateString()}{" "}
+                  by{" "}
+                  <span className="text-[#71717A] font-medium">
+                    {article.updated_by?.full_name}
+                  </span>
+                </p>
+              </div>
+
+              {/* Delete Button */}
+              <div className="pb-4">
+                <ConfirmDialog
+                  title="Delete Article?"
+                  description={`Are you sure you want to delete "${article.title}"? This action cannot be undone.`}
+                  confirmText="Delete"
+                  cancelText="Cancel"
+                  onConfirm={() => handleDelete(articleId)}
+                  // @ts-ignore
+                  triggerText={
+                    <Button
+                      className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4"
+                    >
+                      <Trash2 className="h-4" /> Delete Article
+                    </Button>
+                  }
+                />
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 

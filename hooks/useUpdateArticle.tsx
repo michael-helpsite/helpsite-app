@@ -10,11 +10,17 @@ interface ArticleData {
   keywords?: string;
 }
 
-export function useUpdateArticle(siteId: string | string[] | undefined) {
+export function useUpdateArticle(
+    siteId: string | string[] | undefined,
+    articleId: string | string[] | undefined,
+) {
   return useMutation({
-    mutationKey: ["saveArticle", siteId],
+    mutationKey: ["updateArticle", articleId],
     mutationFn: async (data: ArticleData) => {
-      const response = await api.put(`/api/v2/sites/${siteId}/articles`, data);
+      const response = await api.put(
+        `/api/v2/sites/${siteId}/articles/${articleId}`,
+        data,
+      );
       return response.data;
     },
   });
