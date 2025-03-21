@@ -44,7 +44,7 @@ export default function BillingPage() {
                 25 Articles
               </li>
               <li className="flex items-center text-sm text-gray-900">
-                Member
+                1 Team Members
               </li>
               <li className="flex items-center text-sm text-gray-900">
                 1 Site

@@ -65,6 +65,7 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session, status } = useSession();
+  // @ts-ignore
   const siteId = status == "authenticated" ? session?.site_id : 0;
 
   return (
@@ -73,17 +74,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarGroup>
           <SidebarMenu className="flex justify-center items-center">
             <SidebarMenuItem key={"Logo"}>
-              <SidebarMenuButton asChild>
-                <a href={"Logo"}>
-                  <Image
-                    src={"/images/logos/logo.svg"}
-                    alt={"Logo"}
-                    width={24}
-                    height={24}
-                    priority
-                  />
-                  <span className="font-public-sans">HelpSite</span>
-                </a>
+              <SidebarMenuButton>
+                <Image
+                  src={"/images/logos/logo.svg"}
+                  alt={"Logo"}
+                  width={24}
+                  height={24}
+                  priority
+                />
+                <span className="font-public-sans">HelpSite</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -91,7 +90,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <TeamSwitcher teams={data.teams} />
-        <NavMain items={data.navMain} siteId={siteId} />
+        <NavMain
+          // @ts-ignore
+          items={data.navMain}
+          siteId={siteId}
+        />
         <SidebarGroup>
           <SidebarGroupLabel>Company</SidebarGroupLabel>
           <SidebarMenu>

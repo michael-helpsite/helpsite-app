@@ -16,12 +16,12 @@ export function NavMain({
 }: {
   items: {
     title: string;
-    url: string;
-    icon?: string; // Use image path instead of LucideIcon
+    path: string;
+    icon?: string;
     isActive?: boolean;
     items?: {
       title: string;
-      url: string;
+      path: string;
     }[];
   }[];
   siteId?: any;

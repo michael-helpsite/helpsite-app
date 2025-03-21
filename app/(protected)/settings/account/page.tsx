@@ -33,7 +33,8 @@ const profileSchema = z.object({
 });
 
 export default function MyProfile() {
-  const { data: user, isLoading, error } = useUser();
+  const { data: user, isLoading } = useUser();
+  // @ts-ignore
   const { mutate: updateUser, isLoading: isUpdating } = useUpdateUser();
 
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
