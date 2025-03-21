@@ -42,6 +42,7 @@ import "froala-editor/js/plugins/word_paste.min.js";
 import FroalaEditor from "react-froala-wysiwyg";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
+import React from "react";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -70,6 +71,7 @@ export default function ArticleForm({
   const editorRef = useRef(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   useUnsavedChangesWarning(hasUnsavedChanges);
+  const [submitType, setSubmitType] = useState<"done" | "continue">("done");
 
   const froalaS3 = {
     region: "s3",
@@ -86,8 +88,8 @@ export default function ArticleForm({
   const froalaConfig = {
     key: froala_key,
     attribution: false,
-    placeholderText: "Start typing...",
-    heightMin: 300,
+    placeholderText: "Your answer or article text goes here...",
+    heightMin: 380,
     charCounterMax: 5000,
     toolbarButtons: {
       moreText: {
@@ -164,7 +166,12 @@ export default function ArticleForm({
   const onSubmit = (data: any) => {
     mutate(data, {
       onSuccess: () => {
-        router.push(`/sites/${siteId}/articles`);
+        if (submitType === "done") {
+          router.push(`/sites/${siteId}/articles`);
+        } else {
+          // Stay on the page for "Save & continue editing"
+          console.log("Saved and continued editing");
+        }
       },
       onError: (error) => {
         console.error("Failed to save article", error);
@@ -259,12 +266,21 @@ export default function ArticleForm({
       </div>
 
       {/* Right Section - Card */}
-      <Card className="w-80 bg-white border border-[#E4E4E7] rounded-md p-4">
+      <Card className="w-80 bg-[#FAFAFA] border border-[#E4E4E7] rounded-md p-[16px] shadow-none">
         <CardContent className="space-y-4">
           {/* Save Buttons */}
           <Button
             type="submit"
+            className="w-full bg-white text-[#18181B] rounded-md"
+            onClick={() => setSubmitType("continue")}
+          >
+            {isLoading ? "Saving..." : "Save & continue editing"}
+          </Button>
+
+          <Button
+            type="submit"
             className="w-full bg-[#3B82F6] text-white rounded-md"
+            onClick={() => setSubmitType("done")}
           >
             {isLoading ? "Saving..." : "Save & Done"}
           </Button>
@@ -278,18 +294,27 @@ export default function ArticleForm({
               name="status"
               control={control}
               render={({ field }) => (
-                <RadioGroup {...field} className="mt-2 gap-4">
-                  <Label className="flex items-center gap-2">
-                    <RadioGroupItem value="draft" className="text-indigo-600" />
-                    Draft
-                  </Label>
-                  <Label className="flex items-center gap-2">
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  value={field.value}
+                  className="mt-2 gap-4 flex justify-between"
+                >
+                  <div className="flex items-center gap-2">
                     <RadioGroupItem
-                      value="published"
-                      className="text-indigo-600"
+                      id="status-draft"
+                      value="draft"
+                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
                     />
-                    Published
-                  </Label>
+                    <Label htmlFor="status-draft">Draft</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem
+                      id="status-published"
+                      value="published"
+                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
+                    />
+                    <Label htmlFor="status-published">Published</Label>
+                  </div>
                 </RadioGroup>
               )}
             />
@@ -304,65 +329,61 @@ export default function ArticleForm({
               name="visibility"
               control={control}
               render={({ field }) => (
-                <RadioGroup {...field} className="mt-2 gap-4">
-                  <Label className="flex items-center gap-2">
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  value={field.value}
+                  className="mt-2 gap-4 flex justify-between"
+                >
+                  <div className="flex items-center gap-2">
                     <RadioGroupItem
+                      id="visibility-public"
                       value="public_visibility"
-                      className="text-indigo-600"
+                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
                     />
-                    Standard
-                  </Label>
-                  <Label className="flex items-center gap-2">
+                    <Label htmlFor="visibility-public">Standard</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
                     <RadioGroupItem
+                      id="visibility-internal"
                       value="internal_visibility"
-                      className="text-indigo-600"
+                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
                     />
-                    Internal
-                  </Label>
+                    <Label htmlFor="visibility-internal">Internal</Label>
+                  </div>
                 </RadioGroup>
               )}
             />
           </div>
 
           {/* Category */}
-          <div>
+          <div className="mt-2">
             <Label className="text-[#18181B] text-sm font-medium leading-none">
               Category
             </Label>
             <Controller
               name="category"
               control={control}
-              render={({ field }) => (
-                <Select {...field} onValueChange={(val) => field.onChange(val)}>
-                  <SelectTrigger className="border border-[#E4E4E7] bg-white rounded-md">
+              render={({ field: { value, onChange } }) => (
+                <Select value={value} onValueChange={onChange}>
+                  <SelectTrigger className="border border-[#E4E4E7] bg-white rounded-md mt-2">
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((category) => (
-                      <>
-                        {/* Parent Category */}
-                        <SelectItem
-                          key={`parent-${category.id}`}
-                          value={category.id.toString()}
-                        >
+                      <React.Fragment key={`parent-${category.id}`}>
+                        <SelectItem value={category.id.toString()}>
                           {category.title}
                         </SelectItem>
 
-                        {/* Subcategories - Ensure unique keys */}
-                        {category.subcategories?.map(
-                          (sub: {
-                            id: { toString: () => string };
-                            title: any;
-                          }) => (
-                            <SelectItem
-                              key={`sub-${sub.id}`}
-                              value={sub.id.toString()}
-                            >
-                              - {sub.title}
-                            </SelectItem>
-                          ),
-                        )}
-                      </>
+                        {category.subcategories?.map((sub: any) => (
+                          <SelectItem
+                            key={`sub-${sub.id}`}
+                            value={sub.id.toString()}
+                          >
+                            - {sub.title}
+                          </SelectItem>
+                        ))}
+                      </React.Fragment>
                     ))}
                   </SelectContent>
                 </Select>
@@ -371,7 +392,7 @@ export default function ArticleForm({
           </div>
 
           {/* Keywords */}
-          <div>
+          <div className="mt-2">
             <Label className="text-[#18181B] text-sm font-medium leading-none">
               Search Keywords (comma-separated)
             </Label>
@@ -380,8 +401,8 @@ export default function ArticleForm({
               control={control}
               render={({ field }) => (
                 <Textarea
-                  placeholder="e.g., help, support, getting started"
                   {...field}
+                  rows={3}
                   className="mt-2 border border-[#E4E4E7] bg-white rounded-md"
                 />
               )}
