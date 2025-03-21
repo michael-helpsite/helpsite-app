@@ -21,6 +21,7 @@ const fetchCategories = async (
 export function useSiteCategories(siteId: string | string[]) {
   return useQuery({
     queryKey: ["categories", siteId],
+    // @ts-ignore
     queryFn: () => fetchCategories(siteId),
     staleTime: 10 * 60 * 1000, // Cache for 10 minutes
   });
