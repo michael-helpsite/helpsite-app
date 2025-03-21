@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
-import { FileUpload } from "@/components/ui/file-upload";
+//import { FileUpload } from "@/components/ui/file-upload";
 
 // ✅ Validation Schema
 const siteSchema = z.object({
@@ -27,6 +27,7 @@ interface SiteFormProps {
 }
 
 export default function CustomizeSiteForm({ site }: SiteFormProps) {
+  // @ts-ignore
   const { mutate: updateSite, isLoading } = useUpdateSite();
   const router = useRouter();
 
@@ -93,13 +94,6 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         <Label className="text-[#18181B] text-sm font-medium leading-none">
           Logo
         </Label>
-        <Controller
-          name="logo_url"
-          control={control}
-          render={({ field }) => (
-            <FileUpload {...field} className="mt-2" accept=".png,.jpg" />
-          )}
-        />
         <p className="text-[#71717A] text-sm mt-1">
           A rectangular .png or .jpg logo is recommended.
         </p>
@@ -110,13 +104,6 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         <Label className="text-[#18181B] text-sm font-medium leading-none">
           Favicon
         </Label>
-        <Controller
-          name="favicon_url"
-          control={control}
-          render={({ field }) => (
-            <FileUpload {...field} className="mt-2" accept=".ico,.png" />
-          )}
-        />
         <p className="text-[#71717A] text-sm mt-1">
           A 32x32px .ico or .png is recommended.
         </p>
@@ -154,7 +141,6 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
               {...field}
               className="mt-2"
               placeholder="yourcompany"
-              suffix=".helpsite.com"
             />
           )}
         />
@@ -180,7 +166,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         />
         <p className="text-[#71717A] text-sm mt-1">
           You can use your own custom domain as your knowledge base URL. After
-          you choose a domain, we'll provide instructions for setting up a CNAME
+          you choose a domain, we&#39;ll provide instructions for setting up a CNAME
           DNS record.
         </p>
       </div>

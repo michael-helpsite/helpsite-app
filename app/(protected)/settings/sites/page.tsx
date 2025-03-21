@@ -30,6 +30,7 @@ import {
   Folder,
   Table as TableIcon,
   Trash2,
+  Plus,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -41,6 +42,7 @@ import {
   AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
 import { useExportSites } from "@/hooks/sites/useExportSites";
+import { Separator } from "@/components/ui/separator";
 
 export default function SitesPage() {
   const router = useRouter();
@@ -52,7 +54,7 @@ export default function SitesPage() {
   const columns: ColumnDef<any>[] = [
     {
       accessorKey: "title",
-      header: "Status",
+      header: "Site",
       cell: ({ row }) => (
         <div className="flex flex-col">
           <a href="#" className="text-blue-600 hover:underline">
@@ -88,7 +90,7 @@ export default function SitesPage() {
     },
     {
       id: "actions",
-      header: "Actions",
+      header: "",
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -96,23 +98,26 @@ export default function SitesPage() {
               <MoreVertical className="w-5 h-5" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="p-0 max w-[200px]">
             <DropdownMenuItem
+              className="p-2"
               onClick={() => router.push(`/sites/${row.original.id}/edit`)}
             >
               <Settings className="w-4 h-4 mr-2" />
               Settings
             </DropdownMenuItem>
-            <DropdownMenuItem>
+            <DropdownMenuItem className="p-2">
               <Folder className="w-4 h-4 mr-2" />
               Categories ({row.original.articles_count || 0})
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={exportCSV}>
+            <Separator />
+            <DropdownMenuItem onClick={exportCSV} className="p-2">
               <TableIcon className="w-4 h-4 mr-2" />
               Export
             </DropdownMenuItem>
+            <Separator />
             <DropdownMenuItem
-              className="text-red-600"
+              className="text-red-600 p-2"
               onClick={() => setIsDialogOpen(true)}
             >
               <Trash2 className="w-4 h-4 mr-2" />
@@ -148,7 +153,7 @@ export default function SitesPage() {
         className="bg-[#3B82F6] text-white rounded-md text-sm px-4 py-2"
         onClick={() => router.push("/sites/new")}
       >
-        New Site
+        <Plus /> New Site
       </Button>
 
       {/* Table */}
@@ -156,7 +161,7 @@ export default function SitesPage() {
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="bg-gray-100">
+              <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead
                     key={header.id}
