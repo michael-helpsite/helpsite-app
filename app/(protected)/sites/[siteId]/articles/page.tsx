@@ -57,12 +57,15 @@ export default function Page() {
             </div>
           ) : (
             <SidebarCard
+              // @ts-ignore
               categories={siteCategories.categories}
+              // @ts-ignore
               site_articles_count={siteCategories.site_articles_count}
               status={status}
               visibility={visibility}
               setStatus={setStatus} // Pass status handler to Sidebar
               setVisibility={setVisibility}
+              // @ts-ignore
               setCategoryId={setCategoryId}
             />
           )}

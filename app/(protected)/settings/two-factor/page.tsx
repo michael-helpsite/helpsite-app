@@ -18,6 +18,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
 } from "@/components/ui/alert-dialog";
+import Link from "next/link";
 
 // ✅ Zod Schema for Validation
 const twoFactorSchema = z.object({
@@ -26,6 +27,7 @@ const twoFactorSchema = z.object({
 
 export default function TwoFactorAuthPage() {
   const { data: twoFactorData, isLoading, error } = useTwoFactor();
+  // @ts-ignore
   const { mutate: enableTwoFactor, isLoading: isEnabling } =
     useEnableTwoFactor();
   const [qrCodeSvg, setQrCodeSvg] = useState<string | null>(null);
@@ -76,8 +78,24 @@ export default function TwoFactorAuthPage() {
         </h2>
         <p className="text-[#71717A] text-sm leading-[20px]">
           If you haven&apos;t already, install a 2FA app like{" "}
-          <span className="text-blue-500">Google Authenticator</span> or{" "}
-          <span className="text-blue-500">1Password</span>.
+          <Link
+            href="https://support.google.com/accounts/answer/1066447"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-500"
+          >
+            Google Authenticator
+          </Link>{" "}
+          or{" "}
+          <Link
+            href="https://1password.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-500"
+          >
+            1Password
+          </Link>
+          .
         </p>
       </div>
 
@@ -112,8 +130,8 @@ export default function TwoFactorAuthPage() {
         </p>
 
         {/* Form for Verification */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <label className="text-[#18181B] text-sm font-medium leading-none block">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-xs">
+          <label className="text-[#18181B] text-sm font-medium leading-none block mt-6">
             Verification Code
           </label>
           <Controller

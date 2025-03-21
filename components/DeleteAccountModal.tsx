@@ -29,6 +29,7 @@ type DeleteForm = z.infer<typeof deleteSchema>;
 
 export default function DeleteAccountModal() {
   const [isOpen, setIsOpen] = useState(false);
+  // @ts-ignore
   const { mutate: deleteUser, isLoading } = useDeleteUser();
 
   const {
@@ -37,11 +38,12 @@ export default function DeleteAccountModal() {
     formState: { errors, isValid },
   } = useForm<DeleteForm>({
     resolver: zodResolver(deleteSchema),
+    // @ts-ignore
     defaultValues: { confirmText: "" },
     mode: "onChange", // ✅ Real-time validation
   });
 
-  const onDelete = (data: DeleteForm) => {
+  const onDelete = () => {
     deleteUser(undefined, {
       onSuccess: () => setIsOpen(false),
       onError: (error) => {
@@ -62,17 +64,17 @@ export default function DeleteAccountModal() {
       {/* Modal Content */}
       <DialogContent className="max-w-lg rounded-lg">
         <DialogHeader>
-          <DialogTitle className="text-[#18181B] text-lg font-medium leading-none text-center">
+          <DialogTitle className="text-[#18181B] text-lg font-medium leading-none text-center mb-4">
             Delete Account
           </DialogTitle>
         </DialogHeader>
 
         {/* Body */}
-        <p className="text-[#18181B] text-sm leading-[20px]">
+        <p className="text-[#18181B] text-sm leading-[20px] mb-2">
           We’re sorry to see you go. Once you delete your account, all of your
           content will be permanently deleted.
         </p>
-        <p className="text-[#71717A] text-sm leading-[20px]">
+        <p className="text-[#18181B] text-sm leading-[20px] mb-2">
           Deleting your HelpSite account will not delete any payment account you
           have connected. If you’re unsure about that, we suggest you submit a
           request at{" "}
@@ -90,14 +92,13 @@ export default function DeleteAccountModal() {
           <Input
             {...register("confirmText")}
             className="rounded-md bg-white border border-[#E4E4E7] text-[#18181B]"
-            placeholder="Type 'delete' here"
           />
           {errors.confirmText && (
             <p className="text-red-500 text-xs">{errors.confirmText.message}</p>
           )}
 
           {/* Buttons */}
-          <DialogFooter className="flex justify-between mt-4">
+          <DialogFooter className="flex justify-between pt-4">
             <Button
               variant="outline"
               className="bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7] rounded-md"

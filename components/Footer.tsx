@@ -12,13 +12,13 @@ export default function Footer() {
         <a href="https://twitter.com/helpsiteio" className="hover:underline">
           @helpsiteio
         </a>
-        <a href="#" className="hover:underline">
+        <a href="/contact" className="hover:underline">
           Feedback
         </a>
-        <a href="#" className="hover:underline">
+        <a href="/contact" className="hover:underline">
           Help & Support
         </a>
-        <a href="#" className="hover:underline">
+        <a href="/terms" className="hover:underline">
           Terms & Privacy
         </a>
       </div>

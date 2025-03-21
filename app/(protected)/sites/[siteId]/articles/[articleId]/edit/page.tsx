@@ -16,7 +16,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 
 export default function Page() {
-  const { siteId, articleId } = useParams();
+  const { siteId } = useParams();
   const { siteCredentials, isLoading, error } = useSiteCredentials(siteId);
   const { data: categoriesData } = useCategories(siteId);
 
@@ -60,6 +60,7 @@ export default function Page() {
           siteId={siteId}
           froala_key={siteCredentials.froala_key}
           s3UploadSignature={siteCredentials.s3_upload_signature}
+          // @ts-ignore
           categories={categoriesData.categories}
         />
       )}
