@@ -62,7 +62,7 @@ export default function SearchBox() {
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setShowResults(true)}
           onBlur={() => setTimeout(() => setShowResults(false), 200)}
-          className="pl-10 pr-4 py-2 border rounded-lg focus:ring focus:ring-blue-300"
+          className="pl-10 pr-4 py-2 border rounded-lg focus:ring focus:ring-blue-300 shadow-none"
         />
       </div>
 

@@ -17,6 +17,7 @@ import {
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@/components/ui/collapsible";
+import Image from "next/image";
 
 interface Category {
   id: number;
@@ -48,19 +49,25 @@ export default function SidebarCard({
     <Card className="w-72 rounded-md border border-[#E4E4E7] bg-white shadow-none h-[752px]">
       {/* Categories */}
       <CardHeader>
-        <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none">
+        <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none flex justify-between">
           Categories
+          <Image
+            src="/images/icons/external-link.svg"
+            alt="HelpSite Logo"
+            width={20}
+            height={20}
+          />
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex justify-between items-center mb-2 hover:bg-[#E4E4E7] hover:text-[#18181B] transition-colors">
+        <div className="flex justify-between items-center mb-2 transition-colors">
           <span
-            className="overflow-hidden text-[#3F3F46] text-sm font-normal  cursor-pointer"
+            className="overflow-hidden text-[#3F3F46] text-sm font-normal cursor-pointer"
             onClick={() => setCategoryId(null)}
           >
             All Articles
           </span>
-          <span className="text-[#3F3F46] text-sm font-normal">
+          <span className="text-[12px] leading-[16px] font-medium text-[#3F3F46]">
             {site_articles_count}
           </span>
         </div>
@@ -72,12 +79,14 @@ export default function SidebarCard({
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton
                       tooltip={category.title}
-                      className="p-0"
+                      className="p-0 hover:bg-transparent hover:text-inherit"
                       onClick={() => setCategoryId(category.id)} // ✅ Set category on click
                     >
                       <ChevronRight className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
                       <span>{category.title}</span>
-                      <span className="ml-auto">{category.articles_count}</span>
+                      <span className="ml-auto text-[12px] leading-[16px] font-medium text-[#3F3F46]">
+                        {category.articles_count}
+                      </span>
                     </SidebarMenuButton>
                   </CollapsibleTrigger>
 
@@ -88,10 +97,11 @@ export default function SidebarCard({
                           <SidebarMenuSubButton
                             asChild
                             onClick={() => setCategoryId(subcategory.id)} // ✅ Set subcategory on click
+                            className="hover:bg-transparent hover:text-inherit"
                           >
                             <a href="#">
-                              <span>- {subcategory.title}</span>
-                              <span className="ml-auto">
+                              <span>{subcategory.title}</span>
+                              <span className="ml-auto text-[12px] leading-[16px] font-medium text-[#3F3F46]">
                                 {subcategory.articles_count}
                               </span>
                             </a>
@@ -104,11 +114,13 @@ export default function SidebarCard({
               ) : (
                 <SidebarMenuButton
                   tooltip={category.title}
-                  className="p-0"
+                  className="p-0 hover:bg-transparent hover:text-inherit"
                   onClick={() => setCategoryId(category.id)} // ✅ Set category on click
                 >
                   <span>{category.title}</span>
-                  <span className="ml-auto">{category.articles_count}</span>
+                  <span className="ml-auto text-[12px] leading-[16px] font-medium text-[#3F3F46]">
+                    {category.articles_count}
+                  </span>
                 </SidebarMenuButton>
               )}
             </SidebarMenuItem>
@@ -122,7 +134,7 @@ export default function SidebarCard({
       </CardContent>
 
       {/* Status Filter */}
-      <CardHeader className="py-3 px-6">
+      <CardHeader className="py-2 px-6">
         <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Status
         </CardTitle>
@@ -166,7 +178,7 @@ export default function SidebarCard({
       </CardContent>
 
       {/* Visibility */}
-      <CardHeader className="py-3 px-6">
+      <CardHeader className="py-2 px-6">
         <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Visibility
         </CardTitle>

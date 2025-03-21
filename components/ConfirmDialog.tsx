@@ -30,11 +30,7 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" className="border-none">
-          {triggerText}
-        </Button>
-      </AlertDialogTrigger>
+      <AlertDialogTrigger asChild>{triggerText}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

@@ -45,7 +45,7 @@ export default function TableHeader({
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
-            className="flex items-center justify-between gap-2 w-[208px] overflow-hidden text-ellipsis text-[14px] leading-[20px] font-normal text-[#18181B] font-sans"
+            className="flex items-center justify-between gap-2 w-[208px] overflow-hidden text-ellipsis text-[14px] leading-[20px] font-normal text-[#18181B] font-sans shadow-none"
           >
             {sortingOptions.find((opt) => opt.id === selectedSort)?.label}
             <ChevronDown className="h-4 w-4" />
