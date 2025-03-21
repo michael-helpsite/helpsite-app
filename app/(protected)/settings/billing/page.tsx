@@ -417,10 +417,17 @@ export default function BillingPage() {
               </p>
             </div>
             <div className="flex items-center justify-center pr-4">
-              <Button className="bg-gray-200 text-gray-900 flex items-center px-4 py-2 mt-4 md:mt-0">
-                <Mail className="w-4 h-4 mr-2" />
-                Contact Us
-              </Button>
+              <a
+                href="mailto:info@helpsite.com?Subject=Enterprise%20Plan"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Contact us about the Enterprise Plan"
+              >
+                <Button className="bg-gray-200 text-gray-900 flex items-center px-4 py-2 mt-4 md:mt-0">
+                  <Mail className="w-4 h-4 mr-2" />
+                  Contact Us
+                </Button>
+              </a>
             </div>
           </div>
         </div>

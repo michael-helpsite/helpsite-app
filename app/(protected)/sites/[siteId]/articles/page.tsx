@@ -38,15 +38,17 @@ export default function Page() {
 
   return (
     <>
-      <Header>
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbPage>Articles</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </Header>
+      <div className="sticky top-0 z-50 bg-white">
+        <Header>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbPage>Articles</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </Header>
+      </div>
       <div className="flex gap-4 p-4">
         <div className="w-72 flex-shrink-0">
           {isCategoriesLoading ? (

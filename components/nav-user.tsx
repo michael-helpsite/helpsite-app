@@ -1,10 +1,17 @@
 "use client";
 
-import { ChevronsUpDown, CreditCard, LogOut, User, Users } from "lucide-react";
-import { signOut } from "next-auth/react";
+import {
+  ChevronsUpDown,
+  CreditCard,
+  LogOut,
+  User,
+  Users,
+  CircleUser,
+} from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,16 +28,16 @@ import {
 } from "@/components/ui/sidebar";
 import api from "@/lib/axios";
 
-export function NavUser({
-  user,
-}: {
-  user: {
-    name: string;
-    email: string;
-    avatar: string;
-  };
-}) {
+export function NavUser() {
   const { isMobile } = useSidebar();
+  const { data: session, status } = useSession();
+
+  const user = {
+    // @ts-ignore
+    name: status == "authenticated" ? session?.full_name : "",
+    email: status == "authenticated" ? session?.user?.email : "",
+    avatar: status == "authenticated" ? session?.user?.image : "CN",
+  };
 
   const handleLogout = async () => {
     try {
@@ -54,8 +61,9 @@ export function NavUser({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                <AvatarFallback className="rounded-lg">
+                  <CircleUser />
+                </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{user.name}</span>
@@ -78,13 +86,17 @@ export function NavUser({
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <CreditCard />
-                Plan & Billing
+              <DropdownMenuItem asChild>
+                <Link href="/settings/billing">
+                  <CreditCard />
+                  Plan & Billing
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Users />
-                Manage Team
+              <DropdownMenuItem asChild>
+                <Link href="/settings/team">
+                  <Users />
+                  Manage Team
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

@@ -8,9 +8,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import Link from "next/link";
 
 export function NavMain({
   items,
+  siteId,
 }: {
   items: {
     title: string;
@@ -22,6 +24,7 @@ export function NavMain({
       url: string;
     }[];
   }[];
+  siteId?: any;
 }) {
   return (
     <SidebarGroup>
@@ -34,19 +37,20 @@ export function NavMain({
             className="group/collapsible"
           >
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip={item.title}>
-                {/* Use next/image for optimized icon rendering */}
-                {item.icon && (
-                  <Image
-                    src={item.icon}
-                    alt={item.title}
-                    width={20} // Define width
-                    height={20} // Define height
-                    className="mr-2"
-                    priority // Load icons faster
-                  />
-                )}
-                <span>{item.title}</span>
+              <SidebarMenuButton tooltip={item.title} asChild>
+                <Link href={`/sites/${siteId}/${item.path}`}>
+                  {item.icon && (
+                    <Image
+                      src={item.icon}
+                      alt={item.title}
+                      width={20} // Define width
+                      height={20} // Define height
+                      className="mr-2"
+                      priority // Load icons faster
+                    />
+                  )}
+                  <span>{item.title}</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </Collapsible>

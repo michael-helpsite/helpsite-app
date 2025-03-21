@@ -42,6 +42,7 @@ const authOptions = {
       if (user) {
         token.accessToken = user.token;
         token.full_name = user.full_name;
+        token.email = user.email;
         token.site_id = user.root_site;
         token.credentials = {};
       }
@@ -56,6 +57,7 @@ const authOptions = {
       session.accessToken = token.accessToken;
       session.full_name = token.full_name;
       session.site_id = token.site_id;
+      session.email = token.email;
       session.credentials = token.credentials;
       return session;
     },

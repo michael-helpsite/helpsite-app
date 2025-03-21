@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AudioWaveform, Command, GalleryVerticalEnd } from "lucide-react";
+import { GalleryVerticalEnd } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
@@ -20,46 +20,32 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import Image from "next/image";
+import { useSession } from "next-auth/react";
 
 // Sample Data with Image Icons
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   teams: [
     {
       name: "Company Name",
       logo: GalleryVerticalEnd,
       plan: "Enterprise",
     },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
   ],
   navMain: [
     {
       title: "Analytics",
-      url: "#",
+      path: "#",
       icon: "/images/icons/chart-pie.svg",
       isActive: true,
     },
     {
       title: "Articles",
-      url: "#",
+      path: "articles",
       icon: "/images/icons/book-open.svg",
     },
     {
       title: "Categories",
-      url: "#",
+      path: "#",
       icon: "/images/icons/folder-open.svg",
     },
   ],
@@ -78,6 +64,8 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { data: session, status } = useSession();
+  const siteId = status == "authenticated" ? session?.site_id : 0;
 
   return (
     <Sidebar collapsible="icon" {...props} className="w-[256px]">
@@ -103,7 +91,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <TeamSwitcher teams={data.teams} />
-        <NavMain items={data.navMain} />
+        <NavMain items={data.navMain} siteId={siteId} />
         <SidebarGroup>
           <SidebarGroupLabel>Company</SidebarGroupLabel>
           <SidebarMenu>
@@ -127,7 +115,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
       <SidebarFooter>
         <NavProjects projects={data.projects} />
-        <NavUser user={data.user} />
+        <NavUser />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
