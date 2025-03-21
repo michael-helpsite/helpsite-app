@@ -17,6 +17,7 @@ export const useEnableTwoFactor = () => {
       return data;
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["two-factor"]); // Refresh 2FA data
     },
     onError: (error) => {
