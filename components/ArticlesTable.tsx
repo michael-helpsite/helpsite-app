@@ -50,7 +50,7 @@ export default function ArticlesTable({
   const queryClient = useQueryClient();
   const [tableData, setTableData] = useState(articles);
   // ts-ignore
-  const { mutate, isLoading } = useDeleteArticle(siteId);
+  const { mutate } = useDeleteArticle(siteId);
 
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
@@ -64,9 +64,14 @@ export default function ArticlesTable({
 
   const handleDelete = (articleId: number) => {
     mutate(
-      { siteId, articleId },
+      {
+        // @ts-ignore
+        siteId,
+        articleId,
+      },
       {
         onSuccess: () => {
+          // @ts-ignore
           queryClient.invalidateQueries(["articles", siteId]);
         },
         onError: (error) => {
@@ -80,7 +85,7 @@ export default function ArticlesTable({
     // Drag Icon (Only This is Draggable)
     {
       id: "drag",
-      cell: ({ row }) => (
+      cell: () => (
         <Tooltip>
           <TooltipTrigger asChild>
             <div // Ensures proper drag interaction

@@ -9,6 +9,7 @@ export const useSiteCredentials = (siteId) => {
   const shouldFetch =
     status == "authenticated" &&
     (!session?.credentials || siteId !== session?.site_id);
+  console.log(session);
   const {
     data: fetchedCredentials,
     isLoading,

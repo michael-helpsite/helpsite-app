@@ -6,7 +6,7 @@ interface DeleteArticleParams {
   articleId: number;
 }
 
-export function useDeleteArticle(siteId: string | string[] | undefined) {
+export function useDeleteArticle(siteId: string | string[] | undefined | number) {
   return useMutation({
     mutationKey: ["deleteArticle", siteId],
     mutationFn: async ({ articleId }: DeleteArticleParams) => {

@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/Header";
 import { useSiteCategories } from "@/hooks/useSiteCategories";
+import { useSession } from "next-auth/react";
+import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 
 export default function Page() {
   const { siteId } = useParams(); // Get site ID from the URL
@@ -23,6 +25,7 @@ export default function Page() {
   const [status, setStatus] = useState(""); // Status state
   const [visibility, setVisibility] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const { siteCredentials } = useSiteCredentials(siteId);
 
   const { data, error, isLoading } = useArticles(siteId, {
     sort,
