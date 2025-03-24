@@ -6,7 +6,7 @@ export const useTeamMembers = () => {
     queryKey: ["team-members"],
     queryFn: async () => {
       const { data } = await api.get("/api/v2/team");
-      return data.users;
+      return data;
     },
     staleTime: 60 * 1000, // 1 min
   });

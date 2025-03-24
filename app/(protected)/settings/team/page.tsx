@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ColumnDef,
   useReactTable,
   getCoreRowModel,
   flexRender,
 } from "@tanstack/react-table";
-import { Mail, Pencil, Trash2, Lock } from "lucide-react";
+import { Mail, Pencil, Trash2, Lock, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,8 +35,10 @@ import { useRemoveTeamMember } from "@/hooks/teams/useRemoveTeamMember";
 import ConfirmDialog from "@/components/ConfirmDialog";
 
 export default function TeamPage() {
-  const { data: users = [], isLoading } = useTeamMembers();
+  const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
+  const { data: { users = [], roles = [] } = {}, isLoading } = useTeamMembers();
   const { mutate: removeUser } = useRemoveTeamMember();
+  const [role, setRole] = useState("");
 
   const columns = useMemo<ColumnDef<any>[]>(
     () => [
@@ -79,17 +81,75 @@ export default function TeamPage() {
       {
         header: "Role",
         accessorKey: "role",
-        cell: ({ row }) => (
-          <span className="text-sm text-[#71717A] truncate">
-            {row.original.role}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const user = row.original;
+          let isEditing = false;
+
+          return isEditing ? (
+            <div className="space-y-2">
+              <Select
+                name="user[custom_or_static_role_id]"
+                defaultValue={user.role}
+              >
+                <SelectTrigger className="border border-[#E4E4E7] rounded-md w-full h-10">
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {roles.map(([groupLabel, items], groupIdx) => (
+                    <SelectGroup key={groupIdx}>
+                      <SelectLabel>{groupLabel}</SelectLabel>
+                      {items.map(([label, val]) => (
+                        <SelectItem key={val} value={val}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                      {groupIdx < roles.length - 1 && <SelectSeparator />}
+                    </SelectGroup>
+                  ))}
+
+                  <SelectSeparator />
+                  <SelectItem
+                    disabled
+                    className="opacity-100 font-medium text-blue-600"
+                    value="customize"
+                  >
+                    <a href="/roles">Customize roles →</a>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                size="sm"
+                className="w-full bg-[#3B82F6] text-white rounded-md mt-2"
+                onClick={() => {
+                  isEditing = false;
+                }}
+              >
+                <Check className="w-4 h-4 mr-1" /> Save Role
+              </Button>
+            </div>
+          ) : (
+            <div>
+              <span className="text-sm text-[#71717A] truncate">
+                {user.role}
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  isEditing = true;
+                }}
+              >
+                <Pencil className="w-4 h-4" />
+              </Button>
+            </div>
+          );
+        },
       },
       {
         header: "Actions",
         id: "actions",
         cell: ({ row }) => (
-          <div className="text-right">
+          <div className="flex space-x-2 text-right">
             <ConfirmDialog
               title="Delete Article?"
               description={`Are you sure you want to delete "${row.original.email}"? This action cannot be undone.`}
@@ -157,27 +217,17 @@ export default function TeamPage() {
                 <SelectValue placeholder="Select a role" />
               </SelectTrigger>
               <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Default Roles</SelectLabel>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="content_editor">
-                    Content Editor (All sites)
-                  </SelectItem>
-                  <SelectItem value="read_only">
-                    Read Only (All sites)
-                  </SelectItem>
-                  <SelectItem value="super_admin">Super admin</SelectItem>
-                  <SelectItem value="support">Support</SelectItem>
-                  <SelectItem value="developer">Developer</SelectItem>
-                  <SelectItem value="marketer">Marketer</SelectItem>
-                </SelectGroup>
-
-                <SelectSeparator />
-
-                <SelectGroup>
-                  <SelectLabel>Custom Roles</SelectLabel>
-                  <SelectItem value="68">custom testR</SelectItem>
-                </SelectGroup>
+                {roles.map(([groupLabel, items], groupIdx) => (
+                  <SelectGroup key={groupIdx}>
+                    <SelectLabel>{groupLabel}</SelectLabel>
+                    {items.map(([label, val]) => (
+                      <SelectItem key={val} value={val}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                    {groupIdx < roles.length - 1 && <SelectSeparator />}
+                  </SelectGroup>
+                ))}
 
                 <SelectSeparator />
 
