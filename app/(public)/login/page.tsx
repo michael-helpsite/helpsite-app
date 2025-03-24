@@ -16,7 +16,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
 import { signIn, getSession } from "next-auth/react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -96,20 +96,20 @@ const LoginPage = () => {
         {error && (
           <Alert
             variant="destructive"
-            className="flex items-center space-x-2 mt-5"
+            className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
           >
             <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-            <AlertDescription className="flex-1">{error}</AlertDescription>
+            <AlertTitle className="flex-1">{error}</AlertTitle>
           </Alert>
         )}
 
         {message && (
           <Alert
             variant="destructive"
-            className="flex items-center space-x-2 mb-4 mt-5"
+            className="flex items-center space-x-2 mb-4 mt-5 [&>svg]:top-3"
           >
             <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-            <AlertDescription className="flex-1">{message}</AlertDescription>
+            <AlertTitle className="flex-1 mb-0">{message}</AlertTitle>
           </Alert>
         )}
 
