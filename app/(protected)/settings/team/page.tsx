@@ -51,7 +51,7 @@ export default function TeamPage() {
       header: "Name",
       accessorKey: "name",
       enableResizing: false,
-      size: 100,
+      size: 400,
       cell: ({ row }) => {
         const user = row.original;
         return (
@@ -74,6 +74,23 @@ export default function TeamPage() {
                   You 👍
                 </span>
               )}
+
+              {user.pending_invitation && (
+                <>
+                  <div className="inline-flex items-center justify-center gap-2 mt-1 rounded-full border border-transparent bg-[#F4A462] px-[10px] py-[2px] text-xs font-medium text-white">
+                    Pending
+                  </div>
+                  <a
+                    href="#"
+                    className="underline text-white hover:text-white/80 transition"
+                    onClick={() => {
+                      // TODO: handle resend invitation logic
+                    }}
+                  >
+                    Resend invitation
+                  </a>
+                </>
+              )}
             </div>
           </div>
         );
@@ -82,7 +99,7 @@ export default function TeamPage() {
     {
       header: "2FA",
       enableResizing: false,
-      size: 100,
+      size: 75,
       accessorKey: "otp_required_for_login",
       cell: ({ row }) => {
         const enabled = row.original.otp_required_for_login;
@@ -97,18 +114,18 @@ export default function TeamPage() {
       header: "Role",
       accessorKey: "role",
       enableResizing: false,
-      size: 100,
+      size: 300,
       cell: ({ row }) => {
         const user = row.original;
         const isEditing = editingRoleId === user.id;
 
         return isEditing ? (
-          <div className="w-[350px] flex gap-2 items-center">
+          <div className="w-[300px] flex gap-2 items-center">
             <Select
               name="user[custom_or_static_role_id]"
               defaultValue={user.role}
             >
-              <SelectTrigger className="border border-[#E4E4E7] rounded-md h-10">
+              <SelectTrigger className="border border-[#E4E4E7] rounded-md h-10 w-full">
                 <SelectValue placeholder="Select a role" />
               </SelectTrigger>
               <SelectContent>
@@ -145,11 +162,11 @@ export default function TeamPage() {
             </Button>
           </div>
         ) : (
-          <div className="w-[350px] flex gap-2 items-center justify-between">
+          <div className="w-[300px] flex gap-2 items-center justify-between">
             <span className="text-sm text-[#71717A] truncate">{user.role}</span>
             <Button
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={() => setEditingRoleId(user.id)}
             >
               <Pencil className="w-4 h-4" />
@@ -162,7 +179,7 @@ export default function TeamPage() {
       header: "Actions",
       id: "actions",
       enableResizing: false,
-      size: 50,
+      size: 75,
       cell: ({ row }) => (
         <div className="flex space-x-2 text-right">
           <ConfirmDialog
@@ -214,12 +231,18 @@ export default function TeamPage() {
         </p>
 
         <div className="border rounded-md overflow-hidden mt-8">
-          <Table>
+          <Table className="table-fixed">
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} className="text-lef">
+                    <TableHead
+                      key={header.id}
+                      className="text-left"
+                      style={{
+                        width: header.getSize() ? header.getSize() : 0,
+                      }}
+                    >
                       {flexRender(
                         header.column.columnDef.header,
                         header.getContext(),
