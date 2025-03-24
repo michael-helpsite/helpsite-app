@@ -7,7 +7,7 @@ import {
   flexRender,
 } from "@tanstack/react-table";
 import {
-  Mail,
+  Send,
   Pencil,
   Trash2,
   LockKeyhole,
@@ -39,6 +39,7 @@ import {
 import { useTeamMembers } from "@/hooks/teams/useTeamMembers";
 import { useRemoveTeamMember } from "@/hooks/teams/useRemoveTeamMember";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import InviteForm from "@/components/InviteForm";
 
 export default function TeamPage() {
   const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
@@ -49,6 +50,8 @@ export default function TeamPage() {
     {
       header: "Name",
       accessorKey: "name",
+      enableResizing: false,
+      size: 100,
       cell: ({ row }) => {
         const user = row.original;
         return (
@@ -78,6 +81,8 @@ export default function TeamPage() {
     },
     {
       header: "2FA",
+      enableResizing: false,
+      size: 100,
       accessorKey: "otp_required_for_login",
       cell: ({ row }) => {
         const enabled = row.original.otp_required_for_login;
@@ -91,17 +96,19 @@ export default function TeamPage() {
     {
       header: "Role",
       accessorKey: "role",
+      enableResizing: false,
+      size: 100,
       cell: ({ row }) => {
         const user = row.original;
         const isEditing = editingRoleId === user.id;
 
         return isEditing ? (
-          <div className="space-y-2">
+          <div className="w-[350px] flex gap-2 items-center">
             <Select
               name="user[custom_or_static_role_id]"
               defaultValue={user.role}
             >
-              <SelectTrigger className="border border-[#E4E4E7] rounded-md w-full h-10">
+              <SelectTrigger className="border border-[#E4E4E7] rounded-md h-10">
                 <SelectValue placeholder="Select a role" />
               </SelectTrigger>
               <SelectContent>
@@ -129,16 +136,16 @@ export default function TeamPage() {
             </Select>
             <Button
               size="sm"
-              className="w-full bg-[#3B82F6] text-white rounded-md mt-2"
+              className="bg-[#3B82F6] text-white rounded-md mt-2"
               onClick={() => {
                 setEditingRoleId(null);
               }}
             >
-              <Check className="w-4 h-4 mr-1" /> Save Role
+              <Check className="w-4 h-4 mr-1" />
             </Button>
           </div>
         ) : (
-          <div>
+          <div className="w-[350px] flex gap-2 items-center justify-between">
             <span className="text-sm text-[#71717A] truncate">{user.role}</span>
             <Button
               size="sm"
@@ -154,6 +161,8 @@ export default function TeamPage() {
     {
       header: "Actions",
       id: "actions",
+      enableResizing: false,
+      size: 50,
       cell: ({ row }) => (
         <div className="flex space-x-2 text-right">
           <ConfirmDialog
@@ -193,65 +202,7 @@ export default function TeamPage() {
           These are your unique company knowledge bases.
         </p>
 
-        <div className="grid md:grid-cols-3 gap-4 mt-6">
-          <div>
-            <Label
-              htmlFor="email"
-              className="text-sm font-medium text-[#18181B]"
-            >
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter teammate email"
-              className="mt-2"
-            />
-          </div>
-
-          <div>
-            <Label
-              htmlFor="role"
-              className="text-sm font-medium text-[#18181B]"
-            >
-              Role
-            </Label>
-            <Select name="user[custom_or_static_role_id]">
-              <SelectTrigger className="mt-2 border border-[#E4E4E7] rounded-md w-full h-10">
-                <SelectValue placeholder="Select a role" />
-              </SelectTrigger>
-              <SelectContent>
-                {roles.map(([groupLabel, items], groupIdx) => (
-                  <SelectGroup key={groupIdx}>
-                    <SelectLabel>{groupLabel}</SelectLabel>
-                    {items.map(([label, val]) => (
-                      <SelectItem key={val} value={val}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                    {groupIdx < roles.length - 1 && <SelectSeparator />}
-                  </SelectGroup>
-                ))}
-
-                <SelectSeparator />
-
-                <SelectItem
-                  disabled
-                  className="opacity-100 font-medium text-blue-600"
-                  value="customize"
-                >
-                  <a href="/roles">Customize roles →</a>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-end">
-            <Button className="w-full bg-[#3B82F6] text-[#FAFAFA] rounded-md">
-              <Mail className="w-4 h-4 mr-2" /> Invite
-            </Button>
-          </div>
-        </div>
+        <InviteForm roles={roles} />
       </div>
 
       <div>
@@ -262,13 +213,13 @@ export default function TeamPage() {
           These are your unique company knowledge bases.
         </p>
 
-        <div className="w-full border rounded-md overflow-hidden mt-8">
+        <div className="border rounded-md overflow-hidden mt-8">
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} className="text-left">
+                    <TableHead key={header.id} className="text-lef">
                       {flexRender(
                         header.column.columnDef.header,
                         header.getContext(),
