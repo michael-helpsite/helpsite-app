@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import { useTeamMembers } from "@/hooks/teams/useTeamMembers";
 import { useRemoveTeamMember } from "@/hooks/teams/useRemoveTeamMember";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 export default function TeamPage() {
   const { data: users = [], isLoading } = useTeamMembers();
@@ -88,17 +89,23 @@ export default function TeamPage() {
         header: "Actions",
         id: "actions",
         cell: ({ row }) => (
-          <div className="flex space-x-2">
-            <Button size="sm" variant="ghost">
-              <Pencil className="w-4 h-4" />
-            </Button>
-            <Button
-              size="sm"
-              className="bg-[#DC2626] text-white rounded-md"
-              onClick={() => removeUser(row.original.id)}
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
+          <div className="text-right">
+            <ConfirmDialog
+              title="Delete Article?"
+              description={`Are you sure you want to delete "${row.original.email}"? This action cannot be undone.`}
+              confirmText="Delete"
+              cancelText="Cancel"
+              onConfirm={() => removeUser(row.original.id)}
+              // @ts-ignore
+              triggerText={
+                <Button
+                  size="icon"
+                  className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
+                >
+                  <Trash2 className="h-4" />
+                </Button>
+              }
+            />
           </div>
         ),
       },
