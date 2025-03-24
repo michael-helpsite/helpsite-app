@@ -1,13 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
-  ColumnDef,
   useReactTable,
   getCoreRowModel,
   flexRender,
 } from "@tanstack/react-table";
-import { Mail, Pencil, Trash2, Lock, Check } from "lucide-react";
+import {
+  Mail,
+  Pencil,
+  Trash2,
+  LockKeyhole,
+  LockKeyholeOpen,
+  Check,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,142 +42,140 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 
 export default function TeamPage() {
   const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
-  const { data: { users = [], roles = [] } = {}, isLoading } = useTeamMembers();
+  const { data: { users = [], roles = [] } = {} } = useTeamMembers();
   const { mutate: removeUser } = useRemoveTeamMember();
-  const [role, setRole] = useState("");
 
-  const columns = useMemo<ColumnDef<any>[]>(
-    () => [
-      {
-        header: "Name",
-        accessorKey: "name",
-        cell: ({ row }) => {
-          const user = row.original;
-          return (
-            <div className="flex items-center space-x-3">
-              <Avatar>
-                <AvatarImage src={user.avatar_url} alt={user.full_name} />
-                <AvatarFallback>
-                  {(user.full_name || user.email || "U")
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="text-sm font-medium text-[#18181B] truncate">
-                  {user.full_name}
-                </p>
-                <p className="text-sm text-[#71717A] truncate">{user.email}</p>
-                {user.is_you && (
-                  <span className="text-white bg-[#09090B] text-xs font-semibold leading-4 rounded-full px-2 py-[2px] inline-block mt-1">
-                    You 👍
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        header: "2FA",
-        accessorKey: "has_2fa",
-        cell: ({ row }) =>
-          row.original.has_2fa && <Lock className="text-[#71717A] w-4 h-4" />,
-      },
-      {
-        header: "Role",
-        accessorKey: "role",
-        cell: ({ row }) => {
-          const user = row.original;
-          let isEditing = false;
-
-          return isEditing ? (
-            <div className="space-y-2">
-              <Select
-                name="user[custom_or_static_role_id]"
-                defaultValue={user.role}
-              >
-                <SelectTrigger className="border border-[#E4E4E7] rounded-md w-full h-10">
-                  <SelectValue placeholder="Select a role" />
-                </SelectTrigger>
-                <SelectContent>
-                  {roles.map(([groupLabel, items], groupIdx) => (
-                    <SelectGroup key={groupIdx}>
-                      <SelectLabel>{groupLabel}</SelectLabel>
-                      {items.map(([label, val]) => (
-                        <SelectItem key={val} value={val}>
-                          {label}
-                        </SelectItem>
-                      ))}
-                      {groupIdx < roles.length - 1 && <SelectSeparator />}
-                    </SelectGroup>
-                  ))}
-
-                  <SelectSeparator />
-                  <SelectItem
-                    disabled
-                    className="opacity-100 font-medium text-blue-600"
-                    value="customize"
-                  >
-                    <a href="/roles">Customize roles →</a>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                size="sm"
-                className="w-full bg-[#3B82F6] text-white rounded-md mt-2"
-                onClick={() => {
-                  isEditing = false;
-                }}
-              >
-                <Check className="w-4 h-4 mr-1" /> Save Role
-              </Button>
-            </div>
-          ) : (
+  const columns = [
+    {
+      header: "Name",
+      accessorKey: "name",
+      cell: ({ row }) => {
+        const user = row.original;
+        return (
+          <div className="flex items-center space-x-3">
+            <Avatar>
+              <AvatarImage src={user.avatar_url} alt={user.full_name} />
+              <AvatarFallback>
+                {(user.full_name || user.email || "U")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
             <div>
-              <span className="text-sm text-[#71717A] truncate">
-                {user.role}
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  isEditing = true;
-                }}
-              >
-                <Pencil className="w-4 h-4" />
-              </Button>
+              <p className="text-sm font-medium text-[#18181B] truncate">
+                {user.full_name}
+              </p>
+              <p className="text-sm text-[#71717A] truncate">{user.email}</p>
+              {user.is_you && (
+                <span className="text-white bg-[#09090B] text-xs font-semibold leading-4 rounded-full px-2 py-[2px] inline-block mt-1">
+                  You 👍
+                </span>
+              )}
             </div>
-          );
-        },
-      },
-      {
-        header: "Actions",
-        id: "actions",
-        cell: ({ row }) => (
-          <div className="flex space-x-2 text-right">
-            <ConfirmDialog
-              title="Delete Article?"
-              description={`Are you sure you want to delete "${row.original.email}"? This action cannot be undone.`}
-              confirmText="Delete"
-              cancelText="Cancel"
-              onConfirm={() => removeUser(row.original.id)}
-              // @ts-ignore
-              triggerText={
-                <Button
-                  size="icon"
-                  className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
-                >
-                  <Trash2 className="h-4" />
-                </Button>
-              }
-            />
           </div>
-        ),
+        );
       },
-    ],
-    [removeUser],
-  );
+    },
+    {
+      header: "2FA",
+      accessorKey: "otp_required_for_login",
+      cell: ({ row }) => {
+        const enabled = row.original.otp_required_for_login;
+        return enabled ? (
+          <LockKeyhole className="text-[#71717A] w-4 h-4" />
+        ) : (
+          <LockKeyholeOpen className="text-[#71717A] w-4 h-4" />
+        );
+      },
+    },
+    {
+      header: "Role",
+      accessorKey: "role",
+      cell: ({ row }) => {
+        const user = row.original;
+        const isEditing = editingRoleId === user.id;
+
+        return isEditing ? (
+          <div className="space-y-2">
+            <Select
+              name="user[custom_or_static_role_id]"
+              defaultValue={user.role}
+            >
+              <SelectTrigger className="border border-[#E4E4E7] rounded-md w-full h-10">
+                <SelectValue placeholder="Select a role" />
+              </SelectTrigger>
+              <SelectContent>
+                {roles.map(([groupLabel, items], groupIdx) => (
+                  <SelectGroup key={groupIdx}>
+                    <SelectLabel>{groupLabel}</SelectLabel>
+                    {items.map(([label, val]) => (
+                      <SelectItem key={val} value={val}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                    {groupIdx < roles.length - 1 && <SelectSeparator />}
+                  </SelectGroup>
+                ))}
+
+                <SelectSeparator />
+                <SelectItem
+                  disabled
+                  className="opacity-100 font-medium text-blue-600"
+                  value="customize"
+                >
+                  <a href="/roles">Customize roles →</a>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              size="sm"
+              className="w-full bg-[#3B82F6] text-white rounded-md mt-2"
+              onClick={() => {
+                setEditingRoleId(null);
+              }}
+            >
+              <Check className="w-4 h-4 mr-1" /> Save Role
+            </Button>
+          </div>
+        ) : (
+          <div>
+            <span className="text-sm text-[#71717A] truncate">{user.role}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setEditingRoleId(user.id)}
+            >
+              <Pencil className="w-4 h-4" />
+            </Button>
+          </div>
+        );
+      },
+    },
+    {
+      header: "Actions",
+      id: "actions",
+      cell: ({ row }) => (
+        <div className="flex space-x-2 text-right">
+          <ConfirmDialog
+            title="Delete Article?"
+            description={`Are you sure you want to delete "${row.original.email}"? This action cannot be undone.`}
+            confirmText="Delete"
+            cancelText="Cancel"
+            onConfirm={() => removeUser(row.original.id)}
+            // @ts-ignore
+            triggerText={
+              <Button
+                size="icon"
+                className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
+              >
+                <Trash2 className="h-4" />
+              </Button>
+            }
+          />
+        </div>
+      ),
+    },
+  ];
 
   const table = useReactTable({
     data: users,
