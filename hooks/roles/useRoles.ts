@@ -5,7 +5,7 @@ export function useRoles() {
   return useQuery({
     queryKey: ["roles"],
     queryFn: async () => {
-      const { data } = await api.get("/api/roles");
+      const { data } = await api.get("/api/v2/roles");
       return data;
     },
   });

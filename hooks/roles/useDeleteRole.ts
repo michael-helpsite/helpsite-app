@@ -6,7 +6,7 @@ export function useDeleteRole() {
 
   return useMutation({
     mutationFn: async (id: number) => {
-      await api.delete(`/api/roles/${id}`);
+      await api.delete(`/api/v2/roles/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries(["roles"]);
