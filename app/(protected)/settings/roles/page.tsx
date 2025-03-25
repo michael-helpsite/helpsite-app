@@ -70,7 +70,7 @@ export default function RolesPage() {
   });
 
   return (
-    <div className="max-w-2xl p-6 space-y-6">
+    <div className="max-w-2xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-medium text-[#18181B]">Manage Roles</h1>

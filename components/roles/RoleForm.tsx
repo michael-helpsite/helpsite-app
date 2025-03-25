@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import SitePermissionsTable from "@/components/roles/SitePermissionsTable";
 import { useCreateRole } from "@/hooks/roles/useCreateRole";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   name: z.string().min(1, "Role name is required"),
@@ -31,6 +32,7 @@ export function RoleForm({
   defaultValues,
   sitePermissions = [],
 }: RoleFormProps) {
+  const router = useRouter();
   const [permissions, setPermissions] =
     useState<SitePermission[]>(sitePermissions);
   const { mutate: createRole, isLoading } = useCreateRole();
@@ -57,6 +59,8 @@ export function RoleForm({
     };
 
     createRole(payload);
+
+    router.push("/settings/roles");
   };
 
   return (

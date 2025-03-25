@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-export function useCreateRole() {
+export function useCreateRole(p0: () => void) {
   const queryClient = useQueryClient();
 
   return useMutation({
