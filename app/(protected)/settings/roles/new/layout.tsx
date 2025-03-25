@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Billing | HelpSite",
+  title: "New Role | HelpSite",
   description: "Sign in to your HelpSite account",
 };
 

@@ -15,9 +15,14 @@ type FormValues = z.infer<typeof formSchema>;
 interface RoleFormProps {
   onSubmit: (values: FormValues) => void;
   isLoading?: boolean;
+  defaultValues?: { name: string };
 }
 
-export function RoleForm({ onSubmit, isLoading }: RoleFormProps) {
+export function RoleForm({
+  onSubmit,
+  isLoading,
+  defaultValues,
+}: RoleFormProps) {
   const {
     control,
     handleSubmit,
