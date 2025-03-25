@@ -11,28 +11,31 @@ import {
 } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 
-type SitePermission = {
-  id: number;
-  name: string;
-  canView: boolean;
-  canEdit: boolean;
-};
+interface SitePermission {
+  site_id: number;
+  site_title: string;
+  can_view: boolean;
+  can_edit: boolean;
+}
 
-const initialData: SitePermission[] = [
-  { id: 1, name: "Tester 1", canView: true, canEdit: false },
-  { id: 2, name: "Demo Site", canView: false, canEdit: true },
-];
+interface SitePermissionsTableProps {
+  initialData?: SitePermission[];
+}
 
-export default function SitePermissionsTable() {
+export default function SitePermissionsTable({
+  initialData,
+}: SitePermissionsTableProps) {
   const [data, setData] = useState(initialData);
 
-  const toggleAll = (type: "canView" | "canEdit", value: boolean) => {
+  const toggleAll = (type: "can_view" | "can_edit", value: boolean) => {
     setData((prev) => prev.map((row) => ({ ...row, [type]: value })));
   };
 
-  const toggleCheckbox = (id: number, type: "canView" | "canEdit") => {
+  const toggleCheckbox = (site_id: number, type: "can_view" | "can_edit") => {
     setData((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, [type]: !row[type] } : row)),
+      prev.map((row) =>
+        row.site_id === site_id ? { ...row, [type]: !row[type] } : row,
+      ),
     );
   };
 
@@ -45,17 +48,21 @@ export default function SitePermissionsTable() {
             <TableHead>
               <div className="flex items-center gap-2">
                 <Checkbox
-                  checked={data.every((row) => row.canView)}
-                  onCheckedChange={(checked) => toggleAll("canView", !!checked)}
+                  checked={data.every((row) => row.can_view)}
+                  onCheckedChange={(checked) =>
+                    toggleAll("can_view", !!checked)
+                  }
                 />
-                View All Articles
+                View All Articles (Read Only)
               </div>
             </TableHead>
             <TableHead>
               <div className="flex items-center gap-2">
                 <Checkbox
-                  checked={data.every((row) => row.canEdit)}
-                  onCheckedChange={(checked) => toggleAll("canEdit", !!checked)}
+                  checked={data.every((row) => row.can_edit)}
+                  onCheckedChange={(checked) =>
+                    toggleAll("can_edit", !!checked)
+                  }
                 />
                 Content Editor
               </div>
@@ -64,20 +71,24 @@ export default function SitePermissionsTable() {
         </TableHeader>
         <TableBody>
           {data.map((site) => (
-            <TableRow key={site.id}>
-              <TableCell>{site.name}</TableCell>
+            <TableRow key={site.site_id}>
+              <TableCell>{site.site_title}</TableCell>
               <TableCell>
                 <Checkbox
-                  checked={site.canView}
-                  onCheckedChange={() => toggleCheckbox(site.id, "canView")}
-                  name={`role[site_permissions_attributes][1][${site.id}][can_view]`}
+                  checked={site.can_view}
+                  onCheckedChange={() =>
+                    toggleCheckbox(site.site_id, "can_view")
+                  }
+                  name={`role[site_permissions_attributes][1][${site.site_id}][can_view]`}
                 />
               </TableCell>
               <TableCell>
                 <Checkbox
-                  checked={site.canEdit}
-                  onCheckedChange={() => toggleCheckbox(site.id, "canEdit")}
-                  name={`role[site_permissions_attributes][1][${site.id}][can_edit]`}
+                  checked={site.can_edit}
+                  onCheckedChange={() =>
+                    toggleCheckbox(site.site_id, "can_edit")
+                  }
+                  name={`role[site_permissions_attributes][1][${site.site_id}][can_edit]`}
                 />
               </TableCell>
             </TableRow>

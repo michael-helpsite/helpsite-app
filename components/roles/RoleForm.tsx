@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import SitePermissionsTable from "@/components/roles/SitePermissionsTable";
 
 const formSchema = z.object({
@@ -16,12 +17,14 @@ interface RoleFormProps {
   onSubmit: (values: FormValues) => void;
   isLoading?: boolean;
   defaultValues?: { name: string };
+  sitePermissions?: T;
 }
 
 export function RoleForm({
   onSubmit,
   isLoading,
   defaultValues,
+  sitePermissions,
 }: RoleFormProps) {
   const {
     control,
@@ -32,9 +35,11 @@ export function RoleForm({
     defaultValues: { name: "" },
   });
 
+  console.log(sitePermissions);
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-6">
-      <div>
+      <div className="mb-6">
         <Label htmlFor="name" className="text-sm font-medium text-[#18181B]">
           Name
         </Label>
@@ -42,12 +47,7 @@ export function RoleForm({
           name="name"
           control={control}
           render={({ field }) => (
-            <Input
-              id="name"
-              placeholder="Enter role name"
-              className="mt-2"
-              {...field}
-            />
+            <Input id="name" className="mt-2" {...field} />
           )}
         />
         {errors.name && (
@@ -55,7 +55,9 @@ export function RoleForm({
         )}
       </div>
 
-      <div className="mt-6">
+      <Separator />
+
+      <div className="py-3">
         <h3 className="text-[16px] leading-none font-medium text-[#18181B]">
           Site Permissions
         </h3>
@@ -65,7 +67,9 @@ export function RoleForm({
         </p>
       </div>
 
-      <SitePermissionsTable />
+      {sitePermissions && (
+        <SitePermissionsTable initialData={sitePermissions} />
+      )}
 
       <div className="mt-6">
         <h3 className="text-[16px] leading-none font-medium text-[#18181B]">
@@ -77,7 +81,11 @@ export function RoleForm({
         </p>
       </div>
 
-      <Button type="submit" disabled={isLoading}>
+      <Button
+        type="submit"
+        disabled={isLoading}
+        className="bg-[#3B82F6] text-white"
+      >
         {isLoading ? "Saving..." : "Create Role"}
       </Button>
     </form>
