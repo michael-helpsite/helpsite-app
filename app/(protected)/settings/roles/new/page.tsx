@@ -25,12 +25,7 @@ export default function NewRolePage() {
       </div>
 
       {!isLoading && sitePermissions && (
-        <RoleForm
-          sitePermissions={sitePermissions.data}
-          onSubmit={function (values: { name: string }): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
+        <RoleForm sitePermissions={sitePermissions.data} />
       )}
     </div>
   );

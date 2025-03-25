@@ -7,10 +7,14 @@ interface Role {
 }
 
 const fetchRole = async (roleId: number): Promise<Role> => {
-  const { data } = await api.get(`/api/v2/roles/${roleId}`);
+  const { data } = await api.get(`/api/v2/roles/${roleId}/edit`);
   return data;
 };
 
 export function useGetRole(roleId: number) {
-  return useQuery<Role>(["role", roleId], () => fetchRole(roleId));
+  return useQuery({
+    queryKey: ["role", roleId],
+    queryFn: () => fetchRole(roleId),
+    enabled: !!roleId, // prevents running query if roleId is undefined/null
+  });
 }

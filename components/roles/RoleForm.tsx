@@ -97,13 +97,19 @@ export function RoleForm({
         <SitePermissionsTable value={permissions} onChange={setPermissions} />
       )}
 
-      <div className="mt-6">
+      <div className="pt-4 pb-2">
         <h3 className="text-[16px] leading-none font-medium text-[#18181B]">
           Users
         </h3>
         <p className="text-sm leading-[20px] text-[#71717A] mt-1">
           After this role is created, you'll be able to add users to it from the
-          Team page.
+          <a
+            href="https://help.helpsite.com/articles/7915-user-permissions-roles"
+            className="text-[#3B82F6]"
+          >
+            Team
+          </a>{" "}
+          page.
         </p>
       </div>
 
@@ -112,7 +118,11 @@ export function RoleForm({
         disabled={isLoading}
         className="bg-[#3B82F6] text-white"
       >
-        {isLoading ? "Saving..." : "Create Role"}
+        {isLoading
+          ? "Saving..."
+          : defaultValues?.name
+            ? "Update Role"
+            : "Create Role"}
       </Button>
     </form>
   );

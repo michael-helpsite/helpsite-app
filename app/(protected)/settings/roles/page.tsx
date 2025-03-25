@@ -34,9 +34,11 @@ export default function RolesPage() {
         id: "actions",
         cell: ({ row }) => (
           <div className="flex gap-6 justify-end">
-            <Button variant="ghost" size="sm">
-              <Pencil className="w-4 h-4" />
-              Edit
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/settings/roles/${row.original.id}/edit`}>
+                <Pencil className="w-4 h-4" />
+                Edit
+              </Link>
             </Button>
             <ConfirmDialog
               title="Delete Article?"
