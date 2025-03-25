@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -19,24 +18,27 @@ interface SitePermission {
 }
 
 interface SitePermissionsTableProps {
-  initialData?: SitePermission[];
+  value: SitePermission[];
+  onChange: (data: SitePermission[]) => void;
 }
 
 export default function SitePermissionsTable({
-  initialData,
+  value,
+  onChange,
 }: SitePermissionsTableProps) {
-  const [data, setData] = useState(initialData);
-
-  const toggleAll = (type: "can_view" | "can_edit", value: boolean) => {
-    setData((prev) => prev.map((row) => ({ ...row, [type]: value })));
+  const toggleAll = (type: "can_view" | "can_edit", checked: boolean) => {
+    const updated = value.map((site) => ({
+      ...site,
+      [type]: checked,
+    }));
+    onChange(updated);
   };
 
   const toggleCheckbox = (site_id: number, type: "can_view" | "can_edit") => {
-    setData((prev) =>
-      prev.map((row) =>
-        row.site_id === site_id ? { ...row, [type]: !row[type] } : row,
-      ),
+    const updated = value.map((site) =>
+      site.site_id === site_id ? { ...site, [type]: !site[type] } : site,
     );
+    onChange(updated);
   };
 
   return (
@@ -48,9 +50,9 @@ export default function SitePermissionsTable({
             <TableHead>
               <div className="flex items-center gap-2">
                 <Checkbox
-                  checked={data.every((row) => row.can_view)}
+                  checked={value.every((site) => site.can_view)}
                   onCheckedChange={(checked) =>
-                    toggleAll("can_view", !!checked)
+                    toggleAll("can_view", Boolean(checked))
                   }
                 />
                 View All Articles (Read Only)
@@ -59,9 +61,9 @@ export default function SitePermissionsTable({
             <TableHead>
               <div className="flex items-center gap-2">
                 <Checkbox
-                  checked={data.every((row) => row.can_edit)}
+                  checked={value.every((site) => site.can_edit)}
                   onCheckedChange={(checked) =>
-                    toggleAll("can_edit", !!checked)
+                    toggleAll("can_edit", Boolean(checked))
                   }
                 />
                 Content Editor
@@ -70,7 +72,7 @@ export default function SitePermissionsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((site) => (
+          {value.map((site) => (
             <TableRow key={site.site_id}>
               <TableCell>{site.site_title}</TableCell>
               <TableCell>

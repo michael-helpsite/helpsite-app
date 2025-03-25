@@ -7,7 +7,7 @@ interface Role {
 }
 
 const fetchRole = async (roleId: number): Promise<Role> => {
-  const { data } = await api.get(`/api/roles/${roleId}`);
+  const { data } = await api.get(`/api/v2/roles/${roleId}`);
   return data;
 };
 

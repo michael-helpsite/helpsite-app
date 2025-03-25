@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
@@ -6,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import SitePermissionsTable from "@/components/roles/SitePermissionsTable";
+import { useCreateRole } from "@/hooks/roles/useCreateRole";
 
 const formSchema = z.object({
   name: z.string().min(1, "Role name is required"),
@@ -14,28 +16,48 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface RoleFormProps {
-  onSubmit: (values: FormValues) => void;
-  isLoading?: boolean;
   defaultValues?: { name: string };
-  sitePermissions?: T;
+  sitePermissions?: SitePermission[];
+}
+
+interface SitePermission {
+  site_id: number;
+  site_title: string;
+  can_view: boolean;
+  can_edit: boolean;
 }
 
 export function RoleForm({
-  onSubmit,
-  isLoading,
   defaultValues,
-  sitePermissions,
+  sitePermissions = [],
 }: RoleFormProps) {
+  const [permissions, setPermissions] =
+    useState<SitePermission[]>(sitePermissions);
+  const { mutate: createRole, isLoading } = useCreateRole();
+
   const {
     control,
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "" },
+    defaultValues: { name: defaultValues?.name || "" },
   });
 
-  console.log(sitePermissions);
+  const onSubmit = (values: FormValues) => {
+    const payload = {
+      role: {
+        name: values.name,
+        site_permissions_attributes: permissions.map((p) => ({
+          site_id: p.site_id,
+          can_view: p.can_view,
+          can_edit: p.can_edit,
+        })),
+      },
+    };
+
+    createRole(payload);
+  };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-6">
@@ -68,7 +90,7 @@ export function RoleForm({
       </div>
 
       {sitePermissions && (
-        <SitePermissionsTable initialData={sitePermissions} />
+        <SitePermissionsTable value={permissions} onChange={setPermissions} />
       )}
 
       <div className="mt-6">

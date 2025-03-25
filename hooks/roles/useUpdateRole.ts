@@ -6,7 +6,7 @@ export function useUpdateRole() {
 
   return useMutation({
     mutationFn: async ({ id, ...payload }: any) => {
-      const { data } = await api.patch(`/api/roles/${id}`, payload);
+      const { data } = await api.patch(`/api/v2/roles/${id}`, payload);
       return data;
     },
     onSuccess: () => {
