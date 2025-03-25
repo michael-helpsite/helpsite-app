@@ -5,7 +5,7 @@ import { RoleForm } from "@/components/roles/RoleForm";
 
 export default function NewRolePage() {
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl pace-y-6">
       <div className="space-y-2">
         <h1 className="text-[18px] leading-[28px] font-medium text-[#18181B]">
           New Role
@@ -18,7 +18,11 @@ export default function NewRolePage() {
 
       <Separator />
 
-      <RoleForm />
+      <RoleForm
+        onSubmit={function (values: { name: string }): void {
+          throw new Error("Function not implemented.");
+        }}
+      />
     </div>
   );
 }

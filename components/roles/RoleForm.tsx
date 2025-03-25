@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import SitePermissionsTable from "@/components/roles/SitePermissionsTable";
 
 const formSchema = z.object({
   name: z.string().min(1, "Role name is required"),
@@ -47,6 +48,28 @@ export function RoleForm({ onSubmit, isLoading }: RoleFormProps) {
         {errors.name && (
           <p className="text-sm text-red-500 mt-1">{errors.name.message}</p>
         )}
+      </div>
+
+      <div className="mt-6">
+        <h3 className="text-[16px] leading-none font-medium text-[#18181B]">
+          Site Permissions
+        </h3>
+        <p className="text-sm leading-[20px] text-[#71717A] mt-1">
+          Control which sites users assigned to this role will have access to
+          view or edit.
+        </p>
+      </div>
+
+      <SitePermissionsTable />
+
+      <div className="mt-6">
+        <h3 className="text-[16px] leading-none font-medium text-[#18181B]">
+          Users
+        </h3>
+        <p className="text-sm leading-[20px] text-[#71717A] mt-1">
+          After this role is created, you'll be able to add users to it from the
+          Team page.
+        </p>
       </div>
 
       <Button type="submit" disabled={isLoading}>
