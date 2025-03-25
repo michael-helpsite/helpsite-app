@@ -11,6 +11,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface SitePermission {
+  id: number;
   site_id: number;
   site_title: string;
   can_view: boolean;

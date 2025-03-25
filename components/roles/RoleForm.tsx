@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import SitePermissionsTable from "@/components/roles/SitePermissionsTable";
 import { useCreateRole } from "@/hooks/roles/useCreateRole";
+import { useUpdateRole } from "@/hooks/roles/useUpdateRole";
 import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
@@ -17,11 +18,12 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface RoleFormProps {
-  defaultValues?: { name: string };
+  defaultValues?: { id?: number; name: string };
   sitePermissions?: SitePermission[];
 }
 
 interface SitePermission {
+  id: number;
   site_id: number;
   site_title: string;
   can_view: boolean;
@@ -35,7 +37,10 @@ export function RoleForm({
   const router = useRouter();
   const [permissions, setPermissions] =
     useState<SitePermission[]>(sitePermissions);
-  const { mutate: createRole, isLoading } = useCreateRole();
+  const { mutate: createRole, isLoading: isCreating } = useCreateRole();
+  const { mutate: updateRole, isLoading: isUpdating } = useUpdateRole();
+
+  const isLoading = isCreating || isUpdating;
 
   const {
     control,
@@ -51,6 +56,7 @@ export function RoleForm({
       role: {
         name: values.name,
         site_permissions_attributes: permissions.map((p) => ({
+          id: p?.id,
           site_id: p.site_id,
           can_view: p.can_view,
           can_edit: p.can_edit,
@@ -58,7 +64,11 @@ export function RoleForm({
       },
     };
 
-    createRole(payload);
+    if (defaultValues?.id) {
+      updateRole({ id: defaultValues.id, ...payload });
+    } else {
+      createRole(payload);
+    }
 
     router.push("/settings/roles");
   };
