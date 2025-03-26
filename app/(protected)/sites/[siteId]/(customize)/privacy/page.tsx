@@ -1,10 +1,17 @@
 "use client";
 
-import { PrivacyForm } from "@/components/sites/PrivacyForm";
 import { useParams } from "next/navigation";
+import { PrivacyForm } from "@/components/sites/PrivacyForm";
+import { useGetPrivacy } from "@/hooks/privacy/useGetPrivacy"; // Make sure path is correct
+import { Skeleton } from "@/components/ui/skeleton"; // Optional loading fallback
 
 export default function PrivacySettingsPage() {
   const { siteId } = useParams();
+  const { data, isLoading } = useGetPrivacy(Number(siteId));
+
+  if (isLoading) {
+    return <Skeleton className="w-full h-40" />;
+  }
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -18,7 +25,7 @@ export default function PrivacySettingsPage() {
         </p>
       </div>
 
-      <PrivacyForm />
+      {data && <PrivacyForm initialData={data} />}
     </div>
   );
 }

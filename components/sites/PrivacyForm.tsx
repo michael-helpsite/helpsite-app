@@ -8,18 +8,31 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import clsx from "clsx";
+import { useUpdatePrivacy } from "@/hooks/privacy/useUpdatePrivacy";
+import { useParams } from "next/navigation";
 
 const schema = z.object({
-  visibility: z.enum(["public", "hidden", "invited", "password", "jwt"]),
-  password: z.string().optional(),
-  secretKey: z.string().optional(),
-  loginUrl: z.string().optional(),
+  mode: z.enum([
+    "publicly_accessible",
+    "publicly_accessible_except_robots",
+    "requires_account_login",
+    "shared_password",
+    "use_jwt",
+  ]),
+  shared_password: z.string().optional(),
+  login_url: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
 
-export function PrivacyForm() {
+interface PrivacyFormProps {
+  initialData?: Partial<FormValues>;
+}
+
+export function PrivacyForm({ initialData }: PrivacyFormProps) {
+  const { siteId } = useParams();
+  const { mutate: updatePrivacy, isLoading } = useUpdatePrivacy(Number(siteId));
+
   const {
     control,
     handleSubmit,
@@ -29,14 +42,16 @@ export function PrivacyForm() {
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      visibility: "public",
+      mode: initialData?.mode || "publicly_accessible",
+      shared_password: initialData?.shared_password || "",
+      login_url: initialData?.login_url || "",
     },
   });
 
-  const visibility = watch("visibility");
+  const mode = watch("mode");
 
   const onSubmit = (values: FormValues) => {
-    console.log("Submitted:", values);
+    updatePrivacy(values);
   };
 
   const optionBox =
@@ -46,7 +61,7 @@ export function PrivacyForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <Controller
         control={control}
-        name="visibility"
+        name="mode"
         render={({ field }) => (
           <RadioGroup
             value={field.value}
@@ -58,10 +73,14 @@ export function PrivacyForm() {
             </p>
 
             <div className={optionBox}>
-              <RadioGroupItem value="public" id="public" className="mt-1" />
+              <RadioGroupItem
+                value="publicly_accessible"
+                id="publicly_accessible"
+                className="mt-1"
+              />
               <div>
                 <Label
-                  htmlFor="public"
+                  htmlFor="publicly_accessible"
                   className="text-sm font-medium text-[#18181B]"
                 >
                   Visible to search engines
@@ -73,10 +92,14 @@ export function PrivacyForm() {
             </div>
 
             <div className={optionBox}>
-              <RadioGroupItem value="hidden" id="hidden" className="mt-1" />
+              <RadioGroupItem
+                value="publicly_accessible_except_robots"
+                id="publicly_accessible_except_robots"
+                className="mt-1"
+              />
               <div>
                 <Label
-                  htmlFor="hidden"
+                  htmlFor="publicly_accessible_except_robots"
                   className="text-sm font-medium text-[#18181B]"
                 >
                   Hidden from search engines
@@ -92,16 +115,20 @@ export function PrivacyForm() {
             </p>
 
             <div className={optionBox}>
-              <RadioGroupItem value="invited" id="invited" className="mt-1" />
+              <RadioGroupItem
+                value="requires_account_login"
+                id="requires_account_login"
+                className="mt-1"
+              />
               <div>
                 <Label
-                  htmlFor="invited"
+                  htmlFor="requires_account_login"
                   className="text-sm font-medium text-[#18181B]"
                 >
                   Visible to invited users only
                 </Label>
                 <p className="text-sm text-[#71717A] mt-1">
-                  Users must be invited by email and log in to view.{" "}
+                  Users must be invited by email and log in to view.
                 </p>
                 <div className="mt-2">
                   <Link
@@ -115,10 +142,14 @@ export function PrivacyForm() {
             </div>
 
             <div className={optionBox}>
-              <RadioGroupItem value="password" id="password" className="mt-1" />
+              <RadioGroupItem
+                value="shared_password"
+                id="shared_password"
+                className="mt-1"
+              />
               <div className="w-full">
                 <Label
-                  htmlFor="password"
+                  htmlFor="shared_password"
                   className="text-sm font-medium text-[#18181B]"
                 >
                   Requires a shared password (or secret link)
@@ -127,10 +158,10 @@ export function PrivacyForm() {
                   Anyone with this shared password can access your site.
                 </p>
 
-                {visibility === "password" && (
+                {mode === "shared_password" && (
                   <div className="mt-3">
                     <Input
-                      {...register("password")}
+                      {...register("shared_password")}
                       placeholder="Shared Password"
                     />
                     <p className="text-sm text-muted-foreground mt-2">
@@ -143,10 +174,10 @@ export function PrivacyForm() {
             </div>
 
             <div className={optionBox}>
-              <RadioGroupItem value="jwt" id="jwt" className="mt-1" />
+              <RadioGroupItem value="use_jwt" id="use_jwt" className="mt-1" />
               <div className="w-full">
                 <Label
-                  htmlFor="jwt"
+                  htmlFor="use_jwt"
                   className="text-sm font-medium text-[#18181B]"
                 >
                   Requires a JWT (JSON Web Token) for SSO
@@ -156,7 +187,7 @@ export function PrivacyForm() {
                   user.
                 </p>
 
-                {visibility === "jwt" && (
+                {mode === "use_jwt" && (
                   <div className="mt-3 space-y-4">
                     <div>
                       <Label
@@ -165,7 +196,7 @@ export function PrivacyForm() {
                       >
                         Secret Key
                       </Label>
-                      <Input {...register("secretKey")} />
+                      <Input {...register("shared_password")} id="secretKey" />
                     </div>
                     <div>
                       <Label
@@ -174,7 +205,7 @@ export function PrivacyForm() {
                       >
                         Login URL (Optional)
                       </Label>
-                      <Input {...register("loginUrl")} />
+                      <Input {...register("login_url")} id="loginUrl" />
                     </div>
                     <p className="text-sm text-muted-foreground">
                       If present, users will be redirected to this URL if the
@@ -188,8 +219,12 @@ export function PrivacyForm() {
         )}
       />
 
-      <Button type="submit" className="bg-[#3B82F6] text-white">
-        Save
+      <Button
+        type="submit"
+        className="bg-[#3B82F6] text-white"
+        disabled={isLoading}
+      >
+        {isLoading ? "Saving..." : "Save"}
       </Button>
     </form>
   );
