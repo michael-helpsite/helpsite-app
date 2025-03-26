@@ -13,7 +13,7 @@ export default function SiteEditPage() {
   if (error) return <p className="text-red-500">Failed to load site data</p>;
 
   return (
-    <div className="bg-white max-w-2xl mx-auto p-6 space-y-6">
+    <div className="bg-white max-w-2xl space-y-6">
       <h2 className="text-[#18181B] text-lg font-medium leading-[28px]">
         Edit Site
       </h2>

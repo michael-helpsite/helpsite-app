@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
-//import { FileUpload } from "@/components/ui/file-upload";
+import LogoUploader from "@/components/LogoUploader";
+import FaviconUploader from "@/components/FaviconUploader";
 
 // ✅ Validation Schema
 const siteSchema = z.object({
@@ -87,17 +88,14 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         {errors.title && (
           <p className="text-red-500 text-xs mt-1">{errors.title.message}</p>
         )}
+        <p className="text-[#71717A] text-sm mt-1">
+          Usually the name of your company, or product. Shown on your knowledge
+          base.
+        </p>
       </div>
 
       {/* Logo Upload */}
-      <div>
-        <Label className="text-[#18181B] text-sm font-medium leading-none">
-          Logo
-        </Label>
-        <p className="text-[#71717A] text-sm mt-1">
-          A rectangular .png or .jpg logo is recommended.
-        </p>
-      </div>
+      <LogoUploader />
 
       {/* Favicon Upload */}
       <div>
@@ -109,24 +107,33 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         </p>
       </div>
 
-      <Separator />
+      <FaviconUploader />
 
-      {/* Main Website URL */}
       <div>
         <Label className="text-[#18181B] text-sm font-medium leading-none">
           Main Website URL (Optional)
         </Label>
         <Controller
-          name="website_url"
+          name="subdomain"
           control={control}
-          render={({ field }) => <Input {...field} className="mt-2" />}
+          render={({ field }) => <Input {...field} />}
         />
+        {errors.subdomain && (
+          <p className="text-red-500 text-xs mt-1">
+            {errors.subdomain.message}
+          </p>
+        )}
         <p className="text-[#71717A] text-sm mt-1">
-          The URL of your main website. Your knowledge base will link to this.
+          The URL of your main website. Your knowledge base will link to this,
+          if you set one.
         </p>
       </div>
 
       <Separator />
+
+      <p className="text-[#18181B] text-[18px] leading-[28px] font-medium font-sans">
+        URL
+      </p>
 
       {/* Helpsite URL */}
       <div>
@@ -137,11 +144,18 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
           name="subdomain"
           control={control}
           render={({ field }) => (
-            <Input
-              {...field}
-              className="mt-2"
-              placeholder="yourcompany"
-            />
+            <div className="flex rounded-md shadow-sm">
+              <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-gray-300 bg-gray-100 text-gray-600 text-sm">
+                https://
+              </span>
+              <Input
+                {...field}
+                className="flex-1 h-10 block w-full border-y border-gray-300 border-x-0 rounded-none focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              />
+              <span className="inline-flex items-center px-3 h-10 rounded-r-md border border-gray-300 bg-gray-100 text-gray-600 text-sm">
+                .staging-helpsite.us
+              </span>
+            </div>
           )}
         />
         {errors.subdomain && (
@@ -162,19 +176,29 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         <Controller
           name="cname"
           control={control}
-          render={({ field }) => <Input {...field} className="mt-2" />}
+          render={({ field }) => (
+            <div className="flex rounded-md shadow-sm">
+              <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-r-0 border-gray-300 bg-gray-100 text-gray-600 text-sm">
+                https://
+              </span>
+              <Input
+                {...field}
+                className="flex-1 h-10 block w-full rounded-l-none border border-gray-300 border-l-0 focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              />
+            </div>
+          )}
         />
         <p className="text-[#71717A] text-sm mt-1">
           You can use your own custom domain as your knowledge base URL. After
-          you choose a domain, we&#39;ll provide instructions for setting up a CNAME
-          DNS record.
+          you choose a domain, we&#39;ll provide instructions for setting up a
+          CNAME DNS record.
         </p>
       </div>
 
       {/* Submit Button */}
       <Button
         type="submit"
-        className="bg-[#3B82F6] text-white w-full rounded-md mt-4"
+        className="bg-[#3B82F6] text-white rounded-md mt-4"
         disabled={isLoading}
       >
         {isLoading ? "Updating..." : "Update Site"}
