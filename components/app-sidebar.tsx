@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import Link from 'next/link';
 
 // Sample Data with Image Icons
 const data = {
@@ -32,12 +33,6 @@ const data = {
     },
   ],
   navMain: [
-    {
-      title: "Analytics",
-      path: "#",
-      icon: "/images/icons/chart-pie.svg",
-      isActive: true,
-    },
     {
       title: "Articles",
       path: "articles",
@@ -54,11 +49,6 @@ const data = {
       title: "Support",
       url: "#",
       icon: "/images/icons/lifebuoy.svg",
-    },
-    {
-      title: "Notifications",
-      url: "#",
-      icon: "/images/icons/bell.svg",
     },
   ],
 };
@@ -100,7 +90,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenu>
             <SidebarMenuItem key={"Settings"}>
               <SidebarMenuButton asChild>
-                <a href={"settings"}>
+                <Link href={`/sites/${siteId}/edit`} className="flex items-center">
                   <Image
                     src={"/images/icons/gear.svg"}
                     alt={"settings"}
@@ -110,7 +100,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     priority // Load icons faster
                   />
                   <span>Settings</span>
-                </a>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

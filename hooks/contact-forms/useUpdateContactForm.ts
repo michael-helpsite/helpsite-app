@@ -13,7 +13,7 @@ export function useUpdateContactForm() {
 
   return useMutation({
     mutationFn: async ({ siteId, ...payload }: UpdateContactFormPayload) => {
-      const { data } = await api.patch(`/api/v2/sites/${siteId}`, {
+      const { data } = await api.patch(`/api/v2/sites/${siteId}/contact-form`, {
         site: payload,
       });
       return data;

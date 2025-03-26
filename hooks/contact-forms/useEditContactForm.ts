@@ -6,7 +6,7 @@ export function useEditContactForm(siteId: number) {
       queryKey: ["site", siteId, "contact-form"],
       queryFn: async () => {
         const { data } = await api.get(
-          `/api/v2/sites/${siteId}/edit-contact-form`,
+          `/api/v2/sites/${siteId}/contact-form`,
         );
         return data; // Should return { contact_form_enabled, contact_form_ip_address, contact_form_email }
       },

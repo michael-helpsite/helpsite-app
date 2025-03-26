@@ -7,116 +7,129 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useUpdateContactForm } from "@/hooks/contact-forms/useUpdateContactForm";
 
 const formSchema = z.object({
-    enableContactForm: z.boolean().default(false),
-    includeMetadata: z.boolean().default(false),
-    email: z.string().email("Invalid email address"),
+  contact_form_enabled: z.boolean().default(false),
+  contact_form_ip_address: z.boolean().default(false),
+  contact_form_email: z.string().email("Invalid email address"),
 });
 
 type ContactFormValues = z.infer<typeof formSchema>;
 
-export default function ContactForm() {
-    const {
-        register,
-        control,
-        handleSubmit,
-        formState: { errors },
-    } = useForm<ContactFormValues>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-            enableContactForm: false,
-            includeMetadata: false,
-            email: "",
-        },
-    });
+interface ContactFormProps {
+  siteId: number;
+  initialData?: Partial<ContactFormValues>;
+}
 
-    const onSubmit = (data: ContactFormValues) => {
-        console.log("Contact Form Submitted:", data);
-        // TODO: Call your mutation or API here
-    };
+export default function ContactForm({ siteId, initialData }: ContactFormProps) {
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ContactFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      contact_form_enabled: initialData?.contact_form_enabled ?? false,
+      contact_form_ip_address: initialData?.contact_form_ip_address ?? false,
+      contact_form_email: initialData?.contact_form_email ?? "",
+    },
+  });
 
-    return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-6">
-            <div className="space-y-2">
-                <Controller
-                    control={control}
-                    name="enableContactForm"
-                    render={({ field }) => (
-                        <div className="flex items-start gap-2">
-                            <Checkbox
-                                id="enableContactForm"
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                            />
-                            <div>
-                                <Label
-                                    htmlFor="enableContactForm"
-                                    className="text-sm font-medium text-[#18181B]"
-                                >
-                                    Enable Contact Form
-                                </Label>
-                                <p className="text-sm text-[#71717A]">
-                                    If checked, your site will have a Contact Form that sends emails
-                                    to the address below.
-                                </p>
-                            </div>
-                        </div>
-                    )}
-                />
+  const { mutate: updateContactForm, isLoading } = useUpdateContactForm();
+
+  const onSubmit = (data: ContactFormValues) => {
+    updateContactForm({ siteId, ...data });
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-6">
+      <Controller
+        control={control}
+        name="contact_form_enabled"
+        render={({ field }) => (
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id="contact_form_enabled"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+              className="mt-1.5"
+            />
+            <div>
+              <Label
+                htmlFor="contact_form_enabled"
+                className="text-sm font-medium text-[#18181B]"
+              >
+                Enable Contact Form
+              </Label>
+              <p className="text-sm text-[#71717A]">
+                If checked, your site will have a Contact Form that sends emails
+                to the address below.
+              </p>
             </div>
+          </div>
+        )}
+      />
 
-            <div className="space-y-2">
-                <Controller
-                    control={control}
-                    name="includeMetadata"
-                    render={({ field }) => (
-                        <div className="flex items-start gap-2">
-                            <Checkbox
-                                id="includeMetadata"
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                            />
-                            <div>
-                                <Label
-                                    htmlFor="includeMetadata"
-                                    className="text-sm font-medium text-[#18181B]"
-                                >
-                                    Include user’s IP address & user agent
-                                </Label>
-                                <p className="text-sm text-[#71717A]">
-                                    If checked, the contact form submission email will include the
-                                    visitor's IP & user agent which can be helpful. Or, uncheck it to
-                                    give users more privacy.
-                                </p>
-                            </div>
-                        </div>
-                    )}
-                />
+      <Controller
+        control={control}
+        name="contact_form_ip_address"
+        render={({ field }) => (
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id="contact_form_ip_address"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+              className="mt-1.5"
+            />
+            <div>
+              <Label
+                htmlFor="contact_form_ip_address"
+                className="text-sm font-medium text-[#18181B]"
+              >
+                Include user’s IP address & user agent
+              </Label>
+              <p className="text-sm text-[#71717A]">
+                If checked, the contact form submission email will include the
+                visitor's IP & user agent.
+              </p>
             </div>
+          </div>
+        )}
+      />
 
-            <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium text-[#18181B]">
-                    Email address for contact form submissions
-                </Label>
-                <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    {...register("email")}
-                />
-                {errors.email && (
-                    <p className="text-sm text-red-500">{errors.email.message}</p>
-                )}
-                <p className="text-sm text-[#71717A]">
-                    Messages submitted via your site's contact form will get sent to this
-                    address.
-                </p>
-            </div>
+      <div className="space-y-2">
+        <Label
+          htmlFor="contact_form_email"
+          className="text-sm font-medium text-[#18181B]"
+        >
+          Email address for contact form submissions
+        </Label>
+        <Input
+          id="contact_form_email"
+          type="email"
+          placeholder="you@example.com"
+          {...register("contact_form_email")}
+        />
+        {errors.contact_form_email && (
+          <p className="text-sm text-red-500">
+            {errors.contact_form_email.message}
+          </p>
+        )}
+        <p className="text-sm text-[#71717A]">
+          Messages submitted via your site's contact form will get sent to this
+          address.
+        </p>
+      </div>
 
-            <Button type="submit" className="bg-[#3B82F6] text-white">
-                Save
-            </Button>
-        </form>
-    );
+      <Button
+        type="submit"
+        className="bg-[#3B82F6] text-white"
+        disabled={isLoading}
+      >
+        {isLoading ? "Saving..." : "Save"}
+      </Button>
+    </form>
+  );
 }
