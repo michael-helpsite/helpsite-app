@@ -94,18 +94,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         </p>
       </div>
 
-      {/* Logo Upload */}
       <LogoUploader />
-
-      {/* Favicon Upload */}
-      <div>
-        <Label className="text-[#18181B] text-sm font-medium leading-none">
-          Favicon
-        </Label>
-        <p className="text-[#71717A] text-sm mt-1">
-          A 32x32px .ico or .png is recommended.
-        </p>
-      </div>
 
       <FaviconUploader />
 

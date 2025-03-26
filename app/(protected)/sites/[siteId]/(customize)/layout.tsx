@@ -10,9 +10,7 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
-import {useParams, usePathname} from "next/navigation";
-
-
+import { useParams, usePathname } from "next/navigation";
 
 export default function SettingsLayout({
   children,
@@ -21,11 +19,19 @@ export default function SettingsLayout({
 }) {
   const { siteId } = useParams();
   const tabs = [
-    { name: "General", value: "home", path: `/sites/${siteId}/general` },
-    { name: "Contact Form", value: "sites", path: `/sites/${siteId}/contact-form` },
+    { name: "General", value: "home", path: `/sites/${siteId}/edit` },
+    {
+      name: "Contact Form",
+      value: "sites",
+      path: `/sites/${siteId}/contact-form`,
+    },
     { name: "Privacy", value: "billing", path: `/sites/${siteId}/privacy` },
     { name: "Categories", value: "team", path: `/sites/${siteId}/categories` },
-    { name: "Layout & HTML", value: "roles", path: `/sites/${siteId}/templates/layout` },
+    {
+      name: "Layout & HTML",
+      value: "roles",
+      path: `/sites/${siteId}/templates/layout`,
+    },
     { name: "Redirects", value: "roles", path: `/sites/${siteId}/redirects` },
     { name: "API", value: "roles", path: `/sites/${siteId}/api_keys` },
   ];
@@ -54,10 +60,7 @@ export default function SettingsLayout({
           <TabsList>
             {tabs.map((tab) => (
               <Link key={tab.value} href={tab.path} passHref>
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                >
+                <TabsTrigger key={tab.value} value={tab.value}>
                   {tab.name}
                 </TabsTrigger>
               </Link>
