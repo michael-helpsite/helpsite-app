@@ -29,7 +29,7 @@ export default function SettingsLayout({
     { name: "Redirects", value: "roles", path: `/sites/${siteId}/redirects` },
     { name: "API", value: "roles", path: `/sites/${siteId}/api_keys` },
   ];
-  
+
   const pathname = usePathname();
   const activeTab =
     tabs.find((tab) => pathname.startsWith(tab.path))?.value || tabs[0].value;
