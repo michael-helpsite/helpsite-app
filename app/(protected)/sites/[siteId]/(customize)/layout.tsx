@@ -29,11 +29,15 @@ export default function SettingsLayout({
     { name: "Categories", value: "team", path: `/sites/${siteId}/categories` },
     {
       name: "Layout & HTML",
-      value: "roles",
+      value: "layout",
       path: `/sites/${siteId}/templates/layout`,
     },
-    { name: "Redirects", value: "roles", path: `/sites/${siteId}/redirects` },
-    { name: "API", value: "roles", path: `/sites/${siteId}/api_keys` },
+    {
+      name: "Redirects",
+      value: "redirects",
+      path: `/sites/${siteId}/redirects`,
+    },
+    { name: "API", value: "api_keys", path: `/sites/${siteId}/api_keys` },
   ];
 
   const pathname = usePathname();
