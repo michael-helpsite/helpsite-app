@@ -1,21 +1,9 @@
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Copy } from "lucide-react";
-
-const tabs = [
-  {
-    name: "Add one",
-    value: "add-one",
-    content: "pnpm dlx shadcn@latest add tabs",
-  },
-  {
-    name: "Bulk Add",
-    value: "bulk-add",
-    content: "npx shadcn@latest add tabs",
-  },
-];
+import RedirectForm from "@/components/redirects/RedirectForm";
+import RedirectBulkForm from "@/components/redirects/BulkRedirectForm";
+import RedirectsTable from "@/components/redirects/RedirectsTable";
 
 export default function RedirectsPage() {
   return (
@@ -42,30 +30,32 @@ export default function RedirectsPage() {
         Add Redirect
       </h2>
 
-      <Tabs defaultValue={tabs[0].value} className="w-full max-w-lg">
+      <Tabs defaultValue="add-one" className="w-full max-w-2xl">
         <TabsList className="w-full p-0 bg-background justify-start border-b rounded-none">
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              className="rounded-none bg-background h-full data-[state=active]:shadow-none border border-transparent border-b-border data-[state=active]:border-border data-[state=active]:border-b-background -mb-[2px] rounded-t"
-            >
-              <code className="text-[13px]">{tab.name}</code>
-            </TabsTrigger>
-          ))}
+          <TabsTrigger
+            value="add-one"
+            className="rounded-none bg-background h-full data-[state=active]:shadow-none border border-transparent border-b-border data-[state=active]:border-border data-[state=active]:border-b-background -mb-[2px] rounded-t"
+          >
+            <code className="text-[13px]">Add one</code>
+          </TabsTrigger>
+          <TabsTrigger
+            value="bulk-add"
+            className="rounded-none bg-background h-full data-[state=active]:shadow-none border border-transparent border-b-border data-[state=active]:border-border data-[state=active]:border-b-background -mb-[2px] rounded-t"
+          >
+            <code className="text-[13px]">Bulk Add</code>
+          </TabsTrigger>
         </TabsList>
 
-        {tabs.map((tab) => (
-          <TabsContent key={tab.value} value={tab.value}>
-            <div className="h-10 flex items-center justify-between border gap-2 rounded-md border-[#E4E4E7] pl-3 pr-1.5">
-              <code className="text-[13px]">{tab.content}</code>
-              <Button size="icon" variant="secondary" className="h-7 w-7">
-                <Copy className="!h-3.5 !w-3.5" />
-              </Button>
-            </div>
-          </TabsContent>
-        ))}
+        <TabsContent value="add-one">
+          <RedirectForm />
+        </TabsContent>
+
+        <TabsContent value="bulk-add">
+          <RedirectBulkForm />
+        </TabsContent>
       </Tabs>
+
+      <RedirectsTable />
     </div>
   );
 }

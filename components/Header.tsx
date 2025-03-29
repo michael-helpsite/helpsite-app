@@ -2,7 +2,9 @@
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils"; // Utility for conditional classNames
+import { cn } from "@/lib/utils";
+import SiteSwitcher from "@/components/SiteSwitcher";
+import { ExternalLink } from "lucide-react";
 
 interface HeaderProps {
   children: React.ReactNode;
@@ -17,10 +19,16 @@ export default function Header({ children, className }: HeaderProps) {
         className,
       )}
     >
-      <div className="flex items-center gap-2 px-4">
-        <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mr-2 h-4" />
-        {children}
+      <div className="flex justify-between w-full px-4">
+        <div className="flex items-center gap-2">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mr-2 h-4" />
+          {children}
+        </div>
+        <div className="flex gap-4 items-center">
+          <SiteSwitcher />
+          <ExternalLink size={16} />
+        </div>
       </div>
     </header>
   );
