@@ -40,7 +40,7 @@ const data = {
     },
     {
       title: "Categories",
-      path: "#",
+      path: "categories",
       icon: "/images/icons/folder-open.svg",
     },
   ],

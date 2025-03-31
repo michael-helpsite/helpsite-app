@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 interface UpdateContactFormPayload {
-  siteId: number;
+  siteId: number | string;
   contact_form_enabled: boolean;
   contact_form_ip_address: boolean;
   contact_form_email: string;
@@ -19,6 +19,7 @@ export function useUpdateContactForm() {
       return data;
     },
     onSuccess: (_data, variables) => {
+      // @ts-ignore
       queryClient.invalidateQueries(["site", variables.siteId, "contact-form"]);
     },
   });

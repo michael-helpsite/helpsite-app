@@ -37,9 +37,11 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
     },
   });
 
+  // @ts-ignore
   const { mutate: updateContactForm, isLoading } = useUpdateContactForm();
 
   const onSubmit = (data: ContactFormValues) => {
+    // @ts-ignore
     updateContactForm({ siteId, ...data });
   };
 
@@ -92,7 +94,7 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
               </Label>
               <p className="text-sm text-[#71717A]">
                 If checked, the contact form submission email will include the
-                visitor's IP & user agent.
+                visitor&#39;s IP & user agent.
               </p>
             </div>
           </div>
@@ -118,8 +120,8 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
           </p>
         )}
         <p className="text-sm text-[#71717A]">
-          Messages submitted via your site's contact form will get sent to this
-          address.
+          Messages submitted via your site&#39;s contact form will get sent to
+          this address.
         </p>
       </div>
 

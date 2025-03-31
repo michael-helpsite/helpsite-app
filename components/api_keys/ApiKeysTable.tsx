@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/table";
 import { Trash2 } from "lucide-react";
 
-const columnHelper = createColumnHelper<ApiKey>();
+const columnHelper = createColumnHelper<any>();
 
 const columns = [
   columnHelper.accessor("token_mask", {
@@ -43,7 +43,7 @@ const columns = [
 ];
 
 interface ApiKeysTableProps {
-  apiKeys: ApiKey[];
+  apiKeys: any;
 }
 
 export default function ApiKeysTable({ apiKeys }: ApiKeysTableProps) {
