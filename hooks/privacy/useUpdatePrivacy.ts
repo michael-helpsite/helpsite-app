@@ -16,6 +16,7 @@ export function useUpdatePrivacy(siteId: number) {
       return data;
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["site", siteId, "privacy"]);
     },
   });

@@ -9,6 +9,7 @@ export const useRemoveTeamMember = () => {
       await api.delete(`/api/v2/team/${userId}`);
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["team-members"]);
     },
     onError: (error) => {

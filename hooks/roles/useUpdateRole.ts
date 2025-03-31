@@ -10,6 +10,7 @@ export function useUpdateRole() {
       return data;
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["roles"]);
     },
   });

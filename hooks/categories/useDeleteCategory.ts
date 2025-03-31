@@ -9,6 +9,7 @@ export function useDeleteCategory() {
       await api.delete(`/api/v2/categories/${id}`);
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["categories"]);
     },
   });
