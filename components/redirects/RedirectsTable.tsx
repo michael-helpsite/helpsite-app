@@ -16,13 +16,6 @@ import {
 } from "@/components/ui/table";
 import { Trash2 } from "lucide-react";
 
-const defaultData = [
-  {
-    from: "/articles/1342-forgot-password",
-    to: "/articles/1345-forgot-password",
-  },
-];
-
 const columnHelper = createColumnHelper();
 
 const columns = [
@@ -49,8 +42,12 @@ const columns = [
   }),
 ];
 
-export default function RedirectsTable() {
-  const [data] = React.useState(() => [...defaultData]);
+interface RedirectsTableProps {
+  redirects?: any;
+}
+
+export default function RedirectsTable({ redirects }: RedirectsTableProps) {
+  const [data] = React.useState(() => [redirects]);
 
   const table = useReactTable({
     data,
