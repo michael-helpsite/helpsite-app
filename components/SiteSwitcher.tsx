@@ -1,5 +1,13 @@
 "use client";
-import { useState } from "react";
+import {
+  AwaitedReactNode,
+  JSXElementConstructor,
+  Key,
+  ReactElement,
+  ReactNode,
+  ReactPortal,
+  useState,
+} from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -42,19 +50,37 @@ export default function SiteSwitcher() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-52" align="start">
         <DropdownMenuLabel>Sites</DropdownMenuLabel>
-        {sites?.map((site) => (
-          <DropdownMenuItem key={site.id} onClick={() => setSelectedSite(site)}>
-            <div className="flex items-center gap-2">
-              <Avatar className="rounded-md h-8 w-8">
-                <AvatarFallback className="rounded-lg bg-[#2563EB]"></AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col">
-                <span>{site.title}</span>
+        {sites?.map(
+          (site: {
+            id: Key | null | undefined;
+            title:
+              | string
+              | number
+              | bigint
+              | boolean
+              | ReactElement<any, string | JSXElementConstructor<any>>
+              | Iterable<ReactNode>
+              | ReactPortal
+              | Promise<AwaitedReactNode>
+              | null
+              | undefined;
+          }) => (
+            <DropdownMenuItem
+              key={site.id}
+              onClick={() => setSelectedSite(site)}
+            >
+              <div className="flex items-center gap-2">
+                <Avatar className="rounded-md h-8 w-8">
+                  <AvatarFallback className="rounded-lg bg-[#2563EB]"></AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <span>{site.title}</span>
+                </div>
               </div>
-            </div>
-            {selectedSite?.id === site.id && <Check className="ml-auto" />}
-          </DropdownMenuItem>
-        ))}
+              {selectedSite?.id === site.id && <Check className="ml-auto" />}
+            </DropdownMenuItem>
+          ),
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

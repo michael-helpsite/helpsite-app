@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-export function useEditContactForm(siteId: number) {
+export function useEditContactForm(siteId: string | string[]) {
     return useQuery({
       queryKey: ["site", siteId, "contact-form"],
       queryFn: async () => {

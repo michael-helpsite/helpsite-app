@@ -19,6 +19,9 @@ import {
 } from "@tanstack/react-table";
 
 interface Category {
+  children_count: number;
+  articles_count: number;
+  title: any;
   id: number;
   name: string;
   subcategories: number;
@@ -59,7 +62,7 @@ export default function CategoriesTable({ categories }: CategoriesTableProps) {
       {
         id: "actions",
         header: () => null,
-        cell: ({ row }) => (
+        cell: ({}) => (
           <div className="flex gap-2 justify-end">
             <Button variant="outline" size="sm">
               <Pencil className="w-4 h-4 mr-1" /> Edit

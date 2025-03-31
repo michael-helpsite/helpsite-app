@@ -84,7 +84,7 @@ export default function LoginLayout({
       </p>
 
       {/* Trial Alert */}
-      <Alert className="bg-blue-50 border border-blue-400 text-blue-700">
+      <Alert className="bg-blue-50 border border-blue-400 text-blue-700 hidden">
         <AlertDescription>
           You are able to use this feature during your 30 day free trial.
           Upgrade to the Gold plan if you'd like your Layout/HTML to stick
@@ -99,12 +99,12 @@ export default function LoginLayout({
         onValueChange={handleTabChange}
         className="max-w-full w-full flex items-start gap-4 justify-center"
       >
-        <TabsList className="shrink-0 grid grid-cols-1 gap-1 p-0 bg-background">
+        <TabsList className="shrink-0 grid grid-cols-1 h-full w-fit gap-1 bg-white">
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground justify-start px-3 py-1.5"
+              className="data-[state=active]:bg-[#F4F4F5] data-[state=active]:text-[#18181B] justify-start px-3 py-1.5"
             >
               {tab.label}
             </TabsTrigger>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import CategoriesTable from "@/components/categories/CategoriesTable";
 import { useCategories } from "@/hooks/categories/useCategories";
 import { useParams } from "next/navigation";
@@ -11,7 +11,11 @@ export default function CategoriesPage() {
   const { data: categories, isLoading, isError } = useCategories(siteId); // Fetch categories
 
   if (isLoading) {
-    return <div>Loading categories...</div>; // Show loading state
+    return (
+      <div className="flex items-center justify-center">
+        <Loader2 className="animate-spin h-6 w-6 text-muted-foreground" />
+      </div>
+    );
   }
 
   if (isError) {

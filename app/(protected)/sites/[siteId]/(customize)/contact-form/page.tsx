@@ -32,7 +32,7 @@ export default function ContactPage() {
         </p>
       </div>
 
-      {!isLoading && <ContactForm initialData={data} />}
+      {!isLoading && <ContactForm initialData={data} siteId={siteId} />}
 
       <Separator />
 

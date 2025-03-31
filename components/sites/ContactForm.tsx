@@ -18,7 +18,7 @@ const formSchema = z.object({
 type ContactFormValues = z.infer<typeof formSchema>;
 
 interface ContactFormProps {
-  siteId: number;
+  siteId: number | string | string[];
   initialData?: Partial<ContactFormValues>;
 }
 

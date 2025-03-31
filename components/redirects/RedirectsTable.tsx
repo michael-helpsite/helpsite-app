@@ -54,6 +54,7 @@ export default function RedirectsTable() {
 
   const table = useReactTable({
     data,
+    // @ts-ignore
     columns,
     getCoreRowModel: getCoreRowModel(),
   });

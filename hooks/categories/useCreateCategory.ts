@@ -10,6 +10,7 @@ export function useCreateCategory() {
       return data;
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["categories"]);
     },
   });
