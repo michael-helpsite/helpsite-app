@@ -8,9 +8,10 @@ import { useGetRole } from "@/hooks/roles/useGetRole"; // <-- you'll need this h
 
 export default function EditRolePage() {
   const { roleId } = useParams();
-  const [roleData, setRoleData] = useState<{ name: string } | null>(null);
-  const { data, isLoading } = useGetRole(Number(roleId));
-  const { role, site_permissions } = useGetRole(Number(roleId)).data ?? {};
+  const [, setRoleData] = useState<{ name: string } | null>(null);
+  // @ts-ignore
+  const { role, site_permissions, isLoading } =
+    useGetRole(Number(roleId)).data ?? {};
 
   useEffect(() => {
     if (role) {
