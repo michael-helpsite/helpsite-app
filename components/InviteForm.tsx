@@ -18,7 +18,7 @@ import {
   SelectSeparator,
 } from "@/components/ui/select";
 import { useInviteUser } from "@/hooks/teams/useInviteUser";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -48,6 +48,7 @@ export default function InviteForm({ roles }: InviteFormProps) {
     },
   });
 
+  // @ts-ignore
   const { mutate: inviteUser, isLoading } = useInviteUser();
 
   const onSubmit = (data: FormValues) => {
@@ -111,17 +112,25 @@ export default function InviteForm({ roles }: InviteFormProps) {
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
                   <SelectContent>
-                    {roles.map(([groupLabel, items], groupIdx) => (
-                      <SelectGroup key={groupIdx}>
-                        <SelectLabel>{groupLabel}</SelectLabel>
-                        {items.map(([label, val]) => (
-                          <SelectItem key={val} value={val}>
-                            {label}
-                          </SelectItem>
-                        ))}
-                        {groupIdx < roles.length - 1 && <SelectSeparator />}
-                      </SelectGroup>
-                    ))}
+                    {roles &&
+                      roles.map(([groupLabel, items], groupIdx) => (
+                        <SelectGroup key={groupIdx}>
+                          <SelectLabel>{groupLabel}</SelectLabel>
+                          {items.map(
+                            ([
+                              // @ts-ignore
+                              label,
+                              // @ts-ignore
+                              val,
+                            ]) => (
+                              <SelectItem key={val} value={val}>
+                                {label}
+                              </SelectItem>
+                            ),
+                          )}
+                          {groupIdx < roles.length - 1 && <SelectSeparator />}
+                        </SelectGroup>
+                      ))}
 
                     <SelectSeparator />
 

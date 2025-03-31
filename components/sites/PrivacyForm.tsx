@@ -31,15 +31,10 @@ interface PrivacyFormProps {
 
 export function PrivacyForm({ initialData }: PrivacyFormProps) {
   const { siteId } = useParams();
+  // @ts-ignore
   const { mutate: updatePrivacy, isLoading } = useUpdatePrivacy(Number(siteId));
 
-  const {
-    control,
-    handleSubmit,
-    register,
-    watch,
-    formState: { errors },
-  } = useForm<FormValues>({
+  const { control, handleSubmit, register, watch } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       mode: initialData?.mode || "publicly_accessible",

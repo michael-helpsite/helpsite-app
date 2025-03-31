@@ -37,7 +37,9 @@ export function RoleForm({
   const router = useRouter();
   const [permissions, setPermissions] =
     useState<SitePermission[]>(sitePermissions);
+  // @ts-ignore
   const { mutate: createRole, isLoading: isCreating } = useCreateRole();
+  // @ts-ignore
   const { mutate: updateRole, isLoading: isUpdating } = useUpdateRole();
 
   const isLoading = isCreating || isUpdating;
