@@ -1,18 +1,22 @@
 "use client";
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-
-import { useState } from "react";
+import { useRouter, useParams, usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
 
 const tabs = [
-  { label: "Main Layout", value: "main" },
-  { label: "Home Page", value: "home" },
-  { label: "Category Page", value: "category" },
-  { label: "Article Page", value: "article" },
-  { label: "Search Results", value: "search" },
-  { label: "Contact Page", value: "contact" },
-  { label: "Contact Page Submitted", value: "submitted" },
-  { label: "Page Not Found", value: "not-found" },
+  { label: "Main Layout", value: "main", url: "/layout" },
+  { label: "Home Page", value: "home", url: "/home" },
+  { label: "Category Page", value: "category", url: "/category" },
+  { label: "Article Page", value: "article", url: "/article" },
+  { label: "Search Results", value: "search", url: "/search" },
+  { label: "Contact Page", value: "contact", url: "/contact" },
+  {
+    label: "Contact Page Submitted",
+    value: "submitted",
+    url: "/contact_submitted",
+  },
+  { label: "Page Not Found", value: "not-found", url: "/not_found" },
 ];
 
 export default function LoginLayout({
@@ -20,11 +24,32 @@ export default function LoginLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const params = useParams();
+  const pathname = usePathname();
+  const siteId = params.siteId as string;
+
+  const currentTab =
+    tabs.find((tab) => pathname.endsWith(tab.url))?.value || tabs[0].value;
+  const [activeTab, setActiveTab] = useState(currentTab);
+
+  useEffect(() => {
+    setActiveTab(currentTab);
+  }, [currentTab]);
+
+  const handleTabChange = (value: string) => {
+    const matchedTab = tabs.find((tab) => tab.value === value);
+    if (matchedTab) {
+      router.push(`/sites/${siteId}/templates${matchedTab.url}`);
+    }
+  };
+
   return (
     <Tabs
       orientation="vertical"
-      defaultValue={tabs[0].value}
-      className="max-w-full w-full flex items-start gap-4 justify-center "
+      value={activeTab}
+      onValueChange={handleTabChange}
+      className="max-w-full w-full flex items-start gap-4 justify-center"
     >
       <TabsList className="shrink-0 grid grid-cols-1 gap-1 p-0 bg-background">
         {tabs.map((tab) => (
