@@ -79,7 +79,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarGroup>
       </SidebarHeader>
       <SidebarContent>
-        <TeamSwitcher teams={data.teams} />
         <NavMain
           // @ts-ignore
           items={data.navMain}

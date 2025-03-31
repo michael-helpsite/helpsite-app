@@ -9,14 +9,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { GripVertical, Pencil, Trash2 } from "lucide-react";
+import { useMemo } from "react";
 import {
+  ColumnDef,
   useReactTable,
   getCoreRowModel,
   flexRender,
-  ColumnDef,
 } from "@tanstack/react-table";
-import { GripVertical, Pencil, Trash2 } from "lucide-react";
-import { useMemo } from "react";
 
 interface Category {
   id: number;
@@ -25,12 +25,11 @@ interface Category {
   articles: number;
 }
 
-const data: Category[] = [
-  { id: 1, name: "Getting Started", subcategories: 3, articles: 10 },
-  { id: 2, name: "Account Settings", subcategories: 4, articles: 12 },
-];
+interface CategoriesTableProps {
+  categories: Category[];
+}
 
-export default function CategoriesTable() {
+export default function CategoriesTable({ categories }: CategoriesTableProps) {
   const columns = useMemo<ColumnDef<Category>[]>(
     () => [
       {
@@ -43,26 +42,26 @@ export default function CategoriesTable() {
         header: "Name",
         cell: ({ row }) => (
           <span className="text-sm text-[#18181B] font-medium">
-            {row.original.name}
+            {row.original.title}
           </span>
         ),
       },
       {
         accessorKey: "subcategories",
         header: "Subcategories",
-        cell: ({ row }) => row.original.subcategories,
+        cell: ({ row }) => row.original.children_count,
       },
       {
         accessorKey: "articles",
         header: "Articles",
-        cell: ({ row }) => row.original.articles,
+        cell: ({ row }) => row.original.articles_count,
       },
       {
         id: "actions",
         header: () => null,
         cell: ({ row }) => (
           <div className="flex gap-2 justify-end">
-            <Button variant="ghost" size="sm">
+            <Button variant="outline" size="sm">
               <Pencil className="w-4 h-4 mr-1" /> Edit
             </Button>
             <Button variant="destructive" size="sm">
@@ -76,7 +75,7 @@ export default function CategoriesTable() {
   );
 
   const table = useReactTable({
-    data,
+    data: categories, // Use the passed categories data
     columns,
     getCoreRowModel: getCoreRowModel(),
   });

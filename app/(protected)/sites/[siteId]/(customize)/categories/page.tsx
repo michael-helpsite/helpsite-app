@@ -3,17 +3,30 @@
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import CategoriesTable from "@/components/categories/CategoriesTable";
+import { useCategories } from "@/hooks/categories/useCategories";
+import { useParams } from "next/navigation";
 
 export default function CategoriesPage() {
+  const { siteId } = useParams();
+  const { data: categories, isLoading, isError } = useCategories(siteId); // Fetch categories
+
+  if (isLoading) {
+    return <div>Loading categories...</div>; // Show loading state
+  }
+
+  if (isError) {
+    return <div>Error loading categories</div>; // Show error state
+  }
+
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6">
+    <div className="max-w-6xl">
       <div className="flex items-start justify-between flex-col sm:flex-row gap-4 sm:gap-0">
         <div>
           <h1 className="text-[18px] leading-[28px] font-medium text-[#18181B]">
             Manage Categories
           </h1>
           <p className="text-sm text-[#71717A] leading-[20px]">
-            Total of 29 articles | 12 sub categories | 3 Categories
+            Total of {categories.length} categories
           </p>
         </div>
 
@@ -23,7 +36,7 @@ export default function CategoriesPage() {
       </div>
 
       <div className="mt-8">
-        <CategoriesTable />
+        <CategoriesTable categories={categories} /> {/* Pass categories data */}
       </div>
     </div>
   );
