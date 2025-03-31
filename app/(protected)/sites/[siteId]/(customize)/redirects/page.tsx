@@ -30,19 +30,22 @@ export default function RedirectsPage() {
         Add Redirect
       </h2>
 
-      <Tabs defaultValue="add-one" className="w-full max-w-2xl">
-        <TabsList className="w-full p-0 bg-background justify-start border-b rounded-none">
+      <Tabs
+        defaultValue="add-one"
+        className="w-full max-w-1xl border border-[color:var(--HelpSite-border,#E4E4E7)] rounded-md p-4"
+      >
+        <TabsList className="mb-4">
           <TabsTrigger
             value="add-one"
-            className="rounded-none bg-background h-full data-[state=active]:shadow-none border border-transparent border-b-border data-[state=active]:border-border data-[state=active]:border-b-background -mb-[2px] rounded-t"
+            className="px-4 py-2 text-[14px] text-center font-medium leading-[20px] text-[color:var(--HelpSite-foreground,#18181B)] font-sans"
           >
-            <code className="text-[13px]">Add one</code>
+            Add one
           </TabsTrigger>
           <TabsTrigger
             value="bulk-add"
-            className="rounded-none bg-background h-full data-[state=active]:shadow-none border border-transparent border-b-border data-[state=active]:border-border data-[state=active]:border-b-background -mb-[2px] rounded-t"
+            className="px-4 py-2 text-[14px] text-center font-medium leading-[20px] text-[color:var(--HelpSite-foreground,#18181B)] font-sans"
           >
-            <code className="text-[13px]">Bulk Add</code>
+            Bulk Add
           </TabsTrigger>
         </TabsList>
 

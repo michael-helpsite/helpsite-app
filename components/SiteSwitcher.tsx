@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -7,60 +8,51 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Check, ChevronsUpDown } from "lucide-react";
-import { useState } from "react";
-
-const sites = [
-  {
-    id: 1,
-    name: "Site 1",
-    createdBy: "abc@example.com",
-  },
-  {
-    id: 2,
-    name: "Site 2",
-    createdBy: "def@example.com",
-  },
-  {
-    id: 3,
-    name: "Site 3",
-    createdBy: "ghi@example.com",
-  },
-];
+import { Check, ChevronsUpDown, Loader2 } from "lucide-react"; // Import the loader icon
+import { useSites } from "@/hooks/sites/useSites"; // Import the custom hook
 
 export default function SiteSwitcher() {
-  const [selectedSite, setSelectedSite] = useState(sites[0]);
+  const { data: sites, isLoading, isError } = useSites(); // Fetch sites data
+  const [selectedSite, setSelectedSite] = useState(sites?.[0]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center">
+        <Loader2 className="animate-spin h-6 w-6 text-muted-foreground" />
+      </div> // Show loading spinner
+    );
+  }
+
+  if (isError) {
+    return <div>Error loading sites</div>; // Show error state
+  }
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 bg-accent py-2.5 px-3 rounded-lg">
+      <DropdownMenuTrigger className="flex items-center gap-2 bg-white py-2.5 px-3 rounded-lg border border-transparent shadow-none ring-0 focus:outline-none focus:ring-0">
         <Avatar className="rounded-lg h-8 w-8">
-          <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
-            {selectedSite.name[0]}
-          </AvatarFallback>
+          <AvatarFallback className="rounded-lg bg-[#2563EB]"></AvatarFallback>
         </Avatar>
         <div className="text-start flex flex-col gap-1 leading-none">
           <span className="text-sm leading-none font-semibold truncate max-w-[17ch]">
-            {selectedSite.name}
+            {selectedSite?.title || "Select a Site"}
           </span>
         </div>
         <ChevronsUpDown className="ml-6 h-4 w-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-52" align="start">
         <DropdownMenuLabel>Sites</DropdownMenuLabel>
-        {sites.map((site) => (
+        {sites?.map((site) => (
           <DropdownMenuItem key={site.id} onClick={() => setSelectedSite(site)}>
             <div className="flex items-center gap-2">
               <Avatar className="rounded-md h-8 w-8">
-                <AvatarFallback className="rounded-md bg-primary/10 text-foreground">
-                  {site.name[0]}
-                </AvatarFallback>
+                <AvatarFallback className="rounded-lg bg-[#2563EB]"></AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
-                <span>{site.name}</span>
+                <span>{site.title}</span>
               </div>
             </div>
-            {selectedSite.id === site.id && <Check className="ml-auto" />}
+            {selectedSite?.id === site.id && <Check className="ml-auto" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

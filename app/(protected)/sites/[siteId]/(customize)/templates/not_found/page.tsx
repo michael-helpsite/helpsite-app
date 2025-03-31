@@ -13,7 +13,6 @@ import "ace-builds/src-noconflict/ext-language_tools";
 
 export default function CustomizeLayoutPage() {
   const [useCustomLayout, setUseCustomLayout] = useState(false);
-  const [code, setCode] = useState(`<!-- Start editing your layout here -->`);
 
   function onChange(newValue) {
     console.log("change", newValue);

@@ -43,7 +43,7 @@ export default function RedirectForm() {
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4 max-w-2xl mt-6"
     >
-      <div className="flex gap-4 items-start w-full">
+      <div className="flex gap-4 w-full">
         <div className="flex-1 space-y-1">
           <Label
             htmlFor="redirect_from"
@@ -52,9 +52,10 @@ export default function RedirectForm() {
             Redirect From
           </Label>
           <Input
-            id="redirect_from"
-            placeholder="/old-path"
-            {...register("redirect_from")}
+              id="redirect_from"
+              placeholder="/old-path"
+              className="w-[300px]"
+              {...register("redirect_from")}
           />
           {errors.redirect_from && (
             <p className="text-sm text-red-500">
@@ -70,23 +71,25 @@ export default function RedirectForm() {
           >
             Redirect To
           </Label>
-          <Input
-            id="redirect_to"
-            placeholder="/articles/1234-new-path"
-            {...register("redirect_to")}
-          />
+          <div className="flex gap-2">
+            <Input
+                id="redirect_to"
+                placeholder="/articles/1234-new-path"
+                className="w-[300px]"
+                {...register("redirect_to")}
+            />
+            <Button
+                type="submit"
+                className="bg-[#3B82F6] text-white rounded-md h-10 px-4 text-sm font-medium whitespace-nowrap"
+            >
+              Create Redirect
+            </Button>
+          </div>
           {errors.redirect_to && (
             <p className="text-sm text-red-500">{errors.redirect_to.message}</p>
           )}
         </div>
       </div>
-
-      <Button
-        type="submit"
-        className="bg-[#3B82F6] text-white rounded-md w-fit"
-      >
-        Create Redirect
-      </Button>
     </form>
   );
 }
