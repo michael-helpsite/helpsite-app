@@ -1,11 +1,24 @@
 "use client";
 
+import { useRedirects } from "@/hooks/redirects/useRedirects"; // Assuming this is the path
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RedirectForm from "@/components/redirects/RedirectForm";
 import RedirectBulkForm from "@/components/redirects/BulkRedirectForm";
 import RedirectsTable from "@/components/redirects/RedirectsTable";
+import { useParams } from "next/navigation";
 
 export default function RedirectsPage() {
+  const { siteId } = useParams();
+  const { data: redirects, isLoading, error } = useRedirects(siteId);
+
+  if (isLoading) {
+    return <div>Loading redirects...</div>;
+  }
+
+  if (error) {
+    return <div>Error loading redirects: {error.message}</div>;
+  }
+
   return (
     <div className="max-w-4xl space-y-6">
       <div className="space-y-2">
@@ -35,18 +48,8 @@ export default function RedirectsPage() {
         className="w-full max-w-1xl border border-[color:var(--HelpSite-border,#E4E4E7)] rounded-md p-4"
       >
         <TabsList className="mb-4">
-          <TabsTrigger
-            value="add-one"
-            className="px-4 py-2 text-[14px] text-center font-medium leading-[20px] text-[color:var(--HelpSite-foreground,#18181B)] font-sans"
-          >
-            Add one
-          </TabsTrigger>
-          <TabsTrigger
-            value="bulk-add"
-            className="px-4 py-2 text-[14px] text-center font-medium leading-[20px] text-[color:var(--HelpSite-foreground,#18181B)] font-sans"
-          >
-            Bulk Add
-          </TabsTrigger>
+          <TabsTrigger value="add-one">Add one</TabsTrigger>
+          <TabsTrigger value="bulk-add">Bulk Add</TabsTrigger>
         </TabsList>
 
         <TabsContent value="add-one">
@@ -58,7 +61,8 @@ export default function RedirectsPage() {
         </TabsContent>
       </Tabs>
 
-      <RedirectsTable />
+      {/* Pass the redirects data to the table component */}
+      <RedirectsTable redirects={redirects} />
     </div>
   );
 }

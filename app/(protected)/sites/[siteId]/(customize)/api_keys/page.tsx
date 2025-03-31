@@ -4,9 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy } from "lucide-react";
 import { useState } from "react";
+import { useApiKeys } from "@/hooks/api_keys/useApiKeys"; // Assuming this is the path
+import ApiKeysTable from "@/components/api_keys/ApiKeysTable";
+import {useParams} from "next/navigation";
 
 export default function ApiKeysPage() {
+  const { siteId } = useParams();
   const [newApiKey, setNewApiKey] = useState<string | null>(null);
+
+  // Fetch API keys using the custom hook
+  const { data: apiKeys, isLoading, error } = useApiKeys(siteId);
 
   const handleCreateApiKey = () => {
     // Simulate API key creation
@@ -19,6 +26,14 @@ export default function ApiKeysPage() {
       navigator.clipboard.writeText(newApiKey);
     }
   };
+
+  if (isLoading) {
+    return <div>Loading API keys...</div>;
+  }
+
+  if (error) {
+    return <div>Error loading API keys: {error.message}</div>;
+  }
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -65,6 +80,9 @@ export default function ApiKeysPage() {
           </div>
         </Alert>
       )}
+
+      {/* Pass the fetched API keys to ApiKeysTable */}
+      <ApiKeysTable apiKeys={apiKeys} />
     </div>
   );
 }

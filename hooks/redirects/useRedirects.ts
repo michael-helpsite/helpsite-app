@@ -7,7 +7,7 @@ export interface Redirect {
   to_path: string;
 }
 
-export function useRedirects(siteId: number) {
+export function useRedirects(siteId: string | string[]) {
   return useQuery({
     queryKey: ["site", siteId, "redirects"],
     queryFn: async (): Promise<Redirect[]> => {

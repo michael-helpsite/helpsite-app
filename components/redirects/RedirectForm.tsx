@@ -52,10 +52,10 @@ export default function RedirectForm() {
             Redirect From
           </Label>
           <Input
-              id="redirect_from"
-              placeholder="/old-path"
-              className="w-[300px]"
-              {...register("redirect_from")}
+            id="redirect_from"
+            placeholder="/old-path"
+            className="w-[300px]"
+            {...register("redirect_from")}
           />
           {errors.redirect_from && (
             <p className="text-sm text-red-500">
@@ -73,14 +73,14 @@ export default function RedirectForm() {
           </Label>
           <div className="flex gap-2">
             <Input
-                id="redirect_to"
-                placeholder="/articles/1234-new-path"
-                className="w-[300px]"
-                {...register("redirect_to")}
+              id="redirect_to"
+              placeholder="/articles/1234-new-path"
+              className="w-[300px]"
+              {...register("redirect_to")}
             />
             <Button
-                type="submit"
-                className="bg-[#3B82F6] text-white rounded-md h-10 px-4 text-sm font-medium whitespace-nowrap"
+              type="submit"
+              className="bg-[#3B82F6] text-white rounded-md px-4 text-sm font-medium whitespace-nowrap"
             >
               Create Redirect
             </Button>

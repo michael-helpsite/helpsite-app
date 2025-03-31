@@ -49,7 +49,11 @@ const columns = [
   }),
 ];
 
-export default function RedirectsTable() {
+interface RedirectsTableProps {
+  redirects?: any;
+}
+
+export default function RedirectsTable({ redirects }: RedirectsTableProps) {
   const [data] = React.useState(() => [...defaultData]);
 
   const table = useReactTable({
