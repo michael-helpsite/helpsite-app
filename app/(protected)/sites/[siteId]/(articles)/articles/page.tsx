@@ -17,7 +17,6 @@ import {
 import Header from "@/components/Header";
 import { useSiteCategories } from "@/hooks/useSiteCategories";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
-import SiteSwitcher from "@/components/SiteSwitcher";
 
 export default function Page() {
   const { siteId } = useParams(); // Get site ID from the URL
