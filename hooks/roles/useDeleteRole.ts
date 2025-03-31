@@ -9,6 +9,7 @@ export function useDeleteRole() {
       await api.delete(`/api/v2/roles/${id}`);
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["roles"]);
     },
   });

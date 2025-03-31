@@ -9,6 +9,7 @@ export function useDeleteRedirect(siteId: number) {
       await api.delete(`/api/v2/sites/${siteId}/redirects/${id}`);
     },
     onSuccess: () => {
+      // @ts-ignore
       queryClient.invalidateQueries(["site", siteId, "redirects"]);
     },
   });

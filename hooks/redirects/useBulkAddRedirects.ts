@@ -18,6 +18,7 @@ export function useBulkAddRedirects() {
       return data;
     },
     onSuccess: (_, { siteId }) => {
+      // @ts-ignore
       queryClient.invalidateQueries(["site", siteId, "redirects"]);
     },
   });

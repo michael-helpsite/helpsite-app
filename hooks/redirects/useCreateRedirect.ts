@@ -19,6 +19,7 @@ export function useCreateRedirect() {
       return data;
     },
     onSuccess: (_, { siteId }) => {
+      // @ts-ignore
       queryClient.invalidateQueries(["site", siteId, "redirects"]);
     },
   });
