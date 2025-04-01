@@ -4,26 +4,32 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy } from "lucide-react";
 import { useState } from "react";
-import { useApiKeys } from "@/hooks/api_keys/useApiKeys"; // Assuming this is the path
+import { useCreateApiKey } from "@/hooks/api_keys/useCreateApiKey"; // Import the useCreateApiKey hook
 import ApiKeysTable from "@/components/api_keys/ApiKeysTable";
-import {useParams} from "next/navigation";
+import { useParams } from "next/navigation";
 
 export default function ApiKeysPage() {
   const { siteId } = useParams();
   const [newApiKey, setNewApiKey] = useState<string | null>(null);
 
-  // Fetch API keys using the custom hook
-  const { data: apiKeys, isLoading, error } = useApiKeys(siteId);
+  // Mutation to create the API key
+  const { mutate: createApiKey, isLoading, error } = useCreateApiKey(siteId);
 
-  const handleCreateApiKey = () => {
-    // Simulate API key creation
-    const generatedKey = `sk_${Math.random().toString(36).slice(2)}${Date.now()}`;
-    setNewApiKey(generatedKey);
+  const handleCreateApiKey = async () => {
+    try {
+      // Trigger the mutation to create the API key
+      const response = await createApiKey();
+      if (response && response.raw_token) {
+        setNewApiKey(response.raw_token); // Set the new API key's raw token
+      }
+    } catch (err) {
+      console.error("Error creating API key:", err);
+    }
   };
 
   const handleCopy = () => {
     if (newApiKey) {
-      //navigator.clipboard.writeText(newApiKey);
+      navigator.clipboard.writeText(newApiKey);
     }
   };
 
@@ -35,7 +41,6 @@ export default function ApiKeysPage() {
     return <div>Error loading API keys: {error.message}</div>;
   }
 
-  // @ts-ignore
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-2">
@@ -55,7 +60,11 @@ export default function ApiKeysPage() {
         </a>
       </div>
 
-      <Button onClick={handleCreateApiKey} className="bg-[#3B82F6] text-white">
+      <Button
+        onClick={handleCreateApiKey}
+        className="bg-[#3B82F6] text-white"
+        disabled={isLoading} // Disable button while loading
+      >
         Create API Key
       </Button>
 
@@ -81,8 +90,6 @@ export default function ApiKeysPage() {
           </div>
         </Alert>
       )}
-
-      <ApiKeysTable apiKeys={apiKeys} />
     </div>
   );
 }

@@ -71,13 +71,15 @@ export default function SiteSwitcher() {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <a
-        href={selectedSite.public_url}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <ExternalLink size={16} />
-      </a>
+      {selectedSite && (
+        <a
+          href={selectedSite.public_url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ExternalLink size={16} />
+        </a>
+      )}
     </div>
   );
 }
