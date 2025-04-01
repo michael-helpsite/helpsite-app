@@ -15,12 +15,17 @@ import "ace-builds/src-noconflict/ext-language_tools";
 import { Save } from "lucide-react";
 
 export default function CustomizeLayoutPage() {
+  const templateName = "layout";
   const [templateLayout, setTemplateLayout] = useState("");
   const { siteId } = useParams();
-  const { data: template, isLoading, error } = useGetTemplate(siteId, "layout");
+  const {
+    data: template,
+    isLoading,
+    error,
+  } = useGetTemplate(siteId, templateName);
 
   // React Hook Form setup
-  const { control, handleSubmit, setValue, watch } = useForm({
+  const { control, handleSubmit, watch } = useForm({
     defaultValues: {
       template_layout_custom: template?.template_layout_custom || false, // Boolean for switch state
       template_layout: template?.template_layout || "",
@@ -28,7 +33,7 @@ export default function CustomizeLayoutPage() {
   });
 
   // useSaveTemplate mutation hook
-  const { mutate: saveTemplate } = useSaveTemplate(siteId, "layout");
+  const { mutate: saveTemplate } = useSaveTemplate(siteId, templateName);
 
   // Handle editor changes
   const onEditorChange = (newValue: string) => {
@@ -86,7 +91,7 @@ export default function CustomizeLayoutPage() {
           <Controller
             name="template_layout"
             control={control}
-            render={({ field }) => (
+            render={() => (
               <AceEditor
                 mode="liquid"
                 theme="github"
