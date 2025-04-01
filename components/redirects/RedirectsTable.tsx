@@ -3,7 +3,6 @@ import {
   useReactTable,
   getCoreRowModel,
   flexRender,
-  createColumnHelper,
 } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,20 +15,28 @@ import {
 } from "@/components/ui/table";
 import { Trash2 } from "lucide-react";
 
-const columnHelper = createColumnHelper();
-
 const columns = [
-  columnHelper.accessor("from", {
-    header: () => "Redirect From",
-    cell: (info) => info.getValue(),
-  }),
-  columnHelper.accessor("to", {
-    header: () => "Redirect To",
-    cell: (info) => info.getValue(),
-  }),
-  columnHelper.display({
-    id: "actions",
-    header: () => "",
+  {
+    accessorKey: "from", // Key for data field
+    header: "Redirect From", // Column header
+    cell: ({ row }: any) => (
+      <span className="text-sm text-[#18181B] font-medium">
+        {row.original.from}
+      </span> // Render cell content
+    ),
+  },
+  {
+    accessorKey: "to", // Key for data field
+    header: "Redirect To", // Column header
+    cell: ({ row }: any) => (
+      <span className="text-sm text-[#18181B] font-medium">
+        {row.original.to}
+      </span> // Render cell content
+    ),
+  },
+  {
+    id: "actions", // Unique ID for actions column
+    header: "", // No header for actions
     cell: () => (
       <Button
         variant="outline"
@@ -37,22 +44,21 @@ const columns = [
         size="sm"
       >
         <Trash2 className="h-4 w-4" />
-      </Button>
+      </Button> // Render action button (trash icon)
     ),
-  }),
+  },
 ];
 
 interface RedirectsTableProps {
-  redirects?: any;
+  redirects?: any[];
 }
 
 export default function RedirectsTable({ redirects }: RedirectsTableProps) {
-  const [data] = React.useState(() => [redirects]);
+  const [data] = React.useState(() => redirects || []);
 
   const table = useReactTable({
     data,
-    // @ts-ignore
-    columns,
+    columns, // Use columns directly here
     getCoreRowModel: getCoreRowModel(),
   });
 

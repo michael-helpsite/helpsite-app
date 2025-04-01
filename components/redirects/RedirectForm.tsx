@@ -1,28 +1,30 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useCreateRedirect } from "@/hooks/redirects/useCreateRedirect"; // Import the mutation hook
 
+// Zod schema for form validation
 const schema = z.object({
-  redirect_from: z
-    .string()
-    .min(1, "Redirect from path is required")
-    .regex(/^\/.*/, "Path must start with '/'"),
-  redirect_to: z
-    .string()
-    .min(1, "Redirect to path is required")
-    .regex(/^\/.*/, "Path must start with '/'"),
+  redirect_from: z.string().min(1, "Redirect from path is required"),
+  redirect_to: z.string().min(1, "Redirect to path is required"),
 });
 
 type RedirectFormValues = z.infer<typeof schema>;
 
-export default function RedirectForm() {
+interface RedirectFormProps {
+  siteId: any;
+}
+
+export default function RedirectForm({ siteId }: RedirectFormProps) {
+  const { mutate: createRedirect } = useCreateRedirect(siteId); // Use mutation to create a redirect
+
   const {
-    register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<RedirectFormValues>({
@@ -33,9 +35,10 @@ export default function RedirectForm() {
     },
   });
 
-  const onSubmit = (values: RedirectFormValues) => {
-    console.log("Redirect created:", values);
-    // TODO: Hook into mutation or API
+  const onSubmit = async (values: RedirectFormValues) => {
+    // Call mutation to create the redirect
+    const { redirect_from, redirect_to } = values;
+    createRedirect({ from: redirect_from, to: redirect_to });
   };
 
   return (
@@ -51,11 +54,17 @@ export default function RedirectForm() {
           >
             Redirect From
           </Label>
-          <Input
-            id="redirect_from"
-            placeholder="/old-path"
-            className="w-[300px]"
-            {...register("redirect_from")}
+          <Controller
+            control={control}
+            name="redirect_from"
+            render={({ field }) => (
+              <Input
+                id="redirect_from"
+                placeholder="/old-path"
+                className="w-[300px]"
+                {...field}
+              />
+            )}
           />
           {errors.redirect_from && (
             <p className="text-sm text-red-500">
@@ -72,11 +81,17 @@ export default function RedirectForm() {
             Redirect To
           </Label>
           <div className="flex gap-2">
-            <Input
-              id="redirect_to"
-              placeholder="/articles/1234-new-path"
-              className="w-[300px]"
-              {...register("redirect_to")}
+            <Controller
+              control={control}
+              name="redirect_to"
+              render={({ field }) => (
+                <Input
+                  id="redirect_to"
+                  placeholder="/articles/1234-new-path"
+                  className="w-[300px]"
+                  {...field}
+                />
+              )}
             />
             <Button
               type="submit"
