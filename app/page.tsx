@@ -18,8 +18,8 @@ import Image from "next/image";
 import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -30,8 +30,8 @@ const LoginPage = () => {
   const [error, setError] = useState("");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const searchParams = useSearchParams();
-  const [message, setMessage] = useState<string | null>(null);
+  //const searchParams = useSearchParams();
+  const [message] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -68,12 +68,15 @@ const LoginPage = () => {
     }
   };
 
-  useEffect(() => {
-    const msg = searchParams.get("callbackUrl");
-    if (msg) {
-      setMessage("You need to sign in or sign up before continuing.");
-    }
-  }, [searchParams]);
+  /**
+   *
+   *   useEffect(() => {
+   *     const msg = searchParams.get("callbackUrl");
+   *     if (msg) {
+   *       setMessage("You need to sign in or sign up before continuing.");
+   *     }
+   *   }, [searchParams]);
+   */
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center bg-gray-100 p-6 relative">
