@@ -45,7 +45,7 @@ export function NavUser() {
       await api.delete("/api/logout");
 
       // Sign out from NextAuth
-      await signOut({ callbackUrl: "/login" });
+      await signOut({ callbackUrl: "/" });
     } catch (error) {
       console.error("Logout failed:", error);
     }

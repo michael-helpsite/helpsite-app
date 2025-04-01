@@ -77,9 +77,6 @@ export default function LoginLayout({
               Liquid
             </Link>
           </div>
-          <Button className="flex items-center bg-[#2563EB] text-white h-10 px-4 py-2 rounded-md">
-            Save Template
-          </Button>
         </div>
       </p>
 
