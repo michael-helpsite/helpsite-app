@@ -27,7 +27,6 @@ export default function Header({ children, className }: HeaderProps) {
         </div>
         <div className="flex gap-4 items-center">
           <SiteSwitcher />
-          <ExternalLink size={16} />
         </div>
       </div>
     </header>
