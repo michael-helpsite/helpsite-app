@@ -57,7 +57,7 @@ export default function RedirectsPage() {
         </TabsContent>
 
         <TabsContent value="bulk-add">
-          <RedirectBulkForm />
+          <RedirectBulkForm siteId={siteId} />
         </TabsContent>
       </Tabs>
 

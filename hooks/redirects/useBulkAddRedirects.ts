@@ -1,25 +1,17 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-interface BulkAddPayload {
-  siteId: number;
-  redirects: { from_path: string; to_path: string }[];
+interface CreateRedirectPayload {
+  bulk_redirect_input: string;
 }
 
-export function useBulkAddRedirects() {
-  const queryClient = useQueryClient();
-
+export function useBulkAddRedirects(siteId: string) {
   return useMutation({
-    mutationFn: async ({ siteId, redirects }: BulkAddPayload) => {
-      const { data } = await api.post(
-        `/api/v2/sites/${siteId}/redirects/bulk`,
-        { redirects },
-      );
+    mutationFn: async ({ ...payload }: CreateRedirectPayload) => {
+      const { data } = await api.post(`/api/v2/sites/${siteId}/redirects/bulk`, {
+        site: payload,
+      });
       return data;
-    },
-    onSuccess: (_, { siteId }) => {
-      // @ts-ignore
-      queryClient.invalidateQueries(["site", siteId, "redirects"]);
     },
   });
 }

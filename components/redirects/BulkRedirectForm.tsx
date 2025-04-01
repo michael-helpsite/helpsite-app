@@ -1,53 +1,41 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useBulkAddRedirects } from "@/hooks/redirects/useBulkAddRedirects"; // Import the useBulkRedirect hook
 
+// Zod schema for validation
 const schema = z.object({
-  spreadsheetData: z
-    .string()
-    .min(1, "Please paste your spreadsheet data.")
-    .refine(
-      (val) =>
-        val
-          .trim()
-          .split("\n")
-          .every((line) => line.split("\t").length === 2),
-      {
-        message: "Each row must have exactly two columns separated by a tab.",
-      },
-    ),
+  bulk_redirect_input: z.string().min(1, "Please paste your spreadsheet data."),
 });
 
 type BulkRedirectFormValues = z.infer<typeof schema>;
 
-export default function BulkRedirectForm() {
+interface RedirectFormProps {
+  siteId: any;
+}
+
+export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
+  const { mutate: bulkRedirect } = useBulkAddRedirects(siteId); // Get the mutation function
+
   const {
-    register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<BulkRedirectFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      spreadsheetData: "",
+      bulk_redirect_input: "",
     },
   });
 
+  // Handle form submission
   const onSubmit = (values: BulkRedirectFormValues) => {
-    const rows = values.spreadsheetData
-      .trim()
-      .split("\n")
-      .map((line) => {
-        const [from, to] = line.trim().split("\t");
-        return { redirect_from: from.trim(), redirect_to: to.trim() };
-      });
-
-    console.log("Parsed redirects:", rows);
-    // TODO: Hook into bulk redirect mutation or API
+    bulkRedirect({ bulk_redirect_input: values.bulk_redirect_input });
   };
 
   return (
@@ -57,7 +45,7 @@ export default function BulkRedirectForm() {
     >
       <div className="space-y-1">
         <Label
-          htmlFor="spreadsheetData"
+          htmlFor="bulk_redirect_input"
           className="text-sm font-medium text-[#18181B] leading-none"
         >
           Paste from spreadsheet
@@ -69,15 +57,21 @@ export default function BulkRedirectForm() {
           include any header row. Copy the entire spreadsheet and then paste it
           below.
         </p>
-        <Textarea
-          id="spreadsheetData"
-          placeholder="/old-path	/articles/1234-new-path"
-          rows={8}
-          {...register("spreadsheetData")}
+        <Controller
+          control={control}
+          name="bulk_redirect_input"
+          render={({ field }) => (
+            <Textarea
+              id="bulk_redirect_input"
+              placeholder="/old-path	/articles/1234-new-path"
+              rows={8}
+              {...field} // Controller binds the input to the form
+            />
+          )}
         />
-        {errors.spreadsheetData && (
+        {errors.bulk_redirect_input && (
           <p className="text-sm text-red-500">
-            {errors.spreadsheetData.message}
+            {errors.bulk_redirect_input.message}
           </p>
         )}
       </div>
