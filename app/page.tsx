@@ -79,105 +79,120 @@ const LoginPage = () => {
    */
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-gray-100 p-6 relative">
-      <div className="absolute top-6 left-6">
-        <Image
-          src="/images/logos/helpsite-logo.svg"
-          alt="Logo"
-          width={94}
-          height={24}
-        />
-      </div>
-      <div className="max-w-sm w-full flex flex-col items-center">
-        <p className="text-xl font-semibold text-center text-gray-900">
-          Sign in to your account
-        </p>
-        <p className="text-sm text-center text-gray-500 mt-2">
-          Enter your email below to login to your account.
-        </p>
+    <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[1fr_475px]">
+      <div className="flex flex-col justify-center items-center relative w-full max-w-full">
+        <div className="absolute top-[40px] left-[40px]">
+          <Image
+            src="/images/logos/helpsite-logo.svg"
+            alt="Logo"
+            width={94}
+            height={24}
+          />
+        </div>
+        <div className="max-w-sm w-full flex flex-col items-center">
+          <p className="text-xl font-semibold text-center text-gray-900">
+            Sign in to your account
+          </p>
+          <p className="text-sm text-center text-gray-500 mt-2">
+            Enter your email below to login to your account.
+          </p>
 
-        {error && (
-          <Alert
-            variant="destructive"
-            className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
-          >
-            <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-            <AlertTitle className="flex-1">{error}</AlertTitle>
-          </Alert>
-        )}
-
-        {message && (
-          <Alert
-            variant="destructive"
-            className="flex items-center space-x-2 mb-4 mt-5 [&>svg]:top-3"
-          >
-            <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-            <AlertTitle className="flex-1 mb-0">{message}</AlertTitle>
-          </Alert>
-        )}
-
-        <Form {...form}>
-          <form
-            className="w-full space-y-6 mt-8"
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder="Email" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="flex justify-between">
-                    <FormLabel>Password</FormLabel>
-                    <Link href="#" className="text-sm text-link-blue">
-                      Forgot your password?
-                    </Link>
-                  </div>
-                  <FormControl>
-                    <Input type="password" placeholder="Password" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button
-              type="submit"
-              className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
-              disabled={loading}
+          {error && (
+            <Alert
+              variant="destructive"
+              className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
             >
-              {loading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                "Sign in"
-              )}
-            </Button>
-          </form>
-        </Form>
+              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
+              <AlertTitle className="flex-1">{error}</AlertTitle>
+            </Alert>
+          )}
 
-        <p className="text-sm text-center mt-5">
-          Don’t have an account?
-          <Link href="#" className="ml-1 text-link-blue">
-            Sign up
-          </Link>
-        </p>
+          {message && (
+            <Alert
+              variant="destructive"
+              className="flex items-center space-x-2 mb-4 mt-5 [&>svg]:top-3"
+            >
+              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
+              <AlertTitle className="flex-1 mb-0">{message}</AlertTitle>
+            </Alert>
+          )}
 
-        <p className="text-sm text-center mt-3">
-          <Link href="#" className="ml-1 text-link-blue">
-            Didn’t receive confirmation instructions?
-          </Link>
-        </p>
+          <Form {...form}>
+            <form
+              className="w-full space-y-6 mt-8"
+              onSubmit={form.handleSubmit(onSubmit)}
+            >
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="Email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex justify-between">
+                      <FormLabel>Password</FormLabel>
+                      <Link href="#" className="text-sm text-link-blue">
+                        Forgot your password?
+                      </Link>
+                    </div>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                type="submit"
+                className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
+                disabled={loading}
+              >
+                {loading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  "Sign in"
+                )}
+              </Button>
+            </form>
+          </Form>
+
+          <p className="text-sm text-center mt-5">
+            Don’t have an account?
+            <Link href="#" className="ml-1 text-link-blue">
+              Sign up
+            </Link>
+          </p>
+
+          <p className="text-sm text-center mt-3">
+            <Link href="#" className="ml-1 text-link-blue">
+              Didn’t receive confirmation instructions?
+            </Link>
+          </p>
+        </div>
+      </div>
+
+      <div className="relative hidden lg:block h-full w-full ml-auto">
+        <Image
+          src="/images/sections/login-cover.svg"
+          alt="Image"
+          fill
+          className="absolute inset-0 object-cover dark:brightness-[0.2] dark:grayscale"
+        />
       </div>
     </div>
   );

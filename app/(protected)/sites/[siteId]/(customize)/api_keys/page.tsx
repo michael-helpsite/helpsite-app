@@ -13,14 +13,13 @@ export default function ApiKeysPage() {
   const [newApiKey, setNewApiKey] = useState<string | null>(null);
 
   // Mutation to create the API key
-  const { mutate: createApiKey, isLoading, error } = useCreateApiKey(siteId);
+  const { mutateAsync: createApiKey, error } = useCreateApiKey(siteId);
 
   const handleCreateApiKey = async () => {
     try {
-      // Trigger the mutation to create the API key
-      const response = await createApiKey();
-      if (response && response.raw_token) {
-        setNewApiKey(response.raw_token); // Set the new API key's raw token
+      const data = await createApiKey();
+      if (data.raw_token) {
+        setNewApiKey(data.raw_token); // Set the new API key's raw token
       }
     } catch (err) {
       console.error("Error creating API key:", err);
@@ -33,9 +32,11 @@ export default function ApiKeysPage() {
     }
   };
 
-  if (isLoading) {
-    return <div>Loading API keys...</div>;
-  }
+  /**
+   *   if (isLoading) {
+   *     return <div>Loading API keys...</div>;
+   *   }
+   */
 
   if (error) {
     return <div>Error loading API keys: {error.message}</div>;
@@ -63,7 +64,7 @@ export default function ApiKeysPage() {
       <Button
         onClick={handleCreateApiKey}
         className="bg-[#3B82F6] text-white"
-        disabled={isLoading} // Disable button while loading
+        //disabled={isLoading} // Disable button while loading
       >
         Create API Key
       </Button>
