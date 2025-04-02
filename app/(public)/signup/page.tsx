@@ -130,7 +130,7 @@ const SignupPage = () => {
         </p>
 
         <p className="text-sm text-center mt-2">
-          <Link href="#" className="text-link-blue">
+          <Link href="/resend_confirmation" className="text-link-blue">
             Didn’t receive confirmation instructions?
           </Link>
         </p>

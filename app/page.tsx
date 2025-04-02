@@ -142,7 +142,10 @@ const LoginPage = () => {
                   <FormItem>
                     <div className="flex justify-between">
                       <FormLabel>Password</FormLabel>
-                      <Link href="#" className="text-sm text-link-blue">
+                      <Link
+                        href="/forgot_password"
+                        className="text-sm text-link-blue"
+                      >
                         Forgot your password?
                       </Link>
                     </div>
@@ -173,13 +176,13 @@ const LoginPage = () => {
 
           <p className="text-sm text-center mt-5">
             Don’t have an account?
-            <Link href="#" className="ml-1 text-link-blue">
+            <Link href="/signup" className="ml-1 text-link-blue">
               Sign up
             </Link>
           </p>
 
           <p className="text-sm text-center mt-3">
-            <Link href="#" className="ml-1 text-link-blue">
+            <Link href="/resend_confirmation" className="ml-1 text-link-blue">
               Didn’t receive confirmation instructions?
             </Link>
           </p>

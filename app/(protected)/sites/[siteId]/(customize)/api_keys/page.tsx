@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy } from "lucide-react";
 import { useState } from "react";
-import { useCreateApiKey } from "@/hooks/api_keys/useCreateApiKey"; // Import the useCreateApiKey hook
-import ApiKeysTable from "@/components/api_keys/ApiKeysTable";
+import { useCreateApiKey } from "@/hooks/api_keys/useCreateApiKey";
+//import ApiKeysTable from "@/components/api_keys/ApiKeysTable";
 import { useParams } from "next/navigation";
 
 export default function ApiKeysPage() {
