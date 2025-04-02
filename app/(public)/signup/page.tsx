@@ -37,117 +37,130 @@ const SignupPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between items-center bg-gray-100 p-6 relative">
-      {/* Header Section */}
-      <div className="w-full flex justify-between items-center p-4 absolute top-0 left-0 right-0">
+    <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[475px_1fr]">
+      <div className="relative hidden lg:block h-full w-full ml-auto">
         <Image
-          src="/images/logos/helpsite-logo.svg"
-          alt="HelpSite Logo"
-          width={94}
-          height={24}
+          src="/images/sections/login-cover.svg"
+          alt="Image"
+          fill
+          className="absolute inset-0 object-cover dark:brightness-[0.2] dark:grayscale"
         />
-        <p className="text-sm text-gray-500">
-          Already have an account?
-          <Link href="/login" className="ml-1 text-link-blue">
-            Log in
-          </Link>
-        </p>
       </div>
+      <div className="flex flex-col justify-center items-center relative w-full max-w-full">
+        <div className="w-full flex justify-between items-center p-4 absolute top-0 left-0 right-0">
+          <Image
+            src="/images/logos/helpsite-logo.svg"
+            alt="HelpSite Logo"
+            width={94}
+            height={24}
+          />
+          <p className="text-sm text-gray-500">
+            Already have an account?
+            <Link href="/" className="ml-1 text-link-blue">
+              Log in
+            </Link>
+          </p>
+        </div>
 
-      {/* Form Section */}
-      <div className="max-w-md w-full flex flex-col items-center mt-20">
-        <p className="text-xl font-semibold text-center text-gray-900">
-          Welcome to HelpSite 👋
-        </p>
-        <p className="text-sm text-center text-gray-500 mt-2">
-          Your customers and team members have questions. HelpSite helps them
-          find answers—fast.
-        </p>
+        {/* Form Section */}
+        <div className="max-w-md w-full flex flex-col items-center mt-20">
+          <p className="text-xl font-semibold text-center text-gray-900">
+            Welcome to HelpSite 👋
+          </p>
+          <p className="text-sm text-center text-gray-500 mt-2">
+            Your customers and team members have questions. HelpSite helps them
+            find answers—fast.
+          </p>
 
-        <Form {...form}>
-          <form
-            className="w-full space-y-6 mt-6"
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input type="text" placeholder="Full Name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder="Email" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="Password" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button
-              type="submit"
-              className="w-full bg-blue-500 text-white py-2 rounded-md"
+          <Form {...form}>
+            <form
+              className="w-full space-y-6 mt-6"
+              onSubmit={form.handleSubmit(onSubmit)}
             >
-              Create my help center - for free!
-            </Button>
-          </form>
-        </Form>
+              <FormField
+                control={form.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl>
+                      <Input type="text" placeholder="Full Name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="Email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                type="submit"
+                className="w-full bg-blue-500 text-white py-2 rounded-md"
+              >
+                Create my help center - for free!
+              </Button>
+            </form>
+          </Form>
 
-        <p className="text-sm text-center mt-4">
-          By signing up, you agree to our{" "}
+          <p className="text-sm text-center mt-4">
+            By signing up, you agree to our{" "}
+            <Link href="#" className="text-link-blue">
+              Terms of Service
+            </Link>{" "}
+            &{" "}
+            <Link href="#" className="text-link-blue">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+
+          <p className="text-sm text-center mt-2">
+            <Link href="/resend_confirmation" className="text-link-blue">
+              Didn’t receive confirmation instructions?
+            </Link>
+          </p>
+        </div>
+
+        {/* Footer Section */}
+        <footer className="text-xs text-center text-gray-400 p-4 absolute bottom-0 left-0 right-0">
+          This site is protected by reCAPTCHA and the Google{" "}
+          <Link href="#" className="text-link-blue">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
           <Link href="#" className="text-link-blue">
             Terms of Service
           </Link>{" "}
-          &{" "}
-          <Link href="#" className="text-link-blue">
-            Privacy Policy
-          </Link>
-          .
-        </p>
-
-        <p className="text-sm text-center mt-2">
-          <Link href="/resend_confirmation" className="text-link-blue">
-            Didn’t receive confirmation instructions?
-          </Link>
-        </p>
+          apply.
+        </footer>
       </div>
-
-      {/* Footer Section */}
-      <footer className="text-xs text-center text-gray-400 p-4 absolute bottom-0 left-0 right-0">
-        This site is protected by reCAPTCHA and the Google{" "}
-        <Link href="#" className="text-link-blue">
-          Privacy Policy
-        </Link>{" "}
-        and{" "}
-        <Link href="#" className="text-link-blue">
-          Terms of Service
-        </Link>{" "}
-        apply.
-      </footer>
     </div>
   );
 };
