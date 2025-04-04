@@ -1,94 +1,95 @@
 "use client";
 
-import { useState, DragEvent, useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { Label } from "@/components/ui/label";
-import { ImageIcon, X } from "lucide-react";
+import { ImageIcon, XCircleIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import Dropzone from "react-dropzone";
+import CropperModal from "@/components/CropperModal";
 
 export default function FaviconUploader() {
   const [preview, setPreview] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [originalImage, setOriginalImage] = useState<string | null>(null);
+  const [cropOpen, setCropOpen] = useState(false);
 
-  const handleFile = (file: File) => {
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-  };
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith("image/")) {
-      handleFile(file);
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-      handleFile(file);
-    }
-  };
-
-  const handleRemove = () => {
-    setPreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ""; // reset file input
-    }
-  };
-
-  const handleClick = () => {
-    fileInputRef.current?.click();
+  const handleCropComplete = (croppedDataUrl: string) => {
+    setPreview(croppedDataUrl);
   };
 
   return (
-    <div>
-      <Label className="text-[#18181B] text-sm font-medium leading-none">
-        Favicon
-      </Label>
-
-      <div
-        onDrop={handleDrop}
-        onDragOver={(e) => e.preventDefault()}
-        onClick={handleClick}
-        className="mt-2 border border-[#E5E5E5] bg-[#FBFCFE] rounded-md w-full h-40 flex items-center justify-center text-sm text-[#71717A] cursor-pointer relative overflow-hidden"
-      >
+    <div className="w-full">
+      <Label htmlFor="favicon">Favicon</Label>
+      <div className="mt-1 w-full">
         {preview ? (
-          <>
+          <div className="relative aspect-square max-w-24">
+            <button
+              className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 z-10"
+              onClick={() => setPreview(null)}
+              type="button"
+            >
+              <XCircleIcon className="h-5 w-5 fill-primary text-primary-foreground" />
+            </button>
             <Image
               src={preview}
-              alt="Favicon Preview"
-              fill
-              className="object-contain p-1"
+              height={128}
+              width={128}
+              alt="Cropped favicon"
+              className="border border-border h-full w-full rounded-md object-cover"
             />
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleRemove();
-              }}
-              className="absolute top-2 right-2 bg-white rounded-full p-1 border border-gray-300 hover:bg-gray-100 z-10"
-              aria-label="Remove favicon"
-            >
-              <X className="w-4 h-4 text-gray-600" />
-            </button>
-          </>
+          </div>
         ) : (
-          <span>Drag and drop a .ico or .png file here or click to upload</span>
+          <Dropzone
+            onDrop={(acceptedFiles) => {
+              const file = acceptedFiles[0];
+              if (file) {
+                const url = URL.createObjectURL(file);
+                setOriginalImage(url);
+                setCropOpen(true);
+              }
+            }}
+            accept={{
+              "image/*": [".ico", ".png", ".jpg", ".jpeg", ".webp"],
+            }}
+            maxFiles={1}
+          >
+            {({
+              getRootProps,
+              getInputProps,
+              isDragActive,
+              isDragAccept,
+              isDragReject,
+            }) => (
+              <div
+                {...getRootProps()}
+                className={cn(
+                  "mt-2 border border-dashed flex items-center justify-center aspect-square max-w-24 rounded-md cursor-pointer transition-all",
+                  {
+                    "border-primary bg-secondary": isDragActive && isDragAccept,
+                    "border-destructive bg-destructive/10":
+                      isDragActive && isDragReject,
+                  },
+                )}
+              >
+                <input {...getInputProps()} id="favicon" />
+                <ImageIcon className="h-10 w-10 text-muted-foreground" />
+              </div>
+            )}
+          </Dropzone>
         )}
       </div>
 
-      {/* Hidden file input */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".ico,image/png,image/jpeg"
-        className="hidden"
-        onChange={handleChange}
-      />
-
       <p className="text-[#71717A] text-sm mt-1">
-        A 32x32px <code>.ico</code> or <code>.png</code> is recommended
+        A square <code>.ico</code> or <code>.png</code> favicon is recommended
+        (32×32px)
       </p>
+
+      <CropperModal
+        image={originalImage}
+        open={cropOpen}
+        onClose={() => setCropOpen(false)}
+        onCropComplete={handleCropComplete}
+      />
     </div>
   );
 }

@@ -47,7 +47,7 @@ const SignupPage = () => {
         />
       </div>
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
-        <div className="w-full flex justify-between items-center p-4 absolute top-0 left-0 right-0">
+        <div className="w-full flex justify-between items-center p-[40px] absolute top-0 left-0 right-0">
           <Image
             src="/images/logos/helpsite-logo.svg"
             alt="HelpSite Logo"
@@ -149,7 +149,7 @@ const SignupPage = () => {
         </div>
 
         {/* Footer Section */}
-        <footer className="text-xs text-center text-gray-400 p-4 absolute bottom-0 left-0 right-0">
+        <footer className="text-xs text-center text-gray-400 px-4 absolute bottom-[40px] left-0 right-0">
           This site is protected by reCAPTCHA and the Google{" "}
           <Link href="#" className="text-link-blue">
             Privacy Policy

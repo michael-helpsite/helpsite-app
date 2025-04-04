@@ -40,6 +40,8 @@
     "react": "^18",
     "react-ace": "^14.0.1",
     "react-dom": "^18",
+    "react-dropzone": "^14.3.8",
+    "react-easy-crop": "^5.4.1",
     "react-froala-wysiwyg": "^4.5.0",
     "react-hook-form": "^7.54.2",
     "tailwind-merge": "^3.0.2",
