@@ -1,14 +1,14 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import CategoriesTable from "@/components/categories/CategoriesTable";
 import { useCategories } from "@/hooks/categories/useCategories";
 import { useParams } from "next/navigation";
+import { NewCategoryDialog } from "./category-dialog";
 
 export default function CategoriesPage() {
   const { siteId } = useParams();
-  const { data: categories, isLoading, isError } = useCategories(siteId); // Fetch categories
+  const { data: categories, isLoading, isError } = useCategories(siteId);
 
   if (isLoading) {
     return (
@@ -19,7 +19,7 @@ export default function CategoriesPage() {
   }
 
   if (isError) {
-    return <div>Error loading categories</div>; // Show error state
+    return <div>Error loading categories</div>;
   }
 
   return (
@@ -34,13 +34,11 @@ export default function CategoriesPage() {
           </p>
         </div>
 
-        <Button className="bg-[#3B82F6] text-white">
-          <Plus className="w-4 h-4 mr-2" /> New Category
-        </Button>
+        <NewCategoryDialog />
       </div>
 
       <div className="mt-8">
-        <CategoriesTable categories={categories} /> {/* Pass categories data */}
+        <CategoriesTable categories={categories} />
       </div>
     </div>
   );

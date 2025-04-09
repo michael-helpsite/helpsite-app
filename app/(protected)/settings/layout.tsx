@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 const tabs = [
   { name: "My Account", value: "home", path: "/settings/account" },
@@ -46,18 +47,20 @@ export default function SettingsLayout({
       <div className="flex min-h-screen w-full p-[40px]">
         <Tabs defaultValue={activeTab} className="w-full">
           {/* Sidebar Tabs */}
-          <TabsList>
-            {tabs.map((tab) => (
-              <Link key={tab.value} href={tab.path} passHref>
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                >
-                  {tab.name}
-                </TabsTrigger>
-              </Link>
-            ))}
-          </TabsList>
+          <div className="flex justify-between items-end">
+            <TabsList>
+              {tabs.map((tab) => (
+                <Link key={tab.value} href={tab.path} passHref>
+                  <TabsTrigger key={tab.value} value={tab.value}>
+                    {tab.name}
+                  </TabsTrigger>
+                </Link>
+              ))}
+            </TabsList>
+            <Button className="bg-blue-600 text-white mt-4 hover:bg-blue-700">
+              Update Payment Details
+            </Button>
+          </div>
 
           {/* Content Area */}
           <div className="w-full pt-[24px]">

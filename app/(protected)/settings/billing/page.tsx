@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
+import { DataTable } from "@/components/data-table";
+import { columns } from "./columns";
 
 export default function BillingPage() {
   return (
@@ -431,6 +433,13 @@ export default function BillingPage() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div>
+        <p className="text-xl font-medium leading-normal text-foreground mb-2">
+          Previous Bills
+        </p>
+        <DataTable columns={columns} data={[]} />
       </div>
     </div>
   );
