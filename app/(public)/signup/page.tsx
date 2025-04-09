@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -15,6 +14,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
+import { LoadingButton } from "@/components/loading-button";
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters long"),
@@ -48,12 +48,14 @@ const SignupPage = () => {
       </div>
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
         <div className="w-full flex justify-between items-center p-[40px] absolute top-0 left-0 right-0 max-[767px]:flex-col max-[767px]:items-center max-[767px]:gap-4">
-          <Image
-            src="/images/logos/helpsite-logo.svg"
-            alt="HelpSite Logo"
-            width={94}
-            height={24}
-          />
+          <Link href="/" title="Helpsite">
+            <Image
+              src="/images/logos/helpsite-logo.svg"
+              alt="HelpSite Logo"
+              width={94}
+              height={24}
+            />
+          </Link>
           <p className="text-sm text-gray-500">
             Already have an account?
             <Link href="/" className="ml-1 text-link-blue">
@@ -120,12 +122,13 @@ const SignupPage = () => {
                   </FormItem>
                 )}
               />
-              <Button
+              <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md"
+                loading={false}
               >
                 Create my help center - for free!
-              </Button>
+              </LoadingButton>
             </form>
           </Form>
 

@@ -17,9 +17,10 @@ import { z } from "zod";
 import Image from "next/image";
 import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { LoadingButton } from "@/components/loading-button";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -82,12 +83,14 @@ const LoginPage = () => {
     <div className="grid min-h-svh">
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
         <div className="absolute top-[40px] left-[40px] max-[767px]:left-1/2 max-[767px]:-translate-x-1/2">
-          <Image
-            src="/images/logos/helpsite-logo.svg"
-            alt="Logo"
-            width={94}
-            height={24}
-          />
+          <Link href="/" title="Helpsite">
+            <Image
+              src="/images/logos/helpsite-logo.svg"
+              alt="Logo"
+              width={94}
+              height={24}
+            />
+          </Link>
         </div>
         <div className="max-w-sm w-full flex flex-col items-center">
           <p className="mb-3">📨</p>
@@ -139,17 +142,13 @@ const LoginPage = () => {
                 knowledge base
               </p>
 
-              <Button
+              <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
-                disabled={loading}
+                loading={loading}
               >
-                {loading ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  "Resend confirmation instructions"
-                )}
-              </Button>
+                Resend confirmation instructions
+              </LoadingButton>
             </form>
           </Form>
 
