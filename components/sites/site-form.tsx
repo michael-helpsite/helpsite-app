@@ -37,7 +37,7 @@ export default function SiteForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-md mx-auto">
       {/* Form Title */}
       <h2 className="text-[#09090B] text-2xl font-semibold text-center mb-6">
         Create a Knowledge Base Site

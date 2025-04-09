@@ -15,25 +15,43 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
 import { LoadingButton } from "@/components/loading-button";
+import { useSignup } from "@/hooks/auth/useSignup";
+import { useState } from "react";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
-  fullName: z.string().min(2, "Full name must be at least 2 characters long"),
+  full_name: z.string().min(2, "Full name must be at least 2 characters long"),
   email: z.string().email("Invalid email"),
   password: z.string().min(8, "Password must be at least 8 characters long"),
 });
 
 const SignupPage = () => {
+  const [error, setError] = useState("");
+  const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
-      fullName: "",
+      full_name: "",
       email: "",
       password: "",
     },
     resolver: zodResolver(formSchema),
   });
 
+  const { mutate, isPending } = useSignup();
+
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    console.log(data);
+    setError("");
+    mutate(data, {
+      onSuccess: () => {
+        router.push(`/confirmation_pending`);
+        form.reset();
+      },
+      onError: () => {
+        setError("Email has already been taken");
+      },
+    });
   };
 
   return (
@@ -64,7 +82,6 @@ const SignupPage = () => {
           </p>
         </div>
 
-        {/* Form Section */}
         <div className="max-w-sm w-full flex flex-col items-center mt-20">
           <p className="text-xl font-semibold text-center text-gray-900">
             Welcome to HelpSite 👋
@@ -74,6 +91,16 @@ const SignupPage = () => {
             find answers—fast.
           </p>
 
+          {error && (
+            <Alert
+              variant="destructive"
+              className="flex items-center space-x-2 mb-4 mt-5 [&>svg]:top-3"
+            >
+              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
+              <AlertTitle className="flex-1 mb-0">{error}</AlertTitle>
+            </Alert>
+          )}
+
           <Form {...form}>
             <form
               className="w-full space-y-6 mt-6"
@@ -81,7 +108,7 @@ const SignupPage = () => {
             >
               <FormField
                 control={form.control}
-                name="fullName"
+                name="full_name"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
@@ -125,7 +152,7 @@ const SignupPage = () => {
               <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md"
-                loading={false}
+                loading={isPending}
               >
                 Create my help center - for free!
               </LoadingButton>
@@ -157,7 +184,6 @@ const SignupPage = () => {
           </p>
         </div>
 
-        {/* Footer Section */}
         <footer className="text-xs text-center text-[#71717A] px-4 absolute bottom-[40px] left-0 right-0">
           This site is protected by reCAPTCHA and the Google{" "}
           <Link href="#" className="text-[#71717A] underline">

@@ -32,7 +32,6 @@ const LoginPage = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   //const searchParams = useSearchParams();
-  const [message] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -107,16 +106,6 @@ const LoginPage = () => {
             >
               <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
               <AlertTitle className="flex-1">{error}</AlertTitle>
-            </Alert>
-          )}
-
-          {message && (
-            <Alert
-              variant="destructive"
-              className="flex items-center space-x-2 mb-4 mt-5 [&>svg]:top-3"
-            >
-              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1 mb-0">{message}</AlertTitle>
             </Alert>
           )}
 

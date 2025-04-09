@@ -8,7 +8,12 @@ export default function OnboardingPage() {
     <div className="max-w-2xl mx-auto py-12 px-6">
       {/* Logo (Replace with your actual logo) */}
       <div className="flex justify-center mb-6">
-        <Image src="/logo.png" alt="HelpSite Logo" className="h-12" />
+        <Image
+          src="/images/logos/helpsite-logo.svg"
+          alt="Logo"
+          width={94}
+          height={24}
+        />
       </div>
 
       {/* Welcome Alert */}
