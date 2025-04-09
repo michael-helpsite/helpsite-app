@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Forgot Password | HelpSite",
+  title: "Confirmation Pending | HelpSite",
   description: "Sign in to your HelpSite account",
 };
 

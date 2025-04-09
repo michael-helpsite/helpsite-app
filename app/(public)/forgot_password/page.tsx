@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -15,69 +14,55 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
-import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
+import { useForgotPassword } from "@/hooks/auth/useForgotPassword";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters long"),
 });
 
-const LoginPage = () => {
+const ForgotPasswordPage = () => {
+  const { toast } = useToast();
   const [error, setError] = useState("");
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  //const searchParams = useSearchParams();
-  const [message] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
       email: "",
-      password: "",
     },
     resolver: zodResolver(formSchema),
   });
 
-  const onSubmit = async (data: z.infer<typeof formSchema>) => {
-    setLoading(true);
+  const forgotPassword = useForgotPassword();
+
+  const onSubmit = (data: z.infer<typeof formSchema>) => {
     setError("");
 
-    const result = await signIn("credentials", {
-      email: data.email,
-      password: data.password,
-      redirect: false,
-    });
-
-    if (result?.error) {
-      setError("Invalid email or password");
-      setLoading(false);
-    } else {
-      const session = await getSession();
-
-      // @ts-ignore
-      if (session?.site_id) {
-        // @ts-ignore
-        router.push(`/sites/${session.site_id}/articles`);
-        setLoading(false);
-      } else {
-        router.push("/login");
-      }
-    }
+    forgotPassword.mutate(
+      { email: data.email },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Reset Password",
+            description:
+              "You will receive an email with instructions on how to reset your password in a few minutes.",
+          });
+          router.push("/");
+          form.reset();
+        },
+        onError: (err: any) => {
+          const message =
+            err?.response?.data?.errors?.[0] || "Something went wrong";
+          setError(message);
+        },
+      },
+    );
   };
-
-  /**
-   *
-   *   useEffect(() => {
-   *     const msg = searchParams.get("callbackUrl");
-   *     if (msg) {
-   *       setMessage("You need to sign in or sign up before continuing.");
-   *     }
-   *   }, [searchParams]);
-   */
 
   return (
     <div className="grid min-h-svh">
@@ -107,16 +92,6 @@ const LoginPage = () => {
             </Alert>
           )}
 
-          {message && (
-            <Alert
-              variant="destructive"
-              className="flex items-center space-x-2 mb-4 mt-5 [&>svg]:top-3"
-            >
-              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1 mb-0">{message}</AlertTitle>
-            </Alert>
-          )}
-
           <Form {...form}>
             <form
               className="w-full space-y-6 mt-8"
@@ -135,10 +110,11 @@ const LoginPage = () => {
                   </FormItem>
                 )}
               />
+
               <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
-                disabled={loading}
+                loading={forgotPassword.isPending}
               >
                 Send me reset password instructions
               </LoadingButton>
@@ -171,4 +147,4 @@ const LoginPage = () => {
   );
 };
 
-export default LoginPage;
+export default ForgotPasswordPage;
