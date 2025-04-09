@@ -3,6 +3,7 @@
 import "./globals.css";
 import ReactQueryProvider from "@/providers/ReactQueryProvider";
 import { SessionProvider } from "next-auth/react";
+import { Toaster } from "@/components/ui/toaster";
 import { inter, public_sans } from "@/app/fonts";
 
 export default function RootLayout({
@@ -16,6 +17,7 @@ export default function RootLayout({
         <SessionProvider>
           <ReactQueryProvider>{children}</ReactQueryProvider>
         </SessionProvider>
+        <Toaster />
       </body>
     </html>
   );
