@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import ConfirmDialog from "@/components/ConfirmDialog";
+import ConfirmDialog from "@/components/confirm-dialog";
 import { useDeleteArticle } from "@/hooks/useDeleteArticle";
 import { useQueryClient } from "@tanstack/react-query";
 import {

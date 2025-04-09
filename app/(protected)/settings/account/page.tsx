@@ -21,7 +21,7 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { Loader2 } from "lucide-react";
-import DeleteAccountModal from "@/components/DeleteAccountModal";
+import DeleteAccountModal from "@/components/delete-account-modal";
 import Link from "next/link";
 
 // ✅ Validation Schema

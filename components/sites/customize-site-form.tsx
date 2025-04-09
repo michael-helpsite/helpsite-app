@@ -10,8 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
-import LogoUploader from "@/components/LogoUploader";
-import FaviconUploader from "@/components/FaviconUploader";
+import LogoUploader from "@/components/logo-uploader";
+import FaviconUploader from "@/components/favicon-uploader";
 
 // ✅ Validation Schema
 const siteSchema = z.object({

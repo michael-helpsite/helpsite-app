@@ -10,8 +10,8 @@ import {
   BreadcrumbLink,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import Header from "@/components/Header";
-import ArticleForm from "@/components/articles/ArticleForm";
+import Header from "@/components/header";
+import ArticleForm from "@/components/articles/article-form";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 import { useCategories } from "@/hooks/useCategories";
 

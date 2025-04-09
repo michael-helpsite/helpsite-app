@@ -3,7 +3,7 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import SiteSwitcher from "@/components/SiteSwitcher";
+import SiteSwitcher from "@/components/site-switcher";
 import { ExternalLink } from "lucide-react";
 
 interface HeaderProps {

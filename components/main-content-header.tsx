@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import SearchBox from "@/components/SearchBox";
+import SearchBox from "@/components/search-box";
 import Link from "next/link";
 
 interface MainContentHeaderProps {

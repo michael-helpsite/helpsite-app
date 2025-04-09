@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import SiteForm from "@/components/sites/SiteForm";
+import SiteForm from "@/components/sites/site-form";
 
 export default function OnboardingPage() {
   return (

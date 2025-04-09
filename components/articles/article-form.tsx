@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
-import AutoWriterModal from "@/components/articles/AutoWriterModal";
+import AutoWriterModal from "@/components/articles/auto-writer-modal";
 import { Trash2 } from "lucide-react";
 
 // Import required Froala CSS & Plugins
@@ -45,7 +45,7 @@ import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
 import React from "react";
 import { useUpdateArticle } from "@/hooks/useUpdateArticle";
-import ConfirmDialog from "@/components/ConfirmDialog";
+import ConfirmDialog from "@/components/confirm-dialog";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),

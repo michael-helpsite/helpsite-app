@@ -1,6 +1,6 @@
 "use client";
 
-import ContactForm from "@/components/sites/ContactForm";
+import ContactForm from "@/components/sites/contact-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Info } from "lucide-react";
 import { Separator } from "@/components/ui/separator";

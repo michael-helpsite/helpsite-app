@@ -2,9 +2,9 @@
 
 import { useRedirects } from "@/hooks/redirects/useRedirects"; // Assuming this is the path
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import RedirectForm from "@/components/redirects/RedirectForm";
-import RedirectBulkForm from "@/components/redirects/BulkRedirectForm";
-import RedirectsTable from "@/components/redirects/RedirectsTable";
+import RedirectForm from "@/components/redirects/redirect-form";
+import RedirectBulkForm from "@/components/redirects/bulk-redirect-form";
+import RedirectsTable from "@/components/redirects/redirects-table";
 import { useParams } from "next/navigation";
 
 export default function RedirectsPage() {

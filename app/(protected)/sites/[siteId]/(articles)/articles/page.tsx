@@ -2,19 +2,19 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import SidebarCard from "@/components/SidebarCard";
-import MainContentHeader from "@/components/MainContentHeader";
-import ArticlesTable from "@/components/ArticlesTable";
+import SidebarCard from "@/components/sidebar-card";
+import MainContentHeader from "@/components/main-content-header";
+import ArticlesTable from "@/components/articles-table";
 import { useArticles } from "@/hooks/useArticles";
 import { Skeleton } from "@/components/ui/skeleton";
-import TableHeader from "@/components/TableHeader";
+import TableHeader from "@/components/table-header";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
-import Header from "@/components/Header";
+import Header from "@/components/header";
 import { useSiteCategories } from "@/hooks/useSiteCategories";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { PrivacyForm } from "@/components/sites/PrivacyForm";
+import { PrivacyForm } from "@/components/sites/privacy-form";
 import { useGetPrivacy } from "@/hooks/privacy/useGetPrivacy"; // Make sure path is correct
 import { Skeleton } from "@/components/ui/skeleton"; // Optional loading fallback
 

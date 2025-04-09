@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import SitePermissionsTable from "@/components/roles/SitePermissionsTable";
+import SitePermissionsTable from "@/components/roles/site-permissions-table";
 import { useCreateRole } from "@/hooks/roles/useCreateRole";
 import { useUpdateRole } from "@/hooks/roles/useUpdateRole";
 import { useRouter } from "next/navigation";

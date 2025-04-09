@@ -6,7 +6,7 @@ import { ImageIcon, XCircleIcon } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import Dropzone from "react-dropzone";
-import CropperModal from "@/components/CropperModal";
+import CropperModal from "@/components/cropper-modal";
 
 export default function LogoUploader() {
   const [preview, setPreview] = useState<string | null>(null);

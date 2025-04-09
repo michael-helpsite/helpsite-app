@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Separator } from "@/components/ui/separator";
-import { RoleForm } from "@/components/roles/RoleForm";
+import { RoleForm } from "@/components/roles/role-form";
 import { useGetRole } from "@/hooks/roles/useGetRole"; // <-- you'll need this hook
 
 export default function EditRolePage() {

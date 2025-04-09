@@ -1,6 +1,6 @@
 "use client";
 
-import { RoleForm } from "@/components/roles/RoleForm";
+import { RoleForm } from "@/components/roles/role-form";
 import { useNewRole } from "@/hooks/roles/useNewRole";
 
 export default function NewRolePage() {

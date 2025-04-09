@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useSite } from "@/hooks/sites/useSite";
 import { Skeleton } from "@/components/ui/skeleton";
-import CustomizeSiteForm from "@/components/sites/CustomizeSiteForm";
+import CustomizeSiteForm from "@/components/sites/customize-site-form";
 
 export default function SiteEditPage() {
   const { siteId } = useParams();

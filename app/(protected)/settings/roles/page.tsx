@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useRoles } from "@/hooks/roles/useRoles"; // adjust path as needed
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
-import ConfirmDialog from "@/components/ConfirmDialog";
+import ConfirmDialog from "@/components/confirm-dialog";
 import { useDeleteRole } from "@/hooks/roles/useDeleteRole";
 
 export default function RolesPage() {

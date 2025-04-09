@@ -35,8 +35,8 @@ import {
 } from "@/components/ui/table";
 import { useTeamMembers } from "@/hooks/teams/useTeamMembers";
 import { useRemoveTeamMember } from "@/hooks/teams/useRemoveTeamMember";
-import ConfirmDialog from "@/components/ConfirmDialog";
-import InviteForm from "@/components/InviteForm";
+import ConfirmDialog from "@/components/confirm-dialog";
+import InviteForm from "@/components/invite-form";
 
 export default function TeamPage() {
   const [editingRoleId, setEditingRoleId] = useState<number | null>(null);

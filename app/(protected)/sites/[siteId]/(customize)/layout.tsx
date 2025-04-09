@@ -2,7 +2,7 @@
 
 import ProtectedLayout from "@/components/protected-layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Header from "@/components/Header";
+import Header from "@/components/header";
 import {
   Breadcrumb,
   BreadcrumbItem,

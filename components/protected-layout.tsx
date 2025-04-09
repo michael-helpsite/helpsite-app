@@ -2,7 +2,7 @@
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import Footer from "@/components/Footer";
+import Footer from "@/components/footer";
 
 export default function ProtectedLayout({
   children,
