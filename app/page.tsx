@@ -81,7 +81,7 @@ const LoginPage = () => {
   return (
     <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[1fr_475px]">
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
-        <div className="absolute top-[40px] left-[40px]">
+        <div className="absolute top-[40px] left-[40px] max-[767px]:left-1/2 max-[767px]:-translate-x-1/2">
           <Image
             src="/images/logos/helpsite-logo.svg"
             alt="Logo"
@@ -176,7 +176,7 @@ const LoginPage = () => {
 
           <p className="text-sm text-center mt-5">
             Don’t have an account?
-            <Link href="/signup" className="ml-1 text-link-blue">
+            <Link href="/signup" className="ml-1 text-link-blue underline">
               Sign up
             </Link>
           </p>

@@ -47,7 +47,7 @@ const SignupPage = () => {
         />
       </div>
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
-        <div className="w-full flex justify-between items-center p-[40px] absolute top-0 left-0 right-0">
+        <div className="w-full flex justify-between items-center p-[40px] absolute top-0 left-0 right-0 max-[767px]:flex-col max-[767px]:items-center max-[767px]:gap-4">
           <Image
             src="/images/logos/helpsite-logo.svg"
             alt="HelpSite Logo"
@@ -57,13 +57,13 @@ const SignupPage = () => {
           <p className="text-sm text-gray-500">
             Already have an account?
             <Link href="/" className="ml-1 text-link-blue">
-              Log in
+              Sign in
             </Link>
           </p>
         </div>
 
         {/* Form Section */}
-        <div className="max-w-md w-full flex flex-col items-center mt-20">
+        <div className="max-w-sm w-full flex flex-col items-center mt-20">
           <p className="text-xl font-semibold text-center text-gray-900">
             Welcome to HelpSite 👋
           </p>
@@ -129,13 +129,19 @@ const SignupPage = () => {
             </form>
           </Form>
 
-          <p className="text-sm text-center mt-4">
+          <p className="text-sm text-center mt-4 text-[#71717A]">
             By signing up, you agree to our{" "}
-            <Link href="#" className="text-link-blue">
+            <Link
+              href="https://policies.google.com/terms"
+              className="text-[#71717A] underline"
+            >
               Terms of Service
             </Link>{" "}
             &{" "}
-            <Link href="#" className="text-link-blue">
+            <Link
+              href="https://policies.google.com/privacy"
+              className="text-[#71717A] underline"
+            >
               Privacy Policy
             </Link>
             .
@@ -149,13 +155,13 @@ const SignupPage = () => {
         </div>
 
         {/* Footer Section */}
-        <footer className="text-xs text-center text-gray-400 px-4 absolute bottom-[40px] left-0 right-0">
+        <footer className="text-xs text-center text-[#71717A] px-4 absolute bottom-[40px] left-0 right-0">
           This site is protected by reCAPTCHA and the Google{" "}
-          <Link href="#" className="text-link-blue">
+          <Link href="#" className="text-[#71717A] underline">
             Privacy Policy
           </Link>{" "}
           and{" "}
-          <Link href="#" className="text-link-blue">
+          <Link href="#" className="text-[#71717A] underline">
             Terms of Service
           </Link>{" "}
           apply.

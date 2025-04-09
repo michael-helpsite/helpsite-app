@@ -81,7 +81,7 @@ const LoginPage = () => {
   return (
     <div className="grid min-h-svh">
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
-        <div className="absolute top-[40px] left-[40px]">
+        <div className="absolute top-[40px] left-[40px] max-[767px]:left-1/2 max-[767px]:-translate-x-1/2">
           <Image
             src="/images/logos/helpsite-logo.svg"
             alt="Logo"

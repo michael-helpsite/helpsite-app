@@ -8,7 +8,7 @@ const LoginPage = () => {
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_475px]">
       {/* Left Section */}
       <div className="flex flex-col justify-center items-center relative w-full px-6">
-        <div className="absolute top-10 left-10">
+        <div className="absolute top-[40px] left-[40px] max-[767px]:left-1/2 max-[767px]:-translate-x-1/2">
           <Image
             src="/images/logos/helpsite-logo.svg"
             alt="Logo"
