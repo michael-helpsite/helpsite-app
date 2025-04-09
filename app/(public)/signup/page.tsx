@@ -62,6 +62,7 @@ const SignupPage = () => {
           alt="Image"
           fill
           className="absolute inset-0 object-cover dark:brightness-[0.2] dark:grayscale"
+          priority
         />
       </div>
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
