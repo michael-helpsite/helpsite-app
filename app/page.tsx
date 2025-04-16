@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -21,6 +20,7 @@ import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
+import { useSearchParams } from "next/navigation";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -56,17 +56,20 @@ const LoginPage = () => {
       setLoading(false);
     } else {
       const session = await getSession();
+      setLoading(false);
 
       // @ts-ignore
       if (session?.site_id) {
         // @ts-ignore
         router.push(`/sites/${session.site_id}/articles`);
-        setLoading(false);
       } else {
-        router.push("/login");
+        router.push("/onboarding");
       }
     }
   };
+
+  const searchParams = useSearchParams();
+  const confirmed = searchParams.get("confirmed") === "1";
 
   /**
    *
@@ -99,13 +102,12 @@ const LoginPage = () => {
             Enter your email below to login to your account.
           </p>
 
-          {error && (
-            <Alert
-              variant="destructive"
-              className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
-            >
+          {confirmed && (
+            <Alert className="flex items-center space-x-2 mt-5 [&>svg]:top-3">
               <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">{error}</AlertTitle>
+              <AlertTitle className="flex-1">
+                Email confirmed successfully. Please sign in.
+              </AlertTitle>
             </Alert>
           )}
 
