@@ -18,9 +18,9 @@ import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { LoadingButton } from "@/components/loading-button";
-import { useSearchParams } from "next/navigation";
+//import { useSearchParams } from "next/navigation";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -32,6 +32,7 @@ const LoginPage = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   //const searchParams = useSearchParams();
+  const [confirmed, setConfirmed] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -68,8 +69,17 @@ const LoginPage = () => {
     }
   };
 
-  const searchParams = useSearchParams();
-  const confirmed = searchParams.get("confirmed") === "1";
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      setConfirmed(params.get("confirmed") === "1");
+    }
+  }, []);
+
+  /**
+   * const searchParams = useSearchParams();
+   *   const confirmed = searchParams.get("confirmed") === "1";
+   */
 
   /**
    *
@@ -108,6 +118,16 @@ const LoginPage = () => {
               <AlertTitle className="flex-1">
                 Email confirmed successfully. Please sign in.
               </AlertTitle>
+            </Alert>
+          )}
+
+          {error && (
+            <Alert
+              className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
+              variant="destructive"
+            >
+              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
+              <AlertTitle className="flex-1">{error}</AlertTitle>
             </Alert>
           )}
 
