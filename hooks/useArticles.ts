@@ -30,7 +30,7 @@ export function useArticles(
   filters: UseArticlesOptions = {},
 ) {
   return useQuery({
-    queryKey: ["articles", siteId],
+    queryKey: ["articles", siteId, filters],
     queryFn: () => fetchArticles(siteId, filters),
     staleTime: 5 * 60 * 1000, // Cache articles for 5 minutes
   });

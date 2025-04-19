@@ -21,6 +21,7 @@ import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
 import { Trash2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 // Import required Froala CSS & Plugins
 import "froala-editor/css/froala_style.min.css";
@@ -73,6 +74,7 @@ export default function ArticleForm({
   article,
   articleId,
 }: ArticleFormProps) {
+  const { toast } = useToast();
   const router = useRouter();
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
   const editorRef = useRef(null);
@@ -158,12 +160,12 @@ export default function ArticleForm({
   } = useForm({
     resolver: zodResolver(articleSchema),
     defaultValues: {
-      title: "",
-      text: "",
-      status: "draft",
-      visibility: "public_visibility",
-      category: "",
-      keywords: "",
+      title: article?.title || "",
+      text: article?.text || "",
+      status: article?.status || "draft",
+      visibility: article?.visibility || "public_visibility",
+      category: article?.category || "",
+      keywords: article?.keywords || "",
     },
   });
 
@@ -194,12 +196,11 @@ export default function ArticleForm({
     if (articleId) {
       mutateUpdate(data, {
         onSuccess: () => {
-          if (submitType === "done") {
-            router.push(`/sites/${siteId}/articles`);
-          } else {
-            // Stay on the page for "Save & continue editing"
-            console.log("Saved and continued editing");
-          }
+          //if (submitType === "done") {}
+          toast({
+            title: "Article updated",
+            description: "Article was successfully updated.",
+          });
         },
         onError: (error) => {
           console.error("Failed to save article", error);
@@ -208,12 +209,10 @@ export default function ArticleForm({
     } else {
       mutate(data, {
         onSuccess: () => {
-          if (submitType === "done") {
-            router.push(`/sites/${siteId}/articles`);
-          } else {
-            // Stay on the page for "Save & continue editing"
-            console.log("Saved and continued editing");
-          }
+          toast({
+            title: "Article created",
+            description: "Article was successfully created.",
+          });
         },
         onError: (error) => {
           console.error("Failed to save article", error);
@@ -221,17 +220,6 @@ export default function ArticleForm({
       });
     }
   };
-
-  useEffect(() => {
-    if (article) {
-      setValue("title", article.title || "");
-      // @ts-ignore
-      if (editorRef.current) editorRef.current.html.insert(article.text || "");
-      setValue("visibility", article.visibility || "");
-      setValue("category", article.category || "");
-      setValue("keywords", article.keywords || "");
-    }
-  }, [article, setValue, editorRef]);
 
   // @ts-ignore
   return (
