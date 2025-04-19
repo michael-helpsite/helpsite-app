@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 interface UpdateSiteParams {
@@ -8,8 +8,6 @@ interface UpdateSiteParams {
 }
 
 export const useUpdateSite = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationKey: ["updateSite"],
     mutationFn: async ({ siteId, data }: UpdateSiteParams) => {
@@ -18,15 +16,6 @@ export const useUpdateSite = () => {
         data,
       );
       return updatedSite;
-    },
-    onSuccess: (_, { siteId }) => {
-      // @ts-ignore
-      queryClient.invalidateQueries(["site", siteId]); // Refresh updated site
-      // @ts-ignore
-      queryClient.invalidateQueries(["sites"]); // Refresh all sites
-    },
-    onError: (error) => {
-      console.error("Failed to update site:", error);
     },
   });
 };

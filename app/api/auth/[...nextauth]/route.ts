@@ -3,7 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import api from "@/lib/axios";
 
 const authOptions = {
-  debug: false,
+  debug: true,
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -13,7 +13,10 @@ const authOptions = {
       },
       async authorize(credentials) {
         try {
+          console.log("authorize");
           const res = await api.post("/api/login", { user: credentials });
+
+          console.log(res);
 
           if (!res || !res.data) {
             console.error("Invalid API response");
@@ -32,6 +35,7 @@ const authOptions = {
           return user;
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
+          console.log(error);
           throw new Error("Login failed. Please check your credentials.");
         }
       },

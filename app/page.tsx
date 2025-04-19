@@ -200,13 +200,18 @@ const LoginPage = () => {
       </div>
 
       <div className="relative hidden lg:block h-full w-full ml-auto">
-        <Image
-          src="/images/sections/login-cover.svg"
-          alt="Image"
-          fill
-          className="absolute inset-0 object-cover dark:brightness-[0.2] dark:grayscale"
-          priority
-        />
+        <div
+          className="relative w-full h-full flex items-center justify-center text-center px-12"
+          style={{
+            backgroundImage: "url('/images/sections/login-bg.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
+          <div className="text-[#F4F4F5] text-4xl leading-none font-normal font-sans drop-shadow-2xl max-w-3xl">
+            Everything you need to make a knowledge base, the easy way
+          </div>
+        </div>
       </div>
     </div>
   );

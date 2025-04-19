@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { Label } from "@/components/ui/label";
 import { ImageIcon, XCircleIcon } from "lucide-react";
@@ -8,30 +8,37 @@ import { cn } from "@/lib/utils";
 import Dropzone from "react-dropzone";
 import CropperModal from "@/components/cropper-modal";
 
-export default function FaviconUploader() {
-  const [preview, setPreview] = useState<string | null>(null);
+interface FaviconUploaderProps {
+  value?: string;
+  onChange?: (value: string) => void;
+}
+
+export default function FaviconUploader({
+  value,
+  onChange,
+}: FaviconUploaderProps) {
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
 
   const handleCropComplete = (croppedDataUrl: string) => {
-    setPreview(croppedDataUrl);
+    onChange?.(croppedDataUrl);
   };
 
   return (
     <div className="w-full">
       <Label htmlFor="favicon">Favicon</Label>
       <div className="mt-1 w-full">
-        {preview ? (
+        {value ? (
           <div className="relative aspect-square max-w-24">
             <button
               className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 z-10"
-              onClick={() => setPreview(null)}
+              onClick={() => onChange?.("")}
               type="button"
             >
               <XCircleIcon className="h-5 w-5 fill-primary text-primary-foreground" />
             </button>
             <Image
-              src={preview}
+              src={value}
               height={128}
               width={128}
               alt="Cropped favicon"

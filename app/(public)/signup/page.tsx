@@ -57,13 +57,18 @@ const SignupPage = () => {
   return (
     <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[475px_1fr]">
       <div className="relative hidden lg:block h-full w-full ml-auto">
-        <Image
-          src="/images/sections/login-cover.svg"
-          alt="Image"
-          fill
-          className="absolute inset-0 object-cover dark:brightness-[0.2] dark:grayscale"
-          priority
-        />
+        <div
+            className="relative w-full h-full flex items-center justify-center text-center px-12"
+            style={{
+              backgroundImage: "url('/images/sections/login-bg.png')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+        >
+          <div className="text-[#F4F4F5] text-4xl leading-none font-normal font-sans drop-shadow-2xl max-w-3xl">
+            Everything you need to make a knowledge base, the easy way
+          </div>
+        </div>
       </div>
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
         <div className="w-full flex justify-between items-center p-[40px] absolute top-0 left-0 right-0 max-[767px]:flex-col max-[767px]:items-center max-[767px]:gap-4">

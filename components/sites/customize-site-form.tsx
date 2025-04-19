@@ -5,20 +5,20 @@ import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useUpdateSite } from "@/hooks/sites/useUpdateSite";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useRouter } from "next/navigation";
 import LogoUploader from "@/components/logo-uploader";
 import FaviconUploader from "@/components/favicon-uploader";
+import { LoadingButton } from "@/components/loading-button";
+import { useToast } from "@/hooks/use-toast";
 
 // ✅ Validation Schema
 const siteSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
-  website_url: z.string().url("Invalid URL").optional(),
+  website_url: z.string().optional(),
   subdomain: z.string().min(3, "Subdomain must be at least 3 characters"),
-  cname: z.string().url("Invalid URL").optional(),
+  cname: z.string().optional(),
   logo_url: z.string().optional(),
   favicon_url: z.string().optional(),
 });
@@ -28,9 +28,10 @@ interface SiteFormProps {
 }
 
 export default function CustomizeSiteForm({ site }: SiteFormProps) {
+  const { toast } = useToast();
+
   // @ts-ignore
-  const { mutate: updateSite, isLoading } = useUpdateSite();
-  const router = useRouter();
+  const { mutate: updateSite, pending } = useUpdateSite();
 
   const {
     control,
@@ -49,7 +50,6 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
     },
   });
 
-  // ✅ Prepopulate form when site data is available
   useEffect(() => {
     if (site) {
       setValue("title", site.title);
@@ -66,8 +66,10 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
       { siteId: site.id, data },
       {
         onSuccess: () => {
-          alert("Site updated successfully!");
-          router.push("/settings/sites");
+          toast({
+            title: "Site updated",
+            description: "Site was successfully updated.",
+          });
         },
       },
     );
@@ -94,22 +96,34 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         </p>
       </div>
 
-      <LogoUploader />
+      {/* Logo */}
+      <Controller
+        name="logo_url"
+        control={control}
+        render={({ field }) => <LogoUploader {...field} />}
+      />
 
-      <FaviconUploader />
+      {/* Favicon */}
+      <Controller
+        name="favicon_url"
+        control={control}
+        render={({ field }) => <FaviconUploader {...field} />}
+      />
 
+      {/* Website URL */}
       <div>
-        <Label className="text-[#18181B] text-sm font-medium leading-none">
-          Main Website URL (Optional)
+        <Label className="text-[#18181B] text-sm leading-none mb-2">
+          <span className="font-medium">Main Website URL</span>{" "}
+          <span className="font-normal">(Optional)</span>
         </Label>
         <Controller
-          name="subdomain"
+          name="website_url"
           control={control}
           render={({ field }) => <Input {...field} />}
         />
-        {errors.subdomain && (
+        {errors.website_url && (
           <p className="text-red-500 text-xs mt-1">
-            {errors.subdomain.message}
+            {errors.website_url.message}
           </p>
         )}
         <p className="text-[#71717A] text-sm mt-1">
@@ -124,9 +138,9 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         URL
       </p>
 
-      {/* Helpsite URL */}
+      {/* Helpsite Subdomain */}
       <div>
-        <Label className="text-[#18181B] text-sm font-medium leading-none">
+        <Label className="text-[#18181B] text-sm font-medium leading-none mb-2">
           HelpSite URL
         </Label>
         <Controller
@@ -134,14 +148,14 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
           control={control}
           render={({ field }) => (
             <div className="flex rounded-md shadow-sm">
-              <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-gray-300 bg-gray-100 text-gray-600 text-sm">
+              <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-r-0 border-gray-300 text-gray-600 text-sm">
                 https://
               </span>
               <Input
                 {...field}
                 className="flex-1 h-10 block w-full border-y border-gray-300 border-x-0 rounded-none focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
               />
-              <span className="inline-flex items-center px-3 h-10 rounded-r-md border border-gray-300 bg-gray-100 text-gray-600 text-sm">
+              <span className="inline-flex items-center px-3 h-10 rounded-r-md border border-l-0 border-gray-300 text-gray-600 text-sm">
                 .staging-helpsite.us
               </span>
             </div>
@@ -159,7 +173,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
 
       {/* Custom Domain */}
       <div>
-        <Label className="text-[#18181B] text-sm font-medium leading-none">
+        <Label className="text-[#18181B] text-sm font-medium leading-none mb-2">
           Custom Domain (Optional)
         </Label>
         <Controller
@@ -167,7 +181,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
           control={control}
           render={({ field }) => (
             <div className="flex rounded-md shadow-sm">
-              <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-r-0 border-gray-300 bg-gray-100 text-gray-600 text-sm">
+              <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-r-0 border-gray-300 text-gray-600 text-sm">
                 https://
               </span>
               <Input
@@ -179,19 +193,27 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         />
         <p className="text-[#71717A] text-sm mt-1">
           You can use your own custom domain as your knowledge base URL. After
-          you choose a domain, we&#39;ll provide instructions for setting up a
-          CNAME DNS record.
+          you choose a domain, we&#39;ll provide instructions for{" "}
+          <a
+            href="https://help.helpsite.com/articles/3-custom-domain-or-subdomain-for-your-help-site"
+            className="text-blue-500"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            setting up a CNAME DNS record
+          </a>
+          .
         </p>
       </div>
 
-      {/* Submit Button */}
-      <Button
+      {/* Submit */}
+      <LoadingButton
         type="submit"
-        className="bg-[#3B82F6] text-white rounded-md mt-4"
-        disabled={isLoading}
+        className="bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
+        loading={pending}
       >
-        {isLoading ? "Updating..." : "Update Site"}
-      </Button>
+        Update Site
+      </LoadingButton>
     </form>
   );
 }
