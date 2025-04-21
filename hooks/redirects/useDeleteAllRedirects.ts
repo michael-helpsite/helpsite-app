@@ -1,11 +1,10 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-export function useDeleteAllRedirects(siteId: number) {
-  useQueryClient();
+export function useDeleteAllRedirects(siteId: number | string | string[]) {
   return useMutation({
     mutationFn: async () => {
-      await api.delete(`/api/v2/sites/${siteId}/redirects/delete_all`);
+      return api.delete(`/api/v2/sites/${siteId}/redirects/bulk`);
     },
   });
 }

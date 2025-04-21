@@ -30,6 +30,7 @@ export default function RedirectsPage() {
           <a
             href="https://help.helpsite.com/articles/redirects"
             className="text-blue-600"
+            target="_blank"
           >
             Learn more.
           </a>
@@ -61,7 +62,7 @@ export default function RedirectsPage() {
       {isLoading ? (
         <Loader2Icon className="animate-spin" />
       ) : (
-        <RedirectsTable redirects={redirects} />
+        <RedirectsTable redirects={redirects} siteId={siteId} />
       )}
     </div>
   );

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useCreateRedirect } from "@/hooks/redirects/useCreateRedirect";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const schema = z.object({
   redirect_from: z.string().min(1, "Redirect from path is required"),
@@ -22,6 +23,7 @@ interface RedirectFormProps {
 
 export default function RedirectForm({ siteId }: RedirectFormProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { mutate: createRedirect, isPending } = useCreateRedirect(siteId);
 
   const {
@@ -48,6 +50,10 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
             description: "Redirect was successfully created.",
           });
           reset();
+
+          queryClient.invalidateQueries({
+            queryKey: ["site", siteId, "redirects"],
+          });
         },
         onError: () => {
           toast({

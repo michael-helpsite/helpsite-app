@@ -14,29 +14,34 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Trash2 } from "lucide-react";
+import ConfirmDialog from "@/components/confirm-dialog";
+import { useDeleteAllRedirects } from "@/hooks/redirects/useDeleteAllRedirects";
+import { useToast } from "@/hooks/use-toast";
+import { LoadingButton } from "@/components/loading-button";
+import { useQueryClient } from "@tanstack/react-query";
 
 const columns = [
   {
-    accessorKey: "from", // Key for data field
-    header: "Redirect From", // Column header
+    accessorKey: "from",
+    header: "Redirect From",
     cell: ({ row }: any) => (
       <span className="text-sm text-[#18181B] font-medium">
         {row.original.from}
-      </span> // Render cell content
+      </span>
     ),
   },
   {
-    accessorKey: "to", // Key for data field
-    header: "Redirect To", // Column header
+    accessorKey: "to",
+    header: "Redirect To",
     cell: ({ row }: any) => (
       <span className="text-sm text-[#18181B] font-medium">
         {row.original.to}
-      </span> // Render cell content
+      </span>
     ),
   },
   {
-    id: "actions", // Unique ID for actions column
-    header: "", // No header for actions
+    id: "actions",
+    header: "",
     cell: () => (
       <Button
         variant="outline"
@@ -44,23 +49,53 @@ const columns = [
         size="sm"
       >
         <Trash2 className="h-4 w-4" />
-      </Button> // Render action button (trash icon)
+      </Button>
     ),
   },
 ];
 
 interface RedirectsTableProps {
   redirects?: any[];
+  siteId: string | number | string[];
 }
 
-export default function RedirectsTable({ redirects }: RedirectsTableProps) {
-  const [data] = React.useState(() => redirects || []);
+export default function RedirectsTable({
+  redirects,
+  siteId,
+}: RedirectsTableProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const data = React.useMemo(() => redirects || [], [redirects]);
 
   const table = useReactTable({
     data,
-    columns, // Use columns directly here
+    columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  const { mutate: deleteAllRedirects, isPending: isPendingDeleteAllRedirects } =
+    useDeleteAllRedirects(siteId);
+
+  const handleDeleteAll = () => {
+    deleteAllRedirects(undefined, {
+      onSuccess: () => {
+        toast({
+          title: "Redirects deleted",
+          description: "Redirects was successfully updated.",
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["site", siteId, "redirects"],
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+        });
+      },
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -68,12 +103,23 @@ export default function RedirectsTable({ redirects }: RedirectsTableProps) {
         <h2 className="text-[#18181B] text-base leading-none font-medium">
           Redirects ({data.length})
         </h2>
-        <Button
-          variant="outline"
-          className="border border-destructive text-destructive hover:bg-destructive/10 text-sm font-medium rounded-md"
-        >
-          <Trash2 className="h-4 w-4 mr-2" /> Delete All
-        </Button>
+        <ConfirmDialog
+          title="Delete All"
+          description={`Are you sure you want to delete all? This action cannot be undone.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          onConfirm={() => handleDeleteAll()}
+          // @ts-ignore
+          triggerText={
+            <LoadingButton
+              variant="outline"
+              className="border border-destructive text-destructive hover:bg-destructive/10 text-sm font-medium rounded-md"
+              loading={isPendingDeleteAllRedirects}
+            >
+              <Trash2 className="h-4 w-4" /> Delete All
+            </LoadingButton>
+          }
+        />
       </div>
 
       <div className="border border-[color:var(--HelpSite-border,#E4E4E7)] rounded-md">
