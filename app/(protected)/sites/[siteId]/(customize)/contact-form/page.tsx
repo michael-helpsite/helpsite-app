@@ -6,6 +6,7 @@ import { Info } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useEditContactForm } from "@/hooks/contact-forms/useEditContactForm";
 import { useParams } from "next/navigation";
+import { Loader2Icon } from "lucide-react";
 
 export default function ContactPage() {
   const { siteId } = useParams();
@@ -32,7 +33,11 @@ export default function ContactPage() {
         </p>
       </div>
 
-      {!isLoading && <ContactForm initialData={data} siteId={siteId} />}
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
+        <ContactForm initialData={data} siteId={siteId} />
+      )}
 
       <Separator />
 

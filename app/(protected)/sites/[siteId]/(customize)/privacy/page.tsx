@@ -2,16 +2,13 @@
 
 import { useParams } from "next/navigation";
 import { PrivacyForm } from "@/components/sites/privacy-form";
-import { useGetPrivacy } from "@/hooks/privacy/useGetPrivacy"; // Make sure path is correct
-import { Skeleton } from "@/components/ui/skeleton"; // Optional loading fallback
+import { useGetPrivacy } from "@/hooks/privacy/useGetPrivacy";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2Icon } from "lucide-react";
 
 export default function PrivacySettingsPage() {
   const { siteId } = useParams();
   const { data, isLoading } = useGetPrivacy(Number(siteId));
-
-  if (isLoading) {
-    return <Skeleton className="w-full h-40" />;
-  }
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -25,7 +22,11 @@ export default function PrivacySettingsPage() {
         </p>
       </div>
 
-      {data && <PrivacyForm initialData={data} />}
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
+        <PrivacyForm initialData={data} />
+      )}
     </div>
   );
 }

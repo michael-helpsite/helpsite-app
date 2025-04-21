@@ -5,11 +5,12 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useUpdatePrivacy } from "@/hooks/privacy/useUpdatePrivacy";
 import { useParams } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+import { LoadingButton } from "@/components/loading-button";
 
 const schema = z.object({
   mode: z.enum([
@@ -21,6 +22,7 @@ const schema = z.object({
   ]),
   shared_password: z.string().optional(),
   login_url: z.string().optional(),
+  jwt_secret: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -30,9 +32,9 @@ interface PrivacyFormProps {
 }
 
 export function PrivacyForm({ initialData }: PrivacyFormProps) {
+  const { toast } = useToast();
   const { siteId } = useParams();
-  // @ts-ignore
-  const { mutate: updatePrivacy, isLoading } = useUpdatePrivacy(Number(siteId));
+  const { mutate: updatePrivacy, isPending } = useUpdatePrivacy(Number(siteId));
 
   const { control, handleSubmit, register, watch } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -40,17 +42,37 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
       mode: initialData?.mode || "publicly_accessible",
       shared_password: initialData?.shared_password || "",
       login_url: initialData?.login_url || "",
+      jwt_secret: initialData?.jwt_secret || "",
     },
   });
 
   const mode = watch("mode");
+  const sharedPassword = watch("shared_password");
+  const jwtSecret = watch("jwt_secret");
 
   const onSubmit = (values: FormValues) => {
-    updatePrivacy(values);
+    updatePrivacy(values, {
+      onSuccess: () => {
+        toast({
+          title: "Privacy updated",
+          description: "Privacy was successfully updated.",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong.",
+        });
+      },
+    });
   };
 
-  const optionBox =
-    "flex items-start gap-3 border border-[#E4E4E7] hover:border-[#3B82F6] rounded-md p-4 transition-colors";
+  const getOptionBox = (selected: boolean) =>
+    `flex items-start gap-3 rounded-md p-4 transition-colors ${
+      selected
+        ? "border border-[#60A5FA]"
+        : "border border-[#E4E4E7] hover:border-[#60A5FA]"
+    }`;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -67,11 +89,11 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
               Publicly available
             </p>
 
-            <div className={optionBox}>
+            <div className={getOptionBox(mode === "publicly_accessible")}>
               <RadioGroupItem
                 value="publicly_accessible"
                 id="publicly_accessible"
-                className="mt-1"
+                className="text-[#3B82F6] border-[#3B82F6] [&_svg]:fill-[#3B82F6] mt-1"
               />
               <div>
                 <Label
@@ -86,11 +108,15 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
               </div>
             </div>
 
-            <div className={optionBox}>
+            <div
+              className={getOptionBox(
+                mode === "publicly_accessible_except_robots",
+              )}
+            >
               <RadioGroupItem
                 value="publicly_accessible_except_robots"
                 id="publicly_accessible_except_robots"
-                className="mt-1"
+                className="text-[#3B82F6] border-[#3B82F6] [&_svg]:fill-[#3B82F6] mt-1"
               />
               <div>
                 <Label
@@ -109,11 +135,11 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
               Private
             </p>
 
-            <div className={optionBox}>
+            <div className={getOptionBox(mode === "requires_account_login")}>
               <RadioGroupItem
                 value="requires_account_login"
                 id="requires_account_login"
-                className="mt-1"
+                className="text-[#3B82F6] border-[#3B82F6] [&_svg]:fill-[#3B82F6] mt-1"
               />
               <div>
                 <Label
@@ -128,7 +154,7 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                 <div className="mt-2">
                   <Link
                     href="/settings/team"
-                    className="text-sm text-indigo-500"
+                    className="text-sm text-[#3B82F6]"
                   >
                     Invite & manage users
                   </Link>
@@ -136,11 +162,11 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
               </div>
             </div>
 
-            <div className={optionBox}>
+            <div className={getOptionBox(mode === "shared_password")}>
               <RadioGroupItem
                 value="shared_password"
                 id="shared_password"
-                className="mt-1"
+                className="text-[#3B82F6] border-[#3B82F6] [&_svg]:fill-[#3B82F6] mt-1"
               />
               <div className="w-full">
                 <Label
@@ -161,15 +187,20 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                     />
                     <p className="text-sm text-muted-foreground mt-2">
                       Or share a secret link: <br />
-                      https://yoursite.helpsite.com?pw=SharedPassword
+                      https://yoursite.helpsite.com?pw=
+                      {sharedPassword || "SharedPassword"}
                     </p>
                   </div>
                 )}
               </div>
             </div>
 
-            <div className={optionBox}>
-              <RadioGroupItem value="use_jwt" id="use_jwt" className="mt-1" />
+            <div className={getOptionBox(mode === "use_jwt")}>
+              <RadioGroupItem
+                value="use_jwt"
+                id="use_jwt"
+                className="text-[#3B82F6] border-[#3B82F6] [&_svg]:fill-[#3B82F6] mt-1"
+              />
               <div className="w-full">
                 <Label
                   htmlFor="use_jwt"
@@ -182,7 +213,7 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                   user.
                 </p>
 
-                {mode === "use_jwt" && (
+                {jwtSecret && (
                   <div className="mt-3 space-y-4">
                     <div>
                       <Label
@@ -191,7 +222,7 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                       >
                         Secret Key
                       </Label>
-                      <Input {...register("shared_password")} id="secretKey" />
+                      <Input {...register("jwt_secret")} id="jwt_secret" />
                     </div>
                     <div>
                       <Label
@@ -200,12 +231,24 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                       >
                         Login URL (Optional)
                       </Label>
-                      <Input {...register("login_url")} id="loginUrl" />
+                      <Input
+                        {...register("login_url")}
+                        id="loginUrl"
+                        placeholder="https://yoursite.com/login/"
+                      />
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground pb-3">
                       If present, users will be redirected to this URL if the
                       JWT is missing, invalid, or expired.
                     </p>
+                    <a
+                      href="https://help.helpsite.com/articles/53761-private-site-authentication-with-jwt-for-sso"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#3B82F6] font-sans text-sm font-medium leading-5"
+                    >
+                      Documentation
+                    </a>
                   </div>
                 )}
               </div>
@@ -214,13 +257,13 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
         )}
       />
 
-      <Button
+      <LoadingButton
         type="submit"
         className="bg-[#3B82F6] text-white"
-        disabled={isLoading}
+        disabled={isPending}
       >
-        {isLoading ? "Saving..." : "Save"}
-      </Button>
+        Save
+      </LoadingButton>
     </form>
   );
 }
