@@ -16,43 +16,10 @@ import {
 import { Trash2 } from "lucide-react";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { useDeleteAllRedirects } from "@/hooks/redirects/useDeleteAllRedirects";
+import { useDeleteRedirect } from "@/hooks/redirects/useDeleteRedirect";
 import { useToast } from "@/hooks/use-toast";
 import { LoadingButton } from "@/components/loading-button";
 import { useQueryClient } from "@tanstack/react-query";
-
-const columns = [
-  {
-    accessorKey: "from",
-    header: "Redirect From",
-    cell: ({ row }: any) => (
-      <span className="text-sm text-[#18181B] font-medium">
-        {row.original.from}
-      </span>
-    ),
-  },
-  {
-    accessorKey: "to",
-    header: "Redirect To",
-    cell: ({ row }: any) => (
-      <span className="text-sm text-[#18181B] font-medium">
-        {row.original.to}
-      </span>
-    ),
-  },
-  {
-    id: "actions",
-    header: "",
-    cell: () => (
-      <Button
-        variant="outline"
-        className="border border-destructive text-destructive hover:bg-destructive/10"
-        size="sm"
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
-    ),
-  },
-];
 
 interface RedirectsTableProps {
   redirects?: any[];
@@ -67,14 +34,82 @@ export default function RedirectsTable({
   const queryClient = useQueryClient();
   const data = React.useMemo(() => redirects || [], [redirects]);
 
+  const { mutate: deleteAllRedirects, isPending: isPendingDeleteAllRedirects } =
+    useDeleteAllRedirects(siteId);
+  const { mutate: deleteRedirect, isPending: isPendingDeleteRedirect } =
+    useDeleteRedirect(siteId);
+
+  const handleDelete = (id: number) => {
+    deleteRedirect(id, {
+      onSuccess: () => {
+        toast({
+          title: "Redirect deleted",
+          description: "Redirect was successfully updated.",
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["site", siteId, "redirects"],
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+        });
+      },
+    });
+  };
+
+  const columns = [
+    {
+      accessorKey: "from",
+      header: "Redirect From",
+      cell: ({ row }: any) => (
+        <span className="text-sm text-[#18181B] font-medium">
+          {row.original.from}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "to",
+      header: "Redirect To",
+      cell: ({ row }: any) => (
+        <span className="text-sm text-[#18181B] font-medium">
+          {row.original.to}
+        </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }: any) => (
+        <ConfirmDialog
+          title="Delete Redirect"
+          description={`Are you sure you want to delete? This action cannot be undone.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          onConfirm={() => handleDelete(row.original.id)}
+          // @ts-ignore
+          triggerText={
+            <LoadingButton
+              variant="outline"
+              className="border border-destructive text-destructive hover:bg-destructive/10"
+              size="sm"
+              loading={isPendingDeleteRedirect}
+            >
+              <Trash2 className="h-4 w-4" />
+            </LoadingButton>
+          }
+        />
+      ),
+    },
+  ];
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
-
-  const { mutate: deleteAllRedirects, isPending: isPendingDeleteAllRedirects } =
-    useDeleteAllRedirects(siteId);
 
   const handleDeleteAll = () => {
     deleteAllRedirects(undefined, {

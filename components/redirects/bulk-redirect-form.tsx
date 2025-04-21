@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useBulkAddRedirects } from "@/hooks/redirects/useBulkAddRedirects";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const schema = z.object({
   bulk_redirect_input: z.string().min(1, "Please paste your spreadsheet data."),
@@ -21,6 +22,7 @@ interface RedirectFormProps {
 
 export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { mutate: bulkRedirect, isPending } = useBulkAddRedirects(siteId);
 
   const {
@@ -45,6 +47,10 @@ export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
             description: "Bulk add was successfully processed.",
           });
           reset();
+
+          queryClient.invalidateQueries({
+            queryKey: ["site", siteId, "redirects"],
+          });
         },
         onError: () => {
           toast({
