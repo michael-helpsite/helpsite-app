@@ -8,11 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useUpdateContactForm } from "@/hooks/contact-forms/useUpdateContactForm";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   contact_form_enabled: z.boolean().default(false),
   contact_form_ip_address: z.boolean().default(false),
-  contact_form_email: z.string().email("Invalid email address"),
+  contact_form_email: z.string(),
 });
 
 type ContactFormValues = z.infer<typeof formSchema>;
@@ -23,6 +24,8 @@ interface ContactFormProps {
 }
 
 export default function ContactForm({ siteId, initialData }: ContactFormProps) {
+  const { toast } = useToast();
+
   const {
     register,
     control,
@@ -41,8 +44,23 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
   const { mutate: updateContactForm, isLoading } = useUpdateContactForm();
 
   const onSubmit = (data: ContactFormValues) => {
-    // @ts-ignore
-    updateContactForm({ siteId, ...data });
+    updateContactForm(
+      { siteId, ...data },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Contact form updated",
+            description: "Contact form was successfully updated.",
+          });
+        },
+        onError: () => {
+          toast({
+            title: "Error",
+            description: "Something went wrong!.",
+          });
+        },
+      },
+    );
   };
 
   return (
@@ -56,7 +74,7 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
               id="contact_form_enabled"
               checked={field.value}
               onCheckedChange={field.onChange}
-              className="mt-1.5"
+              className="mt-1.5 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600 dark:text-foreground"
             />
             <div>
               <Label
@@ -83,7 +101,7 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
               id="contact_form_ip_address"
               checked={field.value}
               onCheckedChange={field.onChange}
-              className="mt-1.5"
+              className="mt-1.5 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600 dark:text-foreground"
             />
             <div>
               <Label
@@ -94,7 +112,8 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
               </Label>
               <p className="text-sm text-[#71717A]">
                 If checked, the contact form submission email will include the
-                visitor&#39;s IP & user agent.
+                visitor's IP & user agent which can be helpful. Or, uncheck it
+                to give users more privacy.
               </p>
             </div>
           </div>
@@ -110,7 +129,7 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
         </Label>
         <Input
           id="contact_form_email"
-          type="email"
+          type="text"
           placeholder="you@example.com"
           {...register("contact_form_email")}
         />

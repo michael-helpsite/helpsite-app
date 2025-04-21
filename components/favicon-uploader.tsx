@@ -27,7 +27,7 @@ export default function FaviconUploader({
   return (
     <div className="w-full">
       <Label htmlFor="favicon">Favicon</Label>
-      <div className="mt-1 w-full">
+      <div className="mt-1 w-full rounded border border-[#E5E5E5] bg-[#FBFCFE] p-4 flex items-center justify-center">
         {value ? (
           <div className="relative aspect-square max-w-24">
             <button
@@ -35,12 +35,12 @@ export default function FaviconUploader({
               onClick={() => onChange?.("")}
               type="button"
             >
-              <XCircleIcon className="h-5 w-5 fill-primary text-primary-foreground" />
+              <XCircleIcon className="h-5 w-5 fill-[#F56C6C] stroke-white" />
             </button>
             <Image
               src={value}
-              height={128}
-              width={128}
+              height={50}
+              width={50}
               alt="Cropped favicon"
               className="border border-border h-full w-full rounded-md object-cover"
             />
@@ -87,8 +87,7 @@ export default function FaviconUploader({
       </div>
 
       <p className="text-[#71717A] text-sm mt-1">
-        A square <code>.ico</code> or <code>.png</code> favicon is recommended
-        (32×32px)
+        A 32x32px .ico or .png is recommended
       </p>
 
       <CropperModal

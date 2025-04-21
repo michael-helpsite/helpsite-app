@@ -24,7 +24,7 @@ export default function LogoUploader({ value, onChange }: LogoUploaderProps) {
   return (
     <div className="w-full">
       <Label htmlFor="logo">Logo</Label>
-      <div className="mt-1 w-full">
+      <div className="mt-1 w-full rounded border border-[#E5E5E5] bg-[#FBFCFE] p-4 flex items-center justify-center">
         {value ? (
           <div className="relative aspect-square max-w-40">
             <button
@@ -32,12 +32,12 @@ export default function LogoUploader({ value, onChange }: LogoUploaderProps) {
               onClick={() => onChange?.("")}
               type="button"
             >
-              <XCircleIcon className="h-5 w-5 fill-primary text-primary-foreground" />
+              <XCircleIcon className="h-5 w-5 fill-[#F56C6C] stroke-white" />
             </button>
             <Image
               src={value}
-              height={300}
-              width={300}
+              height={200}
+              width={200}
               alt="Cropped logo"
               className="border border-border h-full w-full rounded-md object-cover"
             />
@@ -84,7 +84,7 @@ export default function LogoUploader({ value, onChange }: LogoUploaderProps) {
       </div>
 
       <p className="text-[#71717A] text-sm mt-1">
-        A square <code>.png</code> or <code>.jpg</code> logo is recommended.
+        A rectangular .png or .jpg logo is recommended
       </p>
 
       {/* Modal for cropping */}

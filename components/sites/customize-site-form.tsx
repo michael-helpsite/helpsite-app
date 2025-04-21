@@ -71,6 +71,12 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
             description: "Site was successfully updated.",
           });
         },
+        onError: () => {
+          toast({
+            title: "Error",
+            description: "Something went wrong!.",
+          });
+        },
       },
     );
   };
@@ -196,7 +202,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
           you choose a domain, we&#39;ll provide instructions for{" "}
           <a
             href="https://help.helpsite.com/articles/3-custom-domain-or-subdomain-for-your-help-site"
-            className="text-blue-500"
+            className="text-[#00F]"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -209,7 +215,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
       {/* Submit */}
       <LoadingButton
         type="submit"
-        className="bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
+        className="bg-[#3B82F6] text-white py-2 rounded-md flex justify-center items-center"
         loading={pending}
       >
         Update Site

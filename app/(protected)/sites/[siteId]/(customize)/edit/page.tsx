@@ -15,7 +15,7 @@ export default function SiteEditPage() {
   return (
     <div className="bg-white max-w-2xl space-y-6">
       <h2 className="text-[#18181B] text-lg font-medium leading-[28px]">
-        Edit Site
+        Customize Site
       </h2>
       <CustomizeSiteForm site={site} />
     </div>

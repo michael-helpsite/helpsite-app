@@ -25,7 +25,7 @@ export default function ContactPage() {
           address you specify below.{" "}
           <a
             href="https://help.helpsite.com/articles/contact-form"
-            className="text-blue-600"
+            className="text-[#00F]"
           >
             Learn more.
           </a>
