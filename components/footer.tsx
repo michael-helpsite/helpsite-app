@@ -9,13 +9,13 @@ export default function Footer() {
 
       {/* Right Section */}
       <div className="flex gap-4">
-        <a href="https://twitter.com/helpsiteio" className="hover:underline">
+        <a href="https://x.com/helpsiteio" className="hover:underline">
           @helpsiteio
         </a>
         <a href="/contact" className="hover:underline">
           Feedback
         </a>
-        <a href="/contact" className="hover:underline">
+        <a href="https://help.helpsite.com/contact" className="hover:underline">
           Help & Support
         </a>
         <a href="/terms" className="hover:underline">

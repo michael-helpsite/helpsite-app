@@ -46,7 +46,7 @@ const data = {
   projects: [
     {
       title: "Support",
-      url: "#",
+      url: "https://help.helpsite.com/",
       icon: "/images/icons/lifebuoy.svg",
     },
   ],
