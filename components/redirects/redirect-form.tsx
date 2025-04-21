@@ -4,11 +4,11 @@ import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { useCreateRedirect } from "@/hooks/redirects/useCreateRedirect"; // Import the mutation hook
+import { useCreateRedirect } from "@/hooks/redirects/useCreateRedirect";
+import { LoadingButton } from "@/components/loading-button";
+import { useToast } from "@/hooks/use-toast";
 
-// Zod schema for form validation
 const schema = z.object({
   redirect_from: z.string().min(1, "Redirect from path is required"),
   redirect_to: z.string().min(1, "Redirect to path is required"),
@@ -21,12 +21,14 @@ interface RedirectFormProps {
 }
 
 export default function RedirectForm({ siteId }: RedirectFormProps) {
-  const { mutate: createRedirect } = useCreateRedirect(siteId); // Use mutation to create a redirect
+  const { toast } = useToast();
+  const { mutate: createRedirect, isPending } = useCreateRedirect(siteId);
 
   const {
     control,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm<RedirectFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -36,9 +38,25 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
   });
 
   const onSubmit = async (values: RedirectFormValues) => {
-    // Call mutation to create the redirect
     const { redirect_from, redirect_to } = values;
-    createRedirect({ from: redirect_from, to: redirect_to });
+    createRedirect(
+      { from: redirect_from, to: redirect_to },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Redirect created",
+            description: "Redirect was successfully created.",
+          });
+          reset();
+        },
+        onError: () => {
+          toast({
+            title: "Error",
+            description: "Something went wrong!",
+          });
+        },
+      },
+    );
   };
 
   return (
@@ -93,12 +111,13 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
                 />
               )}
             />
-            <Button
+            <LoadingButton
               type="submit"
               className="bg-[#3B82F6] text-white rounded-md px-4 text-sm font-medium whitespace-nowrap"
+              loading={isPending}
             >
               Create Redirect
-            </Button>
+            </LoadingButton>
           </div>
           {errors.redirect_to && (
             <p className="text-sm text-red-500">{errors.redirect_to.message}</p>

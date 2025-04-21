@@ -62,7 +62,7 @@ export default function MyProfile() {
       onError: () => {
         toast({
           title: "Error",
-          description: "Something went wrong!.",
+          description: "Something went wrong!",
         });
       },
     });

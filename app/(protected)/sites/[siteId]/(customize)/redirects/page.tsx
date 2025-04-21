@@ -6,14 +6,11 @@ import RedirectForm from "@/components/redirects/redirect-form";
 import RedirectBulkForm from "@/components/redirects/bulk-redirect-form";
 import RedirectsTable from "@/components/redirects/redirects-table";
 import { useParams } from "next/navigation";
+import { Loader2Icon } from "lucide-react";
 
 export default function RedirectsPage() {
   const { siteId } = useParams();
   const { data: redirects, isLoading, error } = useRedirects(siteId);
-
-  if (isLoading) {
-    return <div>Loading redirects...</div>;
-  }
 
   if (error) {
     return <div>Error loading redirects: {error.message}</div>;
@@ -61,8 +58,11 @@ export default function RedirectsPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Pass the redirects data to the table component */}
-      <RedirectsTable redirects={redirects} />
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
+        <RedirectsTable redirects={redirects} />
+      )}
     </div>
   );
 }

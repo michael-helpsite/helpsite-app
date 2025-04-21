@@ -72,7 +72,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         onError: () => {
           toast({
             title: "Error",
-            description: "Something went wrong!.",
+            description: "Something went wrong!",
           });
         },
       },

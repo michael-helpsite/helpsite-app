@@ -55,7 +55,7 @@ export default function TwoFactorAuthPage() {
       onError: () => {
         toast({
           title: "Error",
-          description: "Something went wrong!.",
+          description: "Something went wrong!",
         });
       },
     });

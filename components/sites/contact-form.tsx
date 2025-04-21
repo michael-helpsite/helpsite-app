@@ -56,7 +56,7 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
         onError: () => {
           toast({
             title: "Error",
-            description: "Something went wrong!.",
+            description: "Something went wrong!",
           });
         },
       },

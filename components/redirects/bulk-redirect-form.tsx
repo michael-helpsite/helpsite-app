@@ -4,11 +4,11 @@ import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { useBulkAddRedirects } from "@/hooks/redirects/useBulkAddRedirects"; // Import the useBulkRedirect hook
+import { useBulkAddRedirects } from "@/hooks/redirects/useBulkAddRedirects";
+import { LoadingButton } from "@/components/loading-button";
+import { useToast } from "@/hooks/use-toast";
 
-// Zod schema for validation
 const schema = z.object({
   bulk_redirect_input: z.string().min(1, "Please paste your spreadsheet data."),
 });
@@ -20,12 +20,14 @@ interface RedirectFormProps {
 }
 
 export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
-  const { mutate: bulkRedirect } = useBulkAddRedirects(siteId); // Get the mutation function
+  const { toast } = useToast();
+  const { mutate: bulkRedirect, isPending } = useBulkAddRedirects(siteId);
 
   const {
     control,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm<BulkRedirectFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -33,9 +35,25 @@ export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
     },
   });
 
-  // Handle form submission
   const onSubmit = (values: BulkRedirectFormValues) => {
-    bulkRedirect({ bulk_redirect_input: values.bulk_redirect_input });
+    bulkRedirect(
+      { bulk_redirect_input: values.bulk_redirect_input },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Bulk add processed",
+            description: "Bulk add was successfully processed.",
+          });
+          reset();
+        },
+        onError: () => {
+          toast({
+            title: "Error",
+            description: "Something went wrong!",
+          });
+        },
+      },
+    );
   };
 
   return (
@@ -65,7 +83,7 @@ export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
               id="bulk_redirect_input"
               placeholder="/old-path	/articles/1234-new-path"
               rows={8}
-              {...field} // Controller binds the input to the form
+              {...field}
             />
           )}
         />
@@ -76,12 +94,13 @@ export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
         )}
       </div>
 
-      <Button
+      <LoadingButton
         type="submit"
         className="bg-[#3B82F6] text-white rounded-md w-fit"
+        loading={isPending}
       >
         Bulk Add
-      </Button>
+      </LoadingButton>
     </form>
   );
 }
