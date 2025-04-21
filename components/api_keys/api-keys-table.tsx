@@ -3,9 +3,7 @@ import {
   useReactTable,
   getCoreRowModel,
   flexRender,
-  createColumnHelper,
 } from "@tanstack/react-table";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -15,40 +13,96 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Trash2 } from "lucide-react";
+import ConfirmDialog from "@/components/confirm-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { LoadingButton } from "@/components/loading-button";
+import { useQueryClient } from "@tanstack/react-query";
+import {useDeleteApiKey} from "@/hooks/api-keys/useDeleteApiKey";
 
-const columnHelper = createColumnHelper<any>();
-
-const columns = [
-  columnHelper.accessor("token_mask", {
-    header: () => "API Key",
-    cell: (info) => <span className="text-sm">{info.getValue()}</span>,
-  }),
-  columnHelper.accessor("created_by", {
-    header: () => "Created By",
-    cell: (info) => <span className="text-sm">{info.getValue()}</span>,
-  }),
-  columnHelper.display({
-    id: "actions",
-    header: () => "",
-    cell: () => (
-      <Button
-        variant="outline"
-        className="border border-destructive text-destructive hover:bg-destructive/10"
-        size="sm"
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
-    ),
-  }),
-];
-
-interface ApiKeysTableProps {
-  apiKeys: any;
+interface RedirectsTableProps {
+  redirects?: any[];
+  siteId: string | number | string[];
 }
 
-export default function ApiKeysTable({ apiKeys }: ApiKeysTableProps) {
+export default function RedirectsTable({
+  redirects,
+  siteId,
+}: RedirectsTableProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const data = React.useMemo(() => redirects || [], [redirects]);
+
+  const { mutate: deleteRedirect, isPending: isPendingDeleteRedirect } =
+    useDeleteApiKey(siteId);
+
+  const handleDelete = (id: number) => {
+    deleteRedirect(id, {
+      onSuccess: () => {
+        toast({
+          title: "API Key deleted",
+          description: "API Key was successfully updated.",
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["site", siteId, "api_keys"],
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+        });
+      },
+    });
+  };
+
+  const columns = [
+    {
+      accessorKey: "from",
+      header: "Key",
+      cell: ({ row }: any) => (
+        <span className="text-sm text-[#18181B] font-medium">
+          {row.original.token_mask}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "to",
+      header: "Created",
+      cell: ({ row }: any) => (
+        <span className="text-sm text-[#18181B] font-medium">
+          {row.original.created_at_ago} by {row.original.created_by}
+        </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }: any) => (
+        <ConfirmDialog
+          title="Delete Redirect"
+          description={`Are you sure you want to delete? This action cannot be undone.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          onConfirm={() => handleDelete(row.original.id)}
+          // @ts-ignore
+          triggerText={
+            <LoadingButton
+              variant="outline"
+              className="border border-destructive text-destructive hover:bg-destructive/10"
+              size="sm"
+              loading={isPendingDeleteRedirect}
+            >
+              <Trash2 className="h-4 w-4" />
+            </LoadingButton>
+          }
+        />
+      ),
+    },
+  ];
+
   const table = useReactTable({
-    data: apiKeys,
+    data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
@@ -57,7 +111,7 @@ export default function ApiKeysTable({ apiKeys }: ApiKeysTableProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-[#18181B] text-base leading-none font-medium">
-          API Keys
+          API Keys ({data.length})
         </h2>
       </div>
 
@@ -65,7 +119,10 @@ export default function ApiKeysTable({ apiKeys }: ApiKeysTableProps) {
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow
+                key={headerGroup.id}
+                className="border-b border-[color:var(--HelpSite-border,#E4E4E7)]"
+              >
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
                     {header.isPlaceholder
@@ -81,7 +138,10 @@ export default function ApiKeysTable({ apiKeys }: ApiKeysTableProps) {
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                className="border-b border-[color:var(--HelpSite-border,#E4E4E7)]"
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

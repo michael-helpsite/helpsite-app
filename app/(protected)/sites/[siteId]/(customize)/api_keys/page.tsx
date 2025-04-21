@@ -2,18 +2,21 @@
 
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Copy } from "lucide-react";
+import { Copy, Loader2Icon, CircleCheck } from "lucide-react";
 import { useState } from "react";
-import { useCreateApiKey } from "@/hooks/api_keys/useCreateApiKey";
-//import ApiKeysTable from "@/components/api_keys/ApiKeysTable";
+import { useCreateApiKey } from "@/hooks/api-keys/useCreateApiKey";
+import ApiKeysTable from "@/components/api_keys/api-keys-table";
 import { useParams } from "next/navigation";
-import { LoaderIcon } from "lucide-react";
+import { useApiKeys } from "@/hooks/api-keys/useApiKeys";
+import { LoadingButton } from "@/components/loading-button";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function ApiKeysPage() {
   const { siteId } = useParams();
+  const queryClient = useQueryClient();
   const [newApiKey, setNewApiKey] = useState<string | null>(null);
+  const { data: apiKeys, isLoading } = useApiKeys(siteId);
 
-  // Mutation to create the API key
   const {
     mutateAsync: createApiKey,
     error,
@@ -24,8 +27,12 @@ export default function ApiKeysPage() {
     try {
       const data = await createApiKey();
       if (data.raw_token) {
-        setNewApiKey(data.raw_token); // Set the new API key's raw token
+        setNewApiKey(data.raw_token);
       }
+
+      queryClient.invalidateQueries({
+        queryKey: ["site", siteId, "api_keys"],
+      });
     } catch (err) {
       console.error("Error creating API key:", err);
     }
@@ -37,62 +44,91 @@ export default function ApiKeysPage() {
     }
   };
 
-  if (isPending) {
-    return <LoaderIcon className="animate-spin" />;
-  }
-
   if (error) {
     return <div>Error loading API keys: {error.message}</div>;
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       <div className="space-y-2">
         <h1 className="text-[18px] leading-[28px] font-medium text-[#18181B]">
           Manage API Keys
         </h1>
         <p className="text-sm leading-[20px] text-[#71717A]">
-          HelpSite API can be used to access your site&#39;s HelpSite content
-          programmatically from other systems. This API is in Beta, please let
-          us know if you have any questions, feature requests, or issues.
+          HelpSite API can be used to access your site's HelpSite content
+          programmatically from other systems.
+        </p>
+        <p className="text-sm leading-[20px] text-[#71717A] pb-3">
+          This API is in Beta, please{" "}
+          <a
+            href="mailto:info@helpsite.com?subject=API"
+            className="text-[#00F] text-sm"
+          >
+            let us know
+          </a>{" "}
+          if you have any questions, feature requests, or issues. Learn more:
+          REST API Documentation
         </p>
         <a
           href="https://help.helpsite.com/articles/api-docs"
-          className="text-blue-600 text-sm underline"
+          className="text-[#00F] text-sm mb-5"
         >
           Learn more: REST API Documentation
         </a>
+        <p className="text-sm leading-[20px] text-[#71717A] pt-3">
+          For security purposes, API Keys are only shown once, during creation.
+        </p>
       </div>
 
-      <Button
+      <LoadingButton
         onClick={handleCreateApiKey}
         className="bg-[#3B82F6] text-white"
-        //disabled={isLoading} // Disable button while loading
+        loading={isLoading}
       >
         Create API Key
-      </Button>
+      </LoadingButton>
+
+      {isPending && <Loader2Icon className="animate-spin" />}
 
       {newApiKey && (
-        <Alert className="bg-blue-50 border border-blue-400 text-blue-700 flex items-start gap-4">
-          <div className="space-y-2 flex-1">
-            <AlertDescription className="font-semibold text-[16px] leading-[24px] text-[#1D4ED8]">
-              Your new API key has been created. Please copy it now because it
-              will not be shown again.
+        <Alert className="flex items-center justify-between gap-4 border border-[#60A5FA] bg-[#EFF6FF] text-blue-700 rounded-lg p-4 mb-5">
+          <div className="flex items-start gap-3 flex-1">
+            <CircleCheck
+              className="mt-1 text-[#1D4ED8]"
+              height={16}
+              width={16}
+            />
+            <AlertDescription className="text-[16px] leading-[24px] font-semibold text-[#1D4ED8]">
+              <p className="text-base leading-6 font-medium text-[#1D4ED8] font-sans">
+                Your new API key has been created. Please copy it now because{" "}
+                <span className="font-semibold text-[#1D4ED8]">
+                  it will not be shown again.
+                </span>
+              </p>
+              <code className="block font-sans text-sm font-normal leading-5 text-[#1D4ED8] py-1 rounded">
+                {newApiKey}
+              </code>
             </AlertDescription>
-            <div className="flex items-center justify-between border border-blue-200 rounded-md px-4 py-2">
-              <code className="text-sm text-[#1D4ED8]">{newApiKey}</code>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={handleCopy}
-                className="text-blue-700 hover:text-white hover:bg-blue-700"
-              >
-                <Copy className="w-4 h-4 mr-1" />
-                Copy
-              </Button>
-            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={handleCopy}
+              className="text-white bg-[#3B82F6] hover:bg-[#2563EB] hover:text-white"
+            >
+              <Copy className="w-4 h-4 mr-1" />
+              Copy
+            </Button>
           </div>
         </Alert>
+      )}
+
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
+        <ApiKeysTable redirects={apiKeys} siteId={siteId} />
       )}
     </div>
   );

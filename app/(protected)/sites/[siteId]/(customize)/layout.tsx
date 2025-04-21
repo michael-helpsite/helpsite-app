@@ -37,7 +37,7 @@ export default function SettingsLayout({
       value: "redirects",
       path: `/sites/${siteId}/redirects`,
     },
-    { name: "API", value: "api_keys", path: `/sites/${siteId}/api_keys` },
+    { name: "API", value: "api-keys", path: `/sites/${siteId}/api_keys` },
   ];
 
   const pathname = usePathname();

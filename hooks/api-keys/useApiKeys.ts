@@ -9,7 +9,7 @@ export interface ApiKey {
 
 export function useApiKeys(siteId: string | string[]) {
   return useQuery({
-    queryKey: ["site", siteId, "redirects"],
+    queryKey: ["site", siteId, "api_keys"],
     queryFn: async (): Promise<ApiKey[]> => {
       const { data } = await api.get(`/api/v2/sites/${siteId}/api_keys`);
       return data;
