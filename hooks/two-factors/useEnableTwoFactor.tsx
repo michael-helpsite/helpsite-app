@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 interface EnableTwoFactorParams {
@@ -6,8 +6,6 @@ interface EnableTwoFactorParams {
 }
 
 export const useEnableTwoFactor = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationKey: ["enable-two-factor"],
     mutationFn: async ({ otp_attempt }: EnableTwoFactorParams) => {
@@ -15,13 +13,6 @@ export const useEnableTwoFactor = () => {
         user: { otp_attempt },
       });
       return data;
-    },
-    onSuccess: () => {
-      // @ts-ignore
-      queryClient.invalidateQueries(["two-factor"]); // Refresh 2FA data
-    },
-    onError: (error) => {
-      console.error("Failed to enable 2FA:", error);
     },
   });
 };

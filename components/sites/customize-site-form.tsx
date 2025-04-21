@@ -13,7 +13,6 @@ import FaviconUploader from "@/components/favicon-uploader";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
 
-// ✅ Validation Schema
 const siteSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   website_url: z.string().optional(),
@@ -30,8 +29,7 @@ interface SiteFormProps {
 export default function CustomizeSiteForm({ site }: SiteFormProps) {
   const { toast } = useToast();
 
-  // @ts-ignore
-  const { mutate: updateSite, pending } = useUpdateSite();
+  const { mutate: updateSite, isPending } = useUpdateSite();
 
   const {
     control,
@@ -212,11 +210,10 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         </p>
       </div>
 
-      {/* Submit */}
       <LoadingButton
         type="submit"
         className="bg-[#3B82F6] text-white py-2 rounded-md flex justify-center items-center"
-        loading={pending}
+        loading={isPending}
       >
         Update Site
       </LoadingButton>

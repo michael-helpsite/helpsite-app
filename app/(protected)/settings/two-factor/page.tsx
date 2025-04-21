@@ -9,31 +9,21 @@ import { useTwoFactor } from "@/hooks/two-factors/useTwoFactor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-} from "@/components/ui/alert-dialog";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 
-// ✅ Zod Schema for Validation
 const twoFactorSchema = z.object({
   otp_attempt: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit code"),
 });
 
 export default function TwoFactorAuthPage() {
+  const { toast } = useToast();
   const { data: twoFactorData, isLoading, error } = useTwoFactor();
-  // @ts-ignore
-  const { mutate: enableTwoFactor, isLoading: isEnabling } =
+
+  const { mutate: enableTwoFactor, isPending: isEnabling } =
     useEnableTwoFactor();
   const [qrCodeSvg, setQrCodeSvg] = useState<string | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  // ✅ Pre-fill QR Code SVG
   useEffect(() => {
     if (twoFactorData?.qr_code) {
       setQrCodeSvg(twoFactorData.qr_code);
@@ -54,8 +44,19 @@ export default function TwoFactorAuthPage() {
   const onSubmit = (formData: { otp_attempt: string }) => {
     enableTwoFactor(formData, {
       onSuccess: () => {
-        setIsDialogOpen(true); // ✅ Show success alert dialog
-        reset(); // Clear input field after success
+        reset();
+        toast({
+          title: "Two-Factor Authentication Enabled",
+          description:
+            "You have successfully enabled two-factor authentication on your\n" +
+            "            account.",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!.",
+        });
       },
     });
   };
@@ -159,25 +160,6 @@ export default function TwoFactorAuthPage() {
           </Button>
         </form>
       </div>
-
-      {/* ✅ Success Alert Dialog */}
-      <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <AlertDialogTrigger />
-        <AlertDialogContent className="rounded-lg">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Two-Factor Authentication Enabled
-            </AlertDialogTitle>
-          </AlertDialogHeader>
-          <AlertDialogDescription>
-            You have successfully enabled two-factor authentication on your
-            account.
-          </AlertDialogDescription>
-          <AlertDialogFooter>
-            <Button onClick={() => setIsDialogOpen(false)}>OK</Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

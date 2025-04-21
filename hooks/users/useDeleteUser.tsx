@@ -7,10 +7,4 @@ export const useDeleteUser = () =>
     mutationFn: async () => {
       await api.delete(`/api/v2/users/me`);
     },
-    onSuccess: () => {
-      window.location.href = "/logout"; // Redirect after account deletion
-    },
-    onError: (error) => {
-      console.error("Failed to delete account:", error);
-    },
   });

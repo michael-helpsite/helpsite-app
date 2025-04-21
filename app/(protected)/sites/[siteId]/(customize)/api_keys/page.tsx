@@ -7,13 +7,18 @@ import { useState } from "react";
 import { useCreateApiKey } from "@/hooks/api_keys/useCreateApiKey";
 //import ApiKeysTable from "@/components/api_keys/ApiKeysTable";
 import { useParams } from "next/navigation";
+import { LoaderIcon } from "lucide-react";
 
 export default function ApiKeysPage() {
   const { siteId } = useParams();
   const [newApiKey, setNewApiKey] = useState<string | null>(null);
 
   // Mutation to create the API key
-  const { mutateAsync: createApiKey, error } = useCreateApiKey(siteId);
+  const {
+    mutateAsync: createApiKey,
+    error,
+    isPending,
+  } = useCreateApiKey(siteId);
 
   const handleCreateApiKey = async () => {
     try {
@@ -32,11 +37,9 @@ export default function ApiKeysPage() {
     }
   };
 
-  /**
-   *   if (isLoading) {
-   *     return <div>Loading API keys...</div>;
-   *   }
-   */
+  if (isPending) {
+    return <LoaderIcon className="animate-spin" />;
+  }
 
   if (error) {
     return <div>Error loading API keys: {error.message}</div>;

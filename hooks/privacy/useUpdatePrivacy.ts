@@ -1,9 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 export function useUpdatePrivacy(siteId: number) {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: async (payload: {
       mode: string;
@@ -14,10 +12,6 @@ export function useUpdatePrivacy(siteId: number) {
         site: payload,
       });
       return data;
-    },
-    onSuccess: () => {
-      // @ts-ignore
-      queryClient.invalidateQueries(["site", siteId, "privacy"]);
     },
   });
 }

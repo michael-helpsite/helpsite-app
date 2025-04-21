@@ -11,20 +11,11 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUser } from "@/hooks/users/useUser";
 import { useUpdateUser } from "@/hooks/users/useUpdateUser";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogFooter,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
-import { Loader2 } from "lucide-react";
 import DeleteAccountModal from "@/components/delete-account-modal";
 import Link from "next/link";
+import { LoadingButton } from "@/components/loading-button";
+import { useToast } from "@/hooks/use-toast";
 
-// ✅ Validation Schema
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
   email: z.string().email("Invalid email"),
@@ -33,11 +24,9 @@ const profileSchema = z.object({
 });
 
 export default function MyProfile() {
+  const { toast } = useToast();
   const { data: user, isLoading } = useUser();
-  // @ts-ignore
-  const { mutate: updateUser, isLoading: isUpdating } = useUpdateUser();
-
-  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const { mutate: updateUser, isPending } = useUpdateUser();
 
   const {
     control,
@@ -65,10 +54,16 @@ export default function MyProfile() {
   const onSubmit = (formData: any) => {
     updateUser(formData, {
       onSuccess: () => {
-        setShowSuccessDialog(true); // Show success alert
+        toast({
+          title: "Profile Updated",
+          description: "You updated your account successfully.",
+        });
       },
-      onError: (error) => {
-        console.error("Failed to update profile:", error);
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!.",
+        });
       },
     });
   };
@@ -161,17 +156,13 @@ export default function MyProfile() {
           </div>
 
           {/* Update Button */}
-          <Button
+          <LoadingButton
             type="submit"
             className="bg-[#3B82F6] text-white mt-4"
-            disabled={isUpdating}
+            loading={isPending}
           >
-            {isUpdating ? (
-              <Loader2 className="animate-spin w-5 h-5" />
-            ) : (
-              "Update"
-            )}
-          </Button>
+            Update
+          </LoadingButton>
         </form>
       )}
 
@@ -207,23 +198,6 @@ export default function MyProfile() {
         </p>
         <DeleteAccountModal />
       </div>
-
-      {/* ✅ Success Alert Dialog */}
-      <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Profile Updated</AlertDialogTitle>
-            <AlertDialogDescription>
-              You updated your account successfully.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction onClick={() => setShowSuccessDialog(false)}>
-              OK
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

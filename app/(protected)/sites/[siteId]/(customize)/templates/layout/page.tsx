@@ -6,15 +6,18 @@ import { useParams } from "next/navigation";
 import { useSaveTemplate } from "@/hooks/templates/useSaveTemplate";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import AceEditor from "react-ace";
 import { useGetTemplate } from "@/hooks/templates/useGetTemplate";
-import "ace-builds/src-noconflict/mode-liquid"; // Correct mode for Liquid
+import "ace-builds/src-noconflict/mode-liquid";
 import "ace-builds/src-noconflict/theme-github";
 import "ace-builds/src-noconflict/ext-language_tools";
 import { Save } from "lucide-react";
+import { LoadingButton } from "@/components/loading-button";
+import { useToast } from "@/hooks/use-toast";
+import { LoaderIcon } from "lucide-react";
 
 export default function CustomizeLayoutPage() {
+  const { toast } = useToast();
   const templateName = "layout";
   const [templateLayout, setTemplateLayout] = useState("");
   const { siteId } = useParams();
@@ -33,7 +36,10 @@ export default function CustomizeLayoutPage() {
   });
 
   // useSaveTemplate mutation hook
-  const { mutate: saveTemplate } = useSaveTemplate(siteId, templateName);
+  const { mutate: saveTemplate, isPending } = useSaveTemplate(
+    siteId,
+    templateName,
+  );
 
   // Handle editor changes
   const onEditorChange = (newValue: string) => {
@@ -46,11 +52,23 @@ export default function CustomizeLayoutPage() {
       template_layout: templateLayout,
       template_layout_custom: data.template_layout_custom,
     };
-    saveTemplate(updatedData);
+    saveTemplate(updatedData, {
+      onSuccess: () => {
+        toast({
+          title: "Template updated",
+          description: "Template was successfully updated.",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!.",
+        });
+      },
+    });
   };
 
-  // Handle the case when template is loading or error occurs
-  if (isLoading) return <p>Loading template...</p>;
+  if (isLoading) return <LoaderIcon className="animate-spin" />;
   if (error) return <p>Error loading template: {error.message}</p>;
 
   return (
@@ -78,13 +96,14 @@ export default function CustomizeLayoutPage() {
               )}
             />
           </div>
-          <Button
+          <LoadingButton
             className="flex items-center bg-[#2563EB] text-white h-10 px-4 py-2 rounded-md"
             type="submit"
+            loading={isPending}
           >
             <Save className="mr-2 h-4 w-4" /> {/* Save icon */}
             Save Template
-          </Button>
+          </LoadingButton>
         </div>
 
         {template && (
