@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useRouter, useParams, usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -80,7 +79,6 @@ export default function LoginLayout({
         </div>
       </p>
 
-      {/* Trial Alert */}
       <Alert className="bg-blue-50 border border-blue-400 text-blue-700 hidden">
         <AlertDescription>
           You are able to use this feature during your 30 day free trial.
@@ -96,17 +94,19 @@ export default function LoginLayout({
         onValueChange={handleTabChange}
         className="max-w-full w-full flex items-start gap-4 justify-center"
       >
-        <TabsList className="shrink-0 grid grid-cols-1 h-full w-fit gap-1 bg-white">
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              className="data-[state=active]:bg-[#F4F4F5] data-[state=active]:text-[#18181B] justify-start px-3 py-1.5"
-            >
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="rounded-md border h-[500px] mt-5">
+          <TabsList className="shrink-0 grid grid-cols-1 w-[230px] gap-1 bg-white">
+            {tabs.map((tab) => (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className="data-[state=active]:bg-[#F4F4F5] data-[state=active]:text-[#18181B] font-sans font-normal justify-start px-3 py-1.5"
+              >
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
         <div className="w-full">
           {tabs.map((tab) => (
             <TabsContent key={tab.value} value={tab.value}>

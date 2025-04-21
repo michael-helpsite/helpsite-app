@@ -14,7 +14,7 @@ import "ace-builds/src-noconflict/ext-language_tools";
 import { Save } from "lucide-react";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
-import { LoaderIcon } from "lucide-react";
+import { Loader2Icon } from "lucide-react";
 
 export default function CustomizeLayoutPage() {
   const { toast } = useToast();
@@ -68,7 +68,7 @@ export default function CustomizeLayoutPage() {
     });
   };
 
-  if (isLoading) return <LoaderIcon className="animate-spin" />;
+  if (isLoading) return <Loader2Icon className="animate-spin" />;
   if (error) return <p>Error loading template: {error.message}</p>;
 
   return (
