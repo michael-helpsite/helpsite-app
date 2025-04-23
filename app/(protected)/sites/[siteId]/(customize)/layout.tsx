@@ -60,7 +60,6 @@ export default function SettingsLayout({
 
       <div className="flex min-h-screen w-full p-[40px]">
         <Tabs defaultValue={activeTab} className="w-full">
-          {/* Sidebar Tabs */}
           <TabsList>
             {tabs.map((tab) => (
               <Link key={tab.value} href={tab.path} passHref>
@@ -71,7 +70,6 @@ export default function SettingsLayout({
             ))}
           </TabsList>
 
-          {/* Content Area */}
           <div className="w-full pt-[24px]">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="w-full">

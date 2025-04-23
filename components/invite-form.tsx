@@ -2,11 +2,9 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller } from "react-hook-form";
 import { Send } from "lucide-react";
-import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectTrigger,
@@ -18,7 +16,9 @@ import {
   SelectSeparator,
 } from "@/components/ui/select";
 import { useInviteUser } from "@/hooks/teams/useInviteUser";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { LoadingButton } from "@/components/loading-button";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -32,7 +32,8 @@ interface InviteFormProps {
 }
 
 export default function InviteForm({ roles }: InviteFormProps) {
-  const [successMessage, setSuccessMessage] = useState("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const {
     control,
@@ -48,31 +49,32 @@ export default function InviteForm({ roles }: InviteFormProps) {
     },
   });
 
-  // @ts-ignore
-  const { mutate: inviteUser, isLoading } = useInviteUser();
+  const { mutate: inviteUser, isPending } = useInviteUser();
 
   const onSubmit = (data: FormValues) => {
     inviteUser(data, {
       onSuccess: () => {
-        setSuccessMessage(
-          `An invitation email has been sent to ${data.email}.`,
-        );
+        toast({
+          title: "Invitation successfully",
+          description: `An invitation email has been sent to ${data.email}.`,
+        });
         reset();
+
+        queryClient.invalidateQueries({
+          queryKey: ["team-members"],
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+        });
       },
     });
   };
 
   return (
     <>
-      {successMessage && (
-        <Alert
-          variant="default"
-          className="mt-4 border-green-600 bg-green-50 text-green-700"
-        >
-          <AlertTitle className="font-medium">{successMessage}</AlertTitle>
-        </Alert>
-      )}
-
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid md:grid-cols-3 gap-4 mt-6">
           <div>
@@ -151,13 +153,13 @@ export default function InviteForm({ roles }: InviteFormProps) {
           </div>
 
           <div className="flex items-end">
-            <Button
+            <LoadingButton
               type="submit"
-              disabled={isLoading}
+              loading={isPending}
               className="bg-[#3B82F6] text-[#FAFAFA] rounded-md"
             >
-              <Send className="w-4 h-4 mr-2" /> Invite
-            </Button>
+              Invite <Send className="w-4 h-4 mr-2" />
+            </LoadingButton>
           </div>
         </div>
       </form>

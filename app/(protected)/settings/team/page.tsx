@@ -37,11 +37,44 @@ import { useTeamMembers } from "@/hooks/teams/useTeamMembers";
 import { useRemoveTeamMember } from "@/hooks/teams/useRemoveTeamMember";
 import ConfirmDialog from "@/components/confirm-dialog";
 import InviteForm from "@/components/invite-form";
+import { Loader2Icon } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import Image from "next/image";
+import { useSendInvitation } from "@/hooks/users/useSendInvitation";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function TeamPage() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
-  const { data: { users = [], roles = [] } = {} } = useTeamMembers();
+  const { data: { users = [], roles = [] } = {}, isLoading } = useTeamMembers();
   const { mutate: removeUser } = useRemoveTeamMember();
+  const { mutate: resendInvitation } = useSendInvitation();
+
+  const handleResendInvitation = (user: any) => {
+    resendInvitation(
+      { email: user.email, role: user.role },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Resend successful",
+            description: "Resend was successful.",
+          });
+
+          queryClient.invalidateQueries({
+            queryKey: ["team-members"],
+          });
+        },
+        onError: () => {
+          toast({
+            title: "Error",
+            description: "Something went wrong!",
+          });
+        },
+      },
+    );
+  };
 
   const columns = [
     {
@@ -62,33 +95,35 @@ export default function TeamPage() {
                   .toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div>
-              <p className="text-sm font-medium text-[#18181B] truncate">
-                {user.full_name}
-              </p>
-              <p className="text-sm text-[#71717A] truncate">{user.email}</p>
-              {user.is_you && (
-                <span className="text-white bg-[#09090B] text-xs font-semibold leading-4 rounded-full px-2 py-[2px] inline-block mt-1">
-                  You 👍
-                </span>
-              )}
+            <div className="flex gap-3 items-center">
+              <div>
+                <p className="text-sm font-medium text-[#18181B] truncate">
+                  {user.full_name}
+                </p>
+                <p className="text-sm text-[#71717A] truncate">{user.email}</p>
+              </div>
+              <div>
+                {user.is_current_user && (
+                  <span className="text-white bg-[#09090B] text-xs font-semibold leading-4 rounded-full px-2 py-[2px] inline-block mt-1">
+                    You 👍
+                  </span>
+                )}
 
-              {user.pending_invitation && (
-                <>
-                  <div className="inline-flex items-center justify-center gap-2 mt-1 rounded-full border border-transparent bg-[#F4A462] px-[10px] py-[2px] text-xs font-medium text-white">
-                    Pending
+                {user.is_pending && (
+                  <div className="flex">
+                    <div className="inline-flex items-center justify-center gap-2 mt-1 rounded-full border border-transparent bg-[#F4A462] px-[10px] py-[2px] text-xs font-medium text-white">
+                      Pending
+                    </div>
+                    <Button
+                      variant="link"
+                      className="text-sm text-blue-600"
+                      onClick={() => handleResendInvitation(user)}
+                    >
+                      resend invitation
+                    </Button>
                   </div>
-                  <a
-                    href="#"
-                    className="underline text-white hover:text-white/80 transition"
-                    onClick={() => {
-                      // TODO: handle resend invitation logic
-                    }}
-                  >
-                    Resend invitation
-                  </a>
-                </>
-              )}
+                )}
+              </div>
             </div>
           </div>
         );
@@ -110,7 +145,24 @@ export default function TeamPage() {
       },
     },
     {
-      header: "Role",
+      header: () => (
+        <div className="flex items-center gap-1">
+          Role
+          <a
+            href="https://help.helpsite.com/articles/7915-user-permissions-roles"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:text-blue-800"
+          >
+            <Image
+              src="/images/icons/question.svg"
+              alt="HelpSite Logo"
+              width={16}
+              height={16}
+            />
+          </a>
+        </div>
+      ),
       accessorKey: "role",
       enableResizing: false,
       size: 300,
@@ -181,10 +233,12 @@ export default function TeamPage() {
           </div>
         ) : (
           <div className="w-[300px] flex gap-2 items-center justify-between">
-            <span className="text-sm text-[#71717A] truncate">{user.role}</span>
+            <span className="text-sm text-[#71717A] truncate">
+              {user.role_label}
+            </span>
             <Button
               size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={() => setEditingRoleId(user.id)}
             >
               <Pencil className="w-4 h-4" />
@@ -194,7 +248,7 @@ export default function TeamPage() {
       },
     },
     {
-      header: "Actions",
+      header: "",
       id: "actions",
       enableResizing: false,
       size: 75,
@@ -241,53 +295,59 @@ export default function TeamPage() {
         <InviteForm roles={roles} />
       </div>
 
-      <div>
-        <h2 className="text-[18px] leading-[28px] font-medium text-[#18181B]">
-          Team members ({users.length})
-        </h2>
-        <p className="text-sm leading-[20px] text-[#71717A]">
-          These are your unique company knowledge bases.
-        </p>
+      <Separator />
 
-        <div className="border rounded-md overflow-hidden mt-8">
-          <Table className="table-fixed">
-            <TableHeader>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead
-                      key={header.id}
-                      className="text-left"
-                      style={{
-                        width: header.getSize() ? header.getSize() : 0,
-                      }}
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-3">
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
+        <div>
+          <h2 className="text-[18px] leading-[28px] font-medium text-[#18181B]">
+            Team members ({users.length})
+          </h2>
+          <p className="text-sm leading-[20px] text-[#71717A]">
+            These are your unique company knowledge bases.
+          </p>
+
+          <div className="border rounded-md overflow-hidden mt-8">
+            <Table className="table-fixed">
+              <TableHeader>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <TableHead
+                        key={header.id}
+                        className="text-left"
+                        style={{
+                          width: header.getSize() ? header.getSize() : 0,
+                        }}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id} className="py-3">
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

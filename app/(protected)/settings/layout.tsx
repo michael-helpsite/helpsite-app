@@ -75,13 +75,15 @@ export default function SettingsLayout({
                 </Link>
               ))}
             </TabsList>
-            <LoadingButton
-              className="bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
-              onClick={onUpdatePaymentDetailsClick}
-              loading={isPending}
-            >
-              Update Payment Details
-            </LoadingButton>
+            {activeTab == "billing" && (
+              <LoadingButton
+                className="bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
+                onClick={onUpdatePaymentDetailsClick}
+                loading={isPending}
+              >
+                Update Payment Details
+              </LoadingButton>
+            )}
           </div>
 
           <div className="w-full pt-[24px]">
