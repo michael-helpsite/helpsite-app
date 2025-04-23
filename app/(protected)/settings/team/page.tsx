@@ -34,7 +34,6 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { useTeamMembers } from "@/hooks/teams/useTeamMembers";
-import { useRemoveTeamMember } from "@/hooks/teams/useRemoveTeamMember";
 import ConfirmDialog from "@/components/confirm-dialog";
 import InviteForm from "@/components/invite-form";
 import { Loader2Icon } from "lucide-react";
@@ -54,7 +53,6 @@ export default function TeamPage() {
     [userId: number]: string;
   }>({});
   const { data: { users = [], roles = [] } = {}, isLoading } = useTeamMembers();
-  const { mutate: removeUser } = useRemoveTeamMember();
   const { mutate: resendInvitation } = useSendInvitation();
   const { mutate: updateUserRole } = useUpdateUserRole();
   const { mutate: deleteUerRole } = useRemoveUser();
@@ -236,10 +234,10 @@ export default function TeamPage() {
                 <SelectValue placeholder="Select a role" />
               </SelectTrigger>
               <SelectContent>
-                {roles.map(([groupLabel, items], groupIdx) => (
+                {roles.map(([groupLabel, items]: any, groupIdx: any) => (
                   <SelectGroup key={groupIdx}>
                     <SelectLabel>{groupLabel}</SelectLabel>
-                    {items.map(([label, val]) => (
+                    {items.map(([label, val]: any) => (
                       <SelectItem key={val} value={val}>
                         {label}
                       </SelectItem>
@@ -303,14 +301,13 @@ export default function TeamPage() {
               description={`Are you sure you want to delete "${row.original.email}"? This action cannot be undone.`}
               confirmText="Delete"
               cancelText="Cancel"
-              onConfirm={() => removeUser(row.original.id)}
+              onConfirm={() => handleDeleteUserRole(user.id)}
               // @ts-ignore
               triggerText={
                 <Button
                   size="icon"
                   className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
-                  onClick={() => handleDeleteUserRole(user.id)}
-                  disabled={!user.is_current_user}
+                  disabled={user.is_current_user}
                 >
                   <Trash2 className="h-4" />
                 </Button>
