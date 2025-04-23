@@ -43,14 +43,21 @@ import Image from "next/image";
 import { useSendInvitation } from "@/hooks/users/useSendInvitation";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { useUpdateUserRole } from "@/hooks/users/useUpdateUserRole";
+import { useRemoveUser } from "@/hooks/users/useRemoveUser";
 
 export default function TeamPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
+  const [selectedRoleId, setSelectedRoleId] = useState<{
+    [userId: number]: string;
+  }>({});
   const { data: { users = [], roles = [] } = {}, isLoading } = useTeamMembers();
   const { mutate: removeUser } = useRemoveTeamMember();
   const { mutate: resendInvitation } = useSendInvitation();
+  const { mutate: updateUserRole } = useUpdateUserRole();
+  const { mutate: deleteUerRole } = useRemoveUser();
 
   const handleResendInvitation = (user: any) => {
     resendInvitation(
@@ -74,6 +81,51 @@ export default function TeamPage() {
         },
       },
     );
+  };
+
+  const handleUpdateUserRole = (userId: any, role: any) => {
+    updateUserRole(
+      { userId: userId, custom_or_static_role_id: role },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Role update",
+            description: "Role update successful.",
+          });
+
+          queryClient.invalidateQueries({
+            queryKey: ["team-members"],
+          });
+        },
+        onError: () => {
+          toast({
+            title: "Error",
+            description: "Something went wrong!",
+          });
+        },
+      },
+    );
+  };
+
+  const handleDeleteUserRole = (userId: any) => {
+    deleteUerRole(userId, {
+      onSuccess: () => {
+        toast({
+          title: "Team member deleted",
+          description: "Team member deleted successful.",
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["team-members"],
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+        });
+      },
+    });
   };
 
   const columns = [
@@ -176,41 +228,25 @@ export default function TeamPage() {
             <Select
               name="user[custom_or_static_role_id]"
               defaultValue={user.role}
+              onValueChange={(val) =>
+                setSelectedRoleId((prev) => ({ ...prev, [user.id]: val }))
+              }
             >
               <SelectTrigger className="border border-[#E4E4E7] rounded-md h-10 w-full">
                 <SelectValue placeholder="Select a role" />
               </SelectTrigger>
               <SelectContent>
-                {roles.map(
-                  (
-                    [
-                      // @ts-ignore
-                      groupLabel,
-                      // @ts-ignore
-                      items,
-                    ],
-                    // @ts-ignore
-                    groupIdx,
-                  ) => (
-                    <SelectGroup key={groupIdx}>
-                      <SelectLabel>{groupLabel}</SelectLabel>
-                      {items.map(
-                        ([
-                          // @ts-ignore
-                          label,
-                          // @ts-ignore
-                          val,
-                        ]) => (
-                          <SelectItem key={val} value={val}>
-                            {label}
-                          </SelectItem>
-                        ),
-                      )}
-                      {groupIdx < roles.length - 1 && <SelectSeparator />}
-                    </SelectGroup>
-                  ),
-                )}
-
+                {roles.map(([groupLabel, items], groupIdx) => (
+                  <SelectGroup key={groupIdx}>
+                    <SelectLabel>{groupLabel}</SelectLabel>
+                    {items.map(([label, val]) => (
+                      <SelectItem key={val} value={val}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                    {groupIdx < roles.length - 1 && <SelectSeparator />}
+                  </SelectGroup>
+                ))}
                 <SelectSeparator />
                 <SelectItem
                   disabled
@@ -221,12 +257,16 @@ export default function TeamPage() {
                 </SelectItem>
               </SelectContent>
             </Select>
+
             <Button
               size="sm"
               className="bg-[#3B82F6] text-white rounded-md mt-2"
-              onClick={() => {
-                setEditingRoleId(null);
-              }}
+              onClick={() =>
+                handleUpdateUserRole(
+                  user.id,
+                  selectedRoleId[user.id] || user.role,
+                )
+              }
             >
               <Check className="w-4 h-4 mr-1" />
             </Button>
@@ -253,26 +293,32 @@ export default function TeamPage() {
       enableResizing: false,
       size: 75,
       // @ts-ignore
-      cell: ({ row }) => (
-        <div className="flex space-x-2 text-right">
-          <ConfirmDialog
-            title="Delete Article?"
-            description={`Are you sure you want to delete "${row.original.email}"? This action cannot be undone.`}
-            confirmText="Delete"
-            cancelText="Cancel"
-            onConfirm={() => removeUser(row.original.id)}
-            // @ts-ignore
-            triggerText={
-              <Button
-                size="icon"
-                className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
-              >
-                <Trash2 className="h-4" />
-              </Button>
-            }
-          />
-        </div>
-      ),
+      cell: ({ row }) => {
+        const user = row.original;
+
+        return (
+          <div className="flex space-x-2 text-right">
+            <ConfirmDialog
+              title="Delete Article?"
+              description={`Are you sure you want to delete "${row.original.email}"? This action cannot be undone.`}
+              confirmText="Delete"
+              cancelText="Cancel"
+              onConfirm={() => removeUser(row.original.id)}
+              // @ts-ignore
+              triggerText={
+                <Button
+                  size="icon"
+                  className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
+                  onClick={() => handleDeleteUserRole(user.id)}
+                  disabled={!user.is_current_user}
+                >
+                  <Trash2 className="h-4" />
+                </Button>
+              }
+            />
+          </div>
+        );
+      },
     },
   ];
 
