@@ -11,7 +11,9 @@ import {
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { useCreateStripeBillingPortal } from "@/hooks/accounts/useCreateStripeBillingPortal";
+import { LoadingButton } from "@/components/loading-button";
+import { useToast } from "@/hooks/use-toast";
 
 const tabs = [
   { name: "My Account", value: "home", path: "/settings/account" },
@@ -26,9 +28,26 @@ export default function SettingsLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { toast } = useToast();
   const pathname = usePathname();
   const activeTab =
     tabs.find((tab) => pathname.startsWith(tab.path))?.value || tabs[0].value;
+
+  const { mutate: manageBilling, isPending } = useCreateStripeBillingPortal();
+
+  const onUpdatePaymentDetailsClick = () => {
+    manageBilling(undefined, {
+      onSuccess: (response) => {
+        window.location.href = response.portal_session_url;
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+        });
+      },
+    });
+  };
 
   return (
     <ProtectedLayout>
@@ -46,7 +65,6 @@ export default function SettingsLayout({
 
       <div className="flex min-h-screen w-full p-[40px]">
         <Tabs defaultValue={activeTab} className="w-full">
-          {/* Sidebar Tabs */}
           <div className="flex justify-between items-end">
             <TabsList>
               {tabs.map((tab) => (
@@ -57,12 +75,15 @@ export default function SettingsLayout({
                 </Link>
               ))}
             </TabsList>
-            <Button className="bg-blue-600 text-white mt-4 hover:bg-blue-700">
+            <LoadingButton
+              className="bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
+              onClick={onUpdatePaymentDetailsClick}
+              loading={isPending}
+            >
               Update Payment Details
-            </Button>
+            </LoadingButton>
           </div>
 
-          {/* Content Area */}
           <div className="w-full pt-[24px]">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="w-full">
