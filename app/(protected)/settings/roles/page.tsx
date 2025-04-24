@@ -34,7 +34,7 @@ export default function RolesPage() {
         id: "actions",
         cell: ({ row }) => (
           <div className="flex gap-6 justify-end">
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="outline" size="sm">
               <Link href={`/settings/roles/${row.original.id}/edit`}>
                 <Pencil className="w-4 h-4" />
                 Edit
@@ -48,11 +48,7 @@ export default function RolesPage() {
               onConfirm={() => deleteRole(row.original.id)}
               // @ts-ignore
               triggerText={
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="text-white bg-[#DC2626]"
-                >
+                <Button variant="outline" size="sm" className="text-[#DC2626]">
                   <Trash2 className="w-4 h-4" />
                   Delete
                 </Button>
@@ -81,7 +77,7 @@ export default function RolesPage() {
             per-site basis.{" "}
             <a
               href="https://help.helpsite.com/articles/7915-user-permissions-roles"
-              className="text-[#3B82F6]"
+              className="text-[#00F]"
             >
               Learn more.
             </a>

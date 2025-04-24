@@ -4,12 +4,13 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import SitePermissionsTable from "@/components/roles/site-permissions-table";
 import { useCreateRole } from "@/hooks/roles/useCreateRole";
 import { useUpdateRole } from "@/hooks/roles/useUpdateRole";
 import { useRouter } from "next/navigation";
+import { LoadingButton } from "@/components/loading-button";
+import { Plus } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(1, "Role name is required"),
@@ -28,6 +29,7 @@ interface SitePermission {
   site_title: string;
   can_view: boolean;
   can_edit: boolean;
+  public_url: string;
 }
 
 export function RoleForm({
@@ -37,10 +39,8 @@ export function RoleForm({
   const router = useRouter();
   const [permissions, setPermissions] =
     useState<SitePermission[]>(sitePermissions);
-  // @ts-ignore
-  const { mutate: createRole, isLoading: isCreating } = useCreateRole();
-  // @ts-ignore
-  const { mutate: updateRole, isLoading: isUpdating } = useUpdateRole();
+  const { mutate: createRole, isPending: isCreating } = useCreateRole();
+  const { mutate: updateRole, isPending: isUpdating } = useUpdateRole();
 
   const isLoading = isCreating || isUpdating;
 
@@ -114,10 +114,12 @@ export function RoleForm({
           Users
         </h3>
         <p className="text-sm leading-[20px] text-[#71717A] mt-1">
-          After this role is created, you'll be able to add users to it from the
+          After this role is created, you&#39;ll be able to add users to it from
+          the{" "}
           <a
             href="https://help.helpsite.com/articles/7915-user-permissions-roles"
-            className="text-[#3B82F6]"
+            className="text-[#00F]"
+            target="_blank"
           >
             Team
           </a>{" "}
@@ -125,17 +127,20 @@ export function RoleForm({
         </p>
       </div>
 
-      <Button
+      <LoadingButton
         type="submit"
         disabled={isLoading}
         className="bg-[#3B82F6] text-white"
       >
-        {isLoading
-          ? "Saving..."
-          : defaultValues?.name
-            ? "Update Role"
-            : "Create Role"}
-      </Button>
+        {defaultValues?.name ? (
+          "Update Role"
+        ) : (
+          <>
+            <Plus className="w-4 h-4" />
+            Create Role
+          </>
+        )}
+      </LoadingButton>
     </form>
   );
 }

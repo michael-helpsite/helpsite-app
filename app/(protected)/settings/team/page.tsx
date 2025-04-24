@@ -236,10 +236,10 @@ export default function TeamPage() {
                 <SelectValue placeholder="Select a role" />
               </SelectTrigger>
               <SelectContent>
-                {roles.map(([groupLabel, items], groupIdx) => (
+                {roles.map(([groupLabel, items]: any, groupIdx: any) => (
                   <SelectGroup key={groupIdx}>
                     <SelectLabel>{groupLabel}</SelectLabel>
-                    {items.map(([label, val]) => (
+                    {items.map(([label, val]: any) => (
                       <SelectItem key={val} value={val}>
                         {label}
                       </SelectItem>
