@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +15,7 @@ import DeleteAccountModal from "@/components/delete-account-modal";
 import Link from "next/link";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
+import { Loader2Icon } from "lucide-react";
 
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
@@ -43,7 +44,6 @@ export default function MyProfile() {
     },
   });
 
-  // ✅ Prepopulate form when user data is available
   useEffect(() => {
     if (user) {
       setValue("full_name", user.full_name || "");
@@ -70,7 +70,6 @@ export default function MyProfile() {
 
   return (
     <div className="bg-white max-w-xl">
-      {/* My Profile */}
       <h2 className="text-[#18181B] text-lg font-medium leading-[28px]">
         My Profile
       </h2>
@@ -79,125 +78,118 @@ export default function MyProfile() {
       </p>
 
       {isLoading ? (
-        <div className="space-y-5 pb-5">
-          <Skeleton className="h-8 w-3/4" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-10 w-1/2" />
-        </div>
+        <Loader2Icon className="animate-spin" />
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-5">
-          {/* Full Name */}
-          <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Full Name
-            </Label>
-            <Controller
-              name="full_name"
-              control={control}
-              render={({ field }) => <Input {...field} className="mt-2" />}
-            />
-            {errors.full_name && (
-              <p className="text-red-500 text-xs mt-1">
-                {errors.full_name.message}
-              </p>
-            )}
-          </div>
-
-          {/* Email */}
-          <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Email
-            </Label>
-            <Controller
-              name="email"
-              control={control}
-              render={({ field }) => <Input {...field} className="mt-2" />}
-            />
-            {errors.email && (
-              <p className="text-red-500 text-xs mt-1">
-                {errors.email.message}
-              </p>
-            )}
-          </div>
-
-          {/* New Password */}
-          <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              New Password (leave blank if you don’t want to change)
-            </Label>
-            <Controller
-              name="password"
-              control={control}
-              render={({ field }) => (
-                <Input type="password" {...field} className="mt-2" />
+        <>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-5">
+            <div>
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Full Name
+              </Label>
+              <Controller
+                name="full_name"
+                control={control}
+                render={({ field }) => <Input {...field} className="mt-2" />}
+              />
+              {errors.full_name && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.full_name.message}
+                </p>
               )}
-            />
-          </div>
+            </div>
 
-          {/* Current Password */}
-          <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Current Password (required to confirm changes)
-            </Label>
-            <Controller
-              name="current_password"
-              control={control}
-              render={({ field }) => (
-                <Input type="password" {...field} className="mt-2" />
+            <div>
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Email
+              </Label>
+              <Controller
+                name="email"
+                control={control}
+                render={({ field }) => <Input {...field} className="mt-2" />}
+              />
+              {errors.email && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.email.message}
+                </p>
               )}
-            />
-            {errors.current_password && (
-              <p className="text-red-500 text-xs mt-1">
-                {errors.current_password.message}
-              </p>
-            )}
+            </div>
+
+            {/* New Password */}
+            <div>
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                New Password (leave blank if you don’t want to change)
+              </Label>
+              <Controller
+                name="password"
+                control={control}
+                render={({ field }) => (
+                  <Input type="password" {...field} className="mt-2" />
+                )}
+              />
+            </div>
+
+            {/* Current Password */}
+            <div>
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Current Password (required to confirm changes)
+              </Label>
+              <Controller
+                name="current_password"
+                control={control}
+                render={({ field }) => (
+                  <Input type="password" {...field} className="mt-2" />
+                )}
+              />
+              {errors.current_password && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.current_password.message}
+                </p>
+              )}
+            </div>
+
+            {/* Update Button */}
+            <LoadingButton
+              type="submit"
+              className="bg-[#3B82F6] text-white mt-4"
+              loading={isPending}
+            >
+              Update
+            </LoadingButton>
+          </form>
+
+          <Separator />
+
+          {/* Two-Factor Authentication */}
+          <div className="py-5">
+            <h3 className="text-[#18181B] text-lg font-medium leading-[28px]">
+              Two-Factor Authentication
+            </h3>
+            <p className="text-[#71717A] text-sm leading-[20px]">
+              Two-factor authentication adds an additional layer of protection.
+            </p>
+            <Link href="/settings/two-factor" passHref>
+              <Button className=" bg-[#F4F4F5] text-[#18181B] mt-4">
+                Enable...
+              </Button>
+            </Link>
           </div>
 
-          {/* Update Button */}
-          <LoadingButton
-            type="submit"
-            className="bg-[#3B82F6] text-white mt-4"
-            loading={isPending}
-          >
-            Update
-          </LoadingButton>
-        </form>
+          {/* Separator */}
+          <Separator className="my-7" />
+
+          {/* Delete Account */}
+          <div className="pb-5">
+            <h3 className="text-[#18181B] text-lg font-medium leading-[28px]">
+              Delete Account
+            </h3>
+            <p className="text-[#71717A] text-sm leading-[20px]">
+              You can permanently delete your account by clicking below. This
+              action cannot be undone.
+            </p>
+            <DeleteAccountModal />
+          </div>
+        </>
       )}
-
-      {/* Separator */}
-      <Separator />
-
-      {/* Two-Factor Authentication */}
-      <div className="py-5">
-        <h3 className="text-[#18181B] text-lg font-medium leading-[28px]">
-          Two-Factor Authentication
-        </h3>
-        <p className="text-[#71717A] text-sm leading-[20px]">
-          Two-factor authentication adds an additional layer of protection.
-        </p>
-        <Link href="/settings/two-factor" passHref>
-          <Button className=" bg-[#F4F4F5] text-[#18181B] mt-4">
-            Enable...
-          </Button>
-        </Link>
-      </div>
-
-      {/* Separator */}
-      <Separator className="my-7" />
-
-      {/* Delete Account */}
-      <div className="pb-5">
-        <h3 className="text-[#18181B] text-lg font-medium leading-[28px]">
-          Delete Account
-        </h3>
-        <p className="text-[#71717A] text-sm leading-[20px]">
-          You can permanently delete your account by clicking below. This action
-          cannot be undone.
-        </p>
-        <DeleteAccountModal />
-      </div>
     </div>
   );
 }

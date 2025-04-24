@@ -32,7 +32,6 @@ import {
   Trash2,
   Plus,
 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -43,6 +42,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useExportSites } from "@/hooks/sites/useExportSites";
 import { Separator } from "@/components/ui/separator";
+import { Loader2Icon } from "lucide-react";
 
 export default function SitesPage() {
   const router = useRouter();
@@ -50,14 +50,13 @@ export default function SitesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { exportCSV } = useExportSites();
 
-  // ✅ Column Definitions
   const columns: ColumnDef<any>[] = [
     {
       accessorKey: "title",
       header: "Site",
       cell: ({ row }) => (
         <div className="flex flex-col">
-          <a href="#" className="text-blue-600 hover:underline">
+          <a href="#" className="text-[#00F] hover:underline">
             {row.original.title}
           </a>
           <span className="text-sm text-gray-500">
@@ -73,7 +72,7 @@ export default function SitesPage() {
         <a
           href={`https://${row.original.subdomain}.helpsite.com`}
           target="_blank"
-          className="text-blue-600 hover:underline"
+          className="text-[#00F] hover:underline"
         >
           {row.original.subdomain}.helpsite.com
         </a>
@@ -94,7 +93,7 @@ export default function SitesPage() {
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="outline" size="icon">
               <MoreVertical className="w-5 h-5" />
             </Button>
           </DropdownMenuTrigger>
@@ -129,7 +128,6 @@ export default function SitesPage() {
     },
   ];
 
-  // ✅ React Table Setup
   const table = useReactTable({
     data: sites || [],
     columns,
@@ -138,7 +136,6 @@ export default function SitesPage() {
 
   return (
     <div className="max-w-5xl space-y-6">
-      {/* Header Section */}
       <div>
         <h1 className="text-[#18181B] text-lg font-medium leading-[28px]">
           Manage Sites
@@ -148,76 +145,69 @@ export default function SitesPage() {
         </p>
       </div>
 
-      {/* New Site Button */}
       <Button
         className="bg-[#3B82F6] text-white rounded-md text-sm px-4 py-2"
-        onClick={() => router.push("/sites/new")}
+        onClick={() => router.push("/settings/sites/new")}
       >
         <Plus /> New Site
       </Button>
 
-      {/* Table */}
-      <div className="border rounded-lg overflow-hidden">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className="text-[#71717A] text-sm font-medium"
-                  >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              // ✅ Show Skeleton While Loading
-              [...Array(3)].map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell colSpan={4}>
-                    <Skeleton className="h-8 w-full" />
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : error ? (
-              // ✅ Handle API Error
-              <TableRow>
-                <TableCell colSpan={4} className="text-center text-red-500">
-                  Failed to load sites.
-                </TableCell>
-              </TableRow>
-            ) : sites.length === 0 ? (
-              // ✅ Handle No Sites Available
-              <TableRow>
-                <TableCell colSpan={4} className="text-center text-gray-500">
-                  No sites available.
-                </TableCell>
-              </TableRow>
-            ) : (
-              // ✅ Render Table Rows
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="text-sm text-gray-900">
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
+        <div className="border rounded-lg overflow-hidden">
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead
+                      key={header.id}
+                      className="text-[#71717A] text-sm font-medium"
+                    >
                       {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
+                        header.column.columnDef.header,
+                        header.getContext(),
                       )}
-                    </TableCell>
+                    </TableHead>
                   ))}
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {error ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-red-500">
+                    Failed to load sites.
+                  </TableCell>
+                </TableRow>
+              ) : sites.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-gray-500">
+                    No sites available.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        className="text-sm text-gray-900"
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       {/* ✅ Delete Confirmation Dialog */}
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

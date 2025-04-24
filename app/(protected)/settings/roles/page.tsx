@@ -7,11 +7,10 @@ import {
   flexRender,
   ColumnDef,
 } from "@tanstack/react-table";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { useRoles } from "@/hooks/roles/useRoles"; // adjust path as needed
-import { Skeleton } from "@/components/ui/skeleton";
+import { useRoles } from "@/hooks/roles/useRoles";
 import Link from "next/link";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { useDeleteRole } from "@/hooks/roles/useDeleteRole";
@@ -95,10 +94,7 @@ export default function RolesPage() {
 
       <div className="w-full border rounded-md overflow-hidden">
         {isLoading ? (
-          <div className="p-4 space-y-2">
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-6 w-1/2" />
-          </div>
+          <Loader2Icon className="animate-spin" />
         ) : (
           <Table>
             <TableBody>

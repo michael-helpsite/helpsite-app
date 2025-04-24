@@ -2,6 +2,7 @@
 
 import { RoleForm } from "@/components/roles/role-form";
 import { useNewRole } from "@/hooks/roles/useNewRole";
+import { Loader2Icon } from "lucide-react";
 
 export default function NewRolePage() {
   const { data: sitePermissions, isLoading } = useNewRole();
@@ -24,7 +25,9 @@ export default function NewRolePage() {
         </p>
       </div>
 
-      {!isLoading && sitePermissions && (
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
         <RoleForm sitePermissions={sitePermissions.data} />
       )}
     </div>
