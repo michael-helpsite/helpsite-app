@@ -132,7 +132,7 @@ const SignupPage = () => {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="Email" {...field} />
+                      <Input type="text" placeholder="Email" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
