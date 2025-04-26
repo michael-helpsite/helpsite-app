@@ -7,7 +7,7 @@ import {
   flexRender,
   ColumnDef,
 } from "@tanstack/react-table";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useRoles } from "@/hooks/roles/useRoles";

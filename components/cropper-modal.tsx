@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import Cropper from "react-easy-crop";
+import { useRef, useEffect, useState } from "react";
+import { Cropper, CropperRef } from "react-advanced-cropper";
+import "react-advanced-cropper/dist/style.css";
+
 import {
   AlertDialog,
   AlertDialogContent,
@@ -11,7 +13,6 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { getCroppedImage } from "@/utils/cropImage";
 
 interface CropperModalProps {
   image: string | null;
@@ -26,14 +27,21 @@ export default function CropperModal({
   onClose,
   onCropComplete,
 }: CropperModalProps) {
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
+  const cropperRef = useRef<CropperRef>(null);
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (image) {
+      setSrc(image);
+    }
+  }, [image]);
 
   const handleCrop = async () => {
-    if (!image || !croppedAreaPixels) return;
-    const cropped = await getCroppedImage(image, croppedAreaPixels);
-    onCropComplete(cropped);
+    const canvas = cropperRef.current?.getCanvas();
+    const croppedImage = canvas?.toDataURL("image/jpeg");
+    if (croppedImage) {
+      onCropComplete(croppedImage);
+    }
     onClose();
   };
 
@@ -44,20 +52,18 @@ export default function CropperModal({
           <AlertDialogTitle>Crop Image</AlertDialogTitle>
         </AlertDialogHeader>
 
-        {image && (
+        {src && (
           <>
-            <div className="relative flex-1 bg-gray-200">
+            <div className="relative flex-1 bg-gray-200 overflow-hidden">
               <Cropper
-                image={image}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                showGrid={false}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={(_, croppedPixels) =>
-                  setCroppedAreaPixels(croppedPixels)
-                }
+                ref={cropperRef}
+                src={src}
+                stencilProps={{ aspectRatio: 1 }}
+                className="h-full w-full"
+                style={{
+                  height: "100%",
+                  width: "100%",
+                }}
               />
             </div>
 

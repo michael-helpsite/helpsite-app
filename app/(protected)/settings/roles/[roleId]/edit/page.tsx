@@ -4,7 +4,8 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Separator } from "@/components/ui/separator";
 import { RoleForm } from "@/components/roles/role-form";
-import { useGetRole } from "@/hooks/roles/useGetRole"; // <-- you'll need this hook
+import { useGetRole } from "@/hooks/roles/useGetRole";
+import { Loader2Icon } from "lucide-react";
 
 export default function EditRolePage() {
   const { roleId } = useParams();
@@ -18,10 +19,6 @@ export default function EditRolePage() {
       setRoleData({ name: role.name });
     }
   }, [role]);
-
-  if (isLoading || !role) {
-    return <p className="text-sm text-muted-foreground">Loading role...</p>;
-  }
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -43,7 +40,9 @@ export default function EditRolePage() {
 
       <Separator />
 
-      {role && (
+      {isLoading ? (
+        <Loader2Icon className="animate-spin" />
+      ) : (
         <RoleForm defaultValues={role} sitePermissions={site_permissions} />
       )}
     </div>
