@@ -14,7 +14,6 @@ import { useRoles } from "@/hooks/roles/useRoles";
 import Link from "next/link";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { useDeleteRole } from "@/hooks/roles/useDeleteRole";
-import { Loader2Icon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -83,7 +82,7 @@ export default function RolesPage() {
         ),
       },
     ],
-    [],
+    [handleDeleteUserRole],
   );
 
   const table = useReactTable({

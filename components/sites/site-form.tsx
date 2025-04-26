@@ -5,18 +5,26 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { useCreateSite } from "@/hooks/sites/useCreateSite";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+import { LoadingButton } from "@/components/loading-button";
+import { formatRailsError } from "@/lib/utils";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const siteSchema = z.object({
-  companyTitle: z
-    .string()
-    .min(3, "Company title must be at least 3 characters"),
-  websiteUrl: z.string().url("Enter a valid URL"),
-  helpSiteUrl: z.string().min(3, "HelpSite URL must be at least 3 characters"),
-  customDomain: z.string().optional(),
+  title: z.string().min(3, "Company title must be at least 3 characters"),
+  website_url: z.string().url("Enter a valid URL"),
+  subdomain: z.string().min(3, "HelpSite URL must be at least 3 characters"),
+  cname: z.string().optional(),
 });
 
 export default function SiteForm() {
+  const { toast } = useToast();
+  const { mutate: createSite, isPending: isCreating } = useCreateSite();
+  const router = useRouter();
+
   const {
     control,
     handleSubmit,
@@ -24,15 +32,35 @@ export default function SiteForm() {
   } = useForm({
     resolver: zodResolver(siteSchema),
     defaultValues: {
-      companyTitle: "",
-      websiteUrl: "",
-      helpSiteUrl: "",
-      customDomain: "",
+      title: "",
+      website_url: "",
+      subdomain: "",
+      cname: "",
     },
   });
 
   const onSubmit = (data: any) => {
-    console.log("Creating site with data:", data);
+    createSite(
+      { site: data },
+      {
+        onSuccess: (response) => {
+          const { id } = response;
+          router.push(`/sites/${id}/articles`);
+        },
+        onError: (error) => {
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Something went wrong!",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      },
+    );
   };
 
   return (
@@ -42,14 +70,14 @@ export default function SiteForm() {
           Company Title
         </Label>
         <Controller
-          name="companyTitle"
+          name="title"
           control={control}
           render={({ field }) => (
             <Input {...field} className="mt-2" placeholder="Company Name" />
           )}
         />
-        {errors.companyTitle && (
-          <p className="text-red-500 text-xs">{errors.companyTitle.message}</p>
+        {errors.title && (
+          <p className="text-red-500 text-xs">{errors.title.message}</p>
         )}
         <p className="text-[#71717A] text-sm mt-1">
           Usually the name of your product or company. Shown on your knowledge
@@ -60,10 +88,10 @@ export default function SiteForm() {
       {/* Main Website URL */}
       <div>
         <Label className="text-[#18181B] text-sm font-medium">
-          Main Website URL
+          Main Website URL (Optional)
         </Label>
         <Controller
-          name="websiteUrl"
+          name="website_url"
           control={control}
           render={({ field }) => (
             <Input
@@ -73,8 +101,8 @@ export default function SiteForm() {
             />
           )}
         />
-        {errors.websiteUrl && (
-          <p className="text-red-500 text-xs">{errors.websiteUrl.message}</p>
+        {errors.website_url && (
+          <p className="text-red-500 text-xs">{errors.website_url.message}</p>
         )}
       </div>
 
@@ -83,28 +111,26 @@ export default function SiteForm() {
         <Label className="text-[#18181B] text-sm font-medium">
           Choose a HelpSite URL
         </Label>
-        <div className="flex items-center gap-2 mt-2">
-          <Controller
-            name="helpSiteUrl"
-            control={control}
-            render={({ field }) => (
-              <div className="flex rounded-md shadow-sm">
-                <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-r-0 border-gray-300 text-gray-600 text-sm">
-                  https://
-                </span>
-                <Input
-                  {...field}
-                  className="flex-1 h-10 block w-full border-y border-gray-300 border-x-0 rounded-none focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-                />
-                <span className="inline-flex items-center px-3 h-10 rounded-r-md border border-l-0 border-gray-300 text-gray-600 text-sm">
-                  .helpsite.us
-                </span>
-              </div>
-            )}
-          />
-        </div>
-        {errors.helpSiteUrl && (
-          <p className="text-red-500 text-xs">{errors.helpSiteUrl.message}</p>
+        <Controller
+          name="subdomain"
+          control={control}
+          render={({ field }) => (
+            <div className="flex rounded-md shadow-sm">
+              <span className="inline-flex items-center px-3 h-10 rounded-l-md border border-r-0 border-gray-300 text-gray-600 text-sm">
+                https://
+              </span>
+              <Input
+                {...field}
+                className="flex-1 h-10 block w-full border-y border-gray-300 border-x-0 rounded-none focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              />
+              <span className="inline-flex items-center px-3 h-10 rounded-r-md border border-l-0 border-gray-300 text-gray-600 text-sm">
+                .helpsite.us
+              </span>
+            </div>
+          )}
+        />
+        {errors.subdomain && (
+          <p className="text-red-500 text-xs">{errors.subdomain.message}</p>
         )}
         <p className="text-[#71717A] text-sm mt-1">
           Your knowledge base site will appear at this URL.
@@ -113,11 +139,11 @@ export default function SiteForm() {
 
       {/* Custom Domain */}
       <div>
-        <Label className="text-[#18181B] text-sm font-medium">
+        <Label className="text-[#18181B] text-sm font-medium mb-2">
           Choose a Custom Domain (Optional)
         </Label>
         <Controller
-          name="customDomain"
+          name="cname"
           control={control}
           render={({ field }) => (
             <div className="flex rounded-md shadow-sm">
@@ -134,10 +160,13 @@ export default function SiteForm() {
         />
       </div>
 
-      {/* Submit Button */}
-      <Button type="submit" className="bg-[#3B82F6] text-white rounded-md">
+      <LoadingButton
+        type="submit"
+        className="bg-[#3B82F6] text-white rounded-md w-full"
+        loading={isCreating}
+      >
         Create Site
-      </Button>
+      </LoadingButton>
     </form>
   );
 }
