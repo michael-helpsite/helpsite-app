@@ -10,15 +10,40 @@ import {
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { useRoles } from "@/hooks/roles/useRoles"; // adjust path as needed
-import { Skeleton } from "@/components/ui/skeleton";
+import { useRoles } from "@/hooks/roles/useRoles";
 import Link from "next/link";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { useDeleteRole } from "@/hooks/roles/useDeleteRole";
+import { Loader2Icon } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function RolesPage() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { data = [], isLoading } = useRoles();
   const { mutate: deleteRole } = useDeleteRole();
+
+  const handleDeleteUserRole = (id: any) => {
+    deleteRole(id, {
+      onSuccess: () => {
+        toast({
+          title: "Role deleted",
+          description: "Role deleted successful.",
+        });
+
+        queryClient.invalidateQueries({
+          queryKey: ["roles"],
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+        });
+      },
+    });
+  };
 
   const columns = useMemo<ColumnDef<{ id: number; name: string }>[]>(
     () => [
@@ -34,7 +59,7 @@ export default function RolesPage() {
         id: "actions",
         cell: ({ row }) => (
           <div className="flex gap-6 justify-end">
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="outline" size="sm">
               <Link href={`/settings/roles/${row.original.id}/edit`}>
                 <Pencil className="w-4 h-4" />
                 Edit
@@ -45,14 +70,10 @@ export default function RolesPage() {
               description={`Are you sure you want to delete "${row.original.name}"? This action cannot be undone.`}
               confirmText="Delete"
               cancelText="Cancel"
-              onConfirm={() => deleteRole(row.original.id)}
+              onConfirm={() => handleDeleteUserRole(row.original.id)}
               // @ts-ignore
               triggerText={
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="text-white bg-[#DC2626]"
-                >
+                <Button variant="outline" size="sm" className="text-[#DC2626]">
                   <Trash2 className="w-4 h-4" />
                   Delete
                 </Button>
@@ -81,7 +102,7 @@ export default function RolesPage() {
             per-site basis.{" "}
             <a
               href="https://help.helpsite.com/articles/7915-user-permissions-roles"
-              className="text-[#3B82F6]"
+              className="text-[#00F]"
             >
               Learn more.
             </a>
@@ -99,10 +120,7 @@ export default function RolesPage() {
 
       <div className="w-full border rounded-md overflow-hidden">
         {isLoading ? (
-          <div className="p-4 space-y-2">
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-6 w-1/2" />
-          </div>
+          <Loader2Icon className="animate-spin" />
         ) : (
           <Table>
             <TableBody>

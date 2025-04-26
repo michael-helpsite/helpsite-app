@@ -17,7 +17,7 @@ export default function NewRolePage() {
           per-site basis.{" "}
           <a
             href="https://help.helpsite.com/articles/7915-user-permissions-roles"
-            className="text-[#3B82F6]"
+            className="text-[#00F]"
           >
             Learn more.
           </a>
