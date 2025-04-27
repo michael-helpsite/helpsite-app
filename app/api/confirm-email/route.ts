@@ -1,7 +1,12 @@
+import { getIronSession } from "iron-session";
+import { sessionOptions, SessionData } from "@/lib/session";
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import api from "@/lib/axios";
 
 export async function GET(req: NextRequest) {
+  const session = await getIronSession<SessionData>(cookies(), sessionOptions);
+
   const { searchParams } = new URL(req.url);
   const token = searchParams.get("confirmation_token");
 
@@ -14,10 +19,16 @@ export async function GET(req: NextRequest) {
       params: { confirmation_token: token },
     });
 
-    return NextResponse.redirect(new URL("/?confirmed=1", req.url));
+    session.flashMessage = "Account confirmed successfully!";
+    session.flashType = "success";
+    await session.save();
+
+    return NextResponse.redirect(new URL("/", req.url));
   } catch {
-    return NextResponse.redirect(
-      new URL("/?error=confirmation_failed", req.url),
-    );
+    session.flashMessage = "Confirmation failed.";
+    session.flashType = "error";
+    await session.save();
+
+    return NextResponse.redirect(new URL("/", req.url));
   }
 }

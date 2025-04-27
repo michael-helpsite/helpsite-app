@@ -9,7 +9,6 @@ import { useCreateSite } from "@/hooks/sites/useCreateSite";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { LoadingButton } from "@/components/loading-button";
-import { formatRailsError } from "@/lib/utils";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 
@@ -48,6 +47,7 @@ export default function SiteForm() {
           router.push(`/sites/${id}/articles`);
         },
         onError: (error) => {
+          // @ts-ignore
           const { errors } = error?.response?.data;
           toast({
             title: "Something went wrong",

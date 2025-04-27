@@ -20,7 +20,7 @@ import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { LoadingButton } from "@/components/loading-button";
-//import { useSearchParams } from "next/navigation";
+import { useFlashMessage } from "@/hooks/useFlashMessage";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -31,7 +31,7 @@ const LoginPage = () => {
   const [error, setError] = useState("");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  //const searchParams = useSearchParams();
+  const { data: flashData, isLoading, isSuccess } = useFlashMessage();
   const [confirmed, setConfirmed] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -69,28 +69,6 @@ const LoginPage = () => {
     }
   };
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      setConfirmed(params.get("confirmed") === "1");
-    }
-  }, []);
-
-  /**
-   * const searchParams = useSearchParams();
-   *   const confirmed = searchParams.get("confirmed") === "1";
-   */
-
-  /**
-   *
-   *   useEffect(() => {
-   *     const msg = searchParams.get("callbackUrl");
-   *     if (msg) {
-   *       setMessage("You need to sign in or sign up before continuing.");
-   *     }
-   *   }, [searchParams]);
-   */
-
   return (
     <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[1fr_475px]">
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
@@ -121,13 +99,15 @@ const LoginPage = () => {
             </Alert>
           )}
 
-          {error && (
+          {flashData && (
             <Alert
               className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
               variant="destructive"
             >
               <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">{error}</AlertTitle>
+              <AlertTitle className="flex-1">
+                {flashData.flashMessage}
+              </AlertTitle>
             </Alert>
           )}
 
