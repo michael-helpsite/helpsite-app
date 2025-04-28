@@ -32,6 +32,9 @@ export function useArticles(
   return useQuery({
     queryKey: ["articles", siteId, filters],
     queryFn: () => fetchArticles(siteId, filters),
-    staleTime: 5 * 60 * 1000, // Cache articles for 5 minutes
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+    keepPreviousData: false,
   });
 }
