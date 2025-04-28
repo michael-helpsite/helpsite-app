@@ -45,7 +45,7 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
           const canExpand = row.getCanExpand();
 
           return (
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 min-w-[250px]">
               {canExpand ? (
                 <Button
                   variant="ghost"

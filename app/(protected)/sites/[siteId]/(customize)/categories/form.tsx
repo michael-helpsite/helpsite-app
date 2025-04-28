@@ -3,8 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -13,7 +13,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -21,6 +20,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { LoadingButton } from "@/components/loading-button";
+import { useCreateCategory } from "@/hooks/categories/useCreateCategory";
+import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
+import { useQueryClient } from "@tanstack/react-query";
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required." }),
@@ -36,29 +41,58 @@ const formSchema = z.object({
 type CategoryFormData = z.infer<typeof formSchema>;
 
 interface CategoryFormProps {
+  siteId: any;
   categories?: { id: number; title: string }[];
+  onSuccess?: () => void; // 🆕
 }
 
-export function CategoryForm({ categories = [] }: CategoryFormProps) {
+export function CategoryForm({
+  siteId,
+  categories = [],
+  onSuccess,
+}: CategoryFormProps) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { mutate: createCategory, isPending } = useCreateCategory(siteId);
+
   const form = useForm<CategoryFormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      title: "",
-      row_order_position: undefined,
-      parent_id: undefined,
-    },
   });
 
   const onSubmit = (data: CategoryFormData) => {
-    const parentId = data.parent_id ? Number(data.parent_id) : undefined;
-    console.log("Submitted:", { ...data, parent_id: parentId });
-    // send to backend
+    createCategory(
+      { category: data },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Category Created",
+            description: "Category was successfully created.",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["categories", siteId],
+          });
+          onSuccess?.();
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data || {};
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      },
+    );
   };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* Title */}
         <FormField
           control={form.control}
           name="title"
@@ -73,7 +107,6 @@ export function CategoryForm({ categories = [] }: CategoryFormProps) {
           )}
         />
 
-        {/* Parent Category Dropdown */}
         <FormField
           control={form.control}
           name="parent_id"
@@ -109,7 +142,13 @@ export function CategoryForm({ categories = [] }: CategoryFormProps) {
           <Button variant="outline" type="button">
             Close
           </Button>
-          <Button type="submit">Save changes</Button>
+          <LoadingButton
+            type="submit"
+            className="bg-[#3B82F6] text-white rounded-md"
+            loading={isPending}
+          >
+            Save changes
+          </LoadingButton>
         </div>
       </form>
     </Form>

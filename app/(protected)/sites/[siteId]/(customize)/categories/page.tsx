@@ -34,7 +34,7 @@ export default function CategoriesPage() {
           </p>
         </div>
 
-        <NewCategoryDialog />
+        <NewCategoryDialog siteId={siteId }/>
       </div>
 
       <div className="mt-8">

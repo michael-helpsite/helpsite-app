@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,11 +14,16 @@ import { Plus } from "lucide-react";
 import { CategoryForm } from "./form";
 import { useCategories } from "@/generated/hooks/useCategories";
 
-export function NewCategoryDialog() {
-  const { data, isLoading } = useCategories(1);
+interface NewCategoryDialogProps {
+  siteId: any;
+}
+
+export function NewCategoryDialog({ siteId }: NewCategoryDialogProps) {
+  const { data, isLoading } = useCategories(siteId); // you passed 1 before but should be dynamic
+  const [open, setOpen] = React.useState(false); // 🆕
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="bg-[#3B82F6] text-white">
           <Plus className="w-4 h-4 mr-2" /> New Category
@@ -34,7 +40,13 @@ export function NewCategoryDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        {!isLoading && <CategoryForm categories={data?.data} />}
+        {!isLoading && (
+          <CategoryForm
+            siteId={siteId}
+            categories={data?.data}
+            onSuccess={() => setOpen(false)}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

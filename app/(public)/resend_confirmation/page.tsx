@@ -14,8 +14,6 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
 import { useResendConfirmation } from "@/hooks/auth/useResendConfirmation";
 import { useToast } from "@/hooks/use-toast";
