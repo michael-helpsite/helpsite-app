@@ -32,10 +32,7 @@ const formSchema = z.object({
   row_order_position: z
     .number({ invalid_type_error: "Must be a number" })
     .optional(),
-  parent_id: z
-    .union([z.string().transform(Number), z.undefined()])
-    .optional()
-    .or(z.literal("")),
+  parent_id: z.number({ invalid_type_error: "Must be a number" }).optional(),
 });
 
 type CategoryFormData = z.infer<typeof formSchema>;
@@ -139,7 +136,13 @@ export function CategoryForm({
         />
 
         <div className="flex gap-4">
-          <Button variant="outline" type="button">
+          <Button
+            variant="outline"
+            type="button"
+            onClick={() => {
+              onSuccess?.();
+            }}
+          >
             Close
           </Button>
           <LoadingButton

@@ -12,15 +12,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { CategoryForm } from "./form";
-import { useCategories } from "@/generated/hooks/useCategories";
 
 interface NewCategoryDialogProps {
   siteId: any;
+  categories: { id: number; title: string }[]; // 🆕 accept categories
 }
 
-export function NewCategoryDialog({ siteId }: NewCategoryDialogProps) {
-  const { data, isLoading } = useCategories(siteId); // you passed 1 before but should be dynamic
-  const [open, setOpen] = React.useState(false); // 🆕
+export function NewCategoryDialog({
+  siteId,
+  categories,
+}: NewCategoryDialogProps) {
+  const [open, setOpen] = React.useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -40,13 +42,11 @@ export function NewCategoryDialog({ siteId }: NewCategoryDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        {!isLoading && (
-          <CategoryForm
-            siteId={siteId}
-            categories={data?.data}
-            onSuccess={() => setOpen(false)}
-          />
-        )}
+        <CategoryForm
+          siteId={siteId}
+          categories={categories}
+          onSuccess={() => setOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );

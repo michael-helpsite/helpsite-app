@@ -8,7 +8,11 @@ import { CategoriesTable } from "@/components/categories-table";
 
 export default function CategoriesPage() {
   const { siteId } = useParams();
-  const { data: categories, isLoading, isError } = useCategories(siteId);
+  const {
+    data: categories,
+    isLoading,
+    isError,
+  } = useCategories(siteId as string); // Cast to string if needed
 
   if (isLoading) {
     return (
@@ -34,7 +38,7 @@ export default function CategoriesPage() {
           </p>
         </div>
 
-        <NewCategoryDialog siteId={siteId }/>
+        <NewCategoryDialog siteId={siteId} categories={categories} />
       </div>
 
       <div className="mt-8">
