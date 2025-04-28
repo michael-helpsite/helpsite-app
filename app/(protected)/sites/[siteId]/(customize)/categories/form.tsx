@@ -40,12 +40,14 @@ type CategoryFormData = z.infer<typeof formSchema>;
 interface CategoryFormProps {
   siteId: any;
   categories?: { id: number; title: string }[];
-  onSuccess?: () => void; // 🆕
+  parentId?: number | null; // 🆕 ADD THIS
+  onSuccess?: () => void;
 }
 
 export function CategoryForm({
   siteId,
   categories = [],
+  parentId,
   onSuccess,
 }: CategoryFormProps) {
   const queryClient = useQueryClient();
@@ -54,6 +56,9 @@ export function CategoryForm({
 
   const form = useForm<CategoryFormData>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      parent_id: parentId ?? undefined, // 🆕 Set parent preselected
+    },
   });
 
   const onSubmit = (data: CategoryFormData) => {
@@ -68,10 +73,9 @@ export function CategoryForm({
           queryClient.invalidateQueries({
             queryKey: ["categories", siteId],
           });
-          onSuccess?.();
+          onSuccess?.(); // 🆕 Close after success
         },
         onError: (error) => {
-          // @ts-ignore
           const { errors } = error?.response?.data || {};
           toast({
             title: "Something went wrong",
@@ -90,6 +94,7 @@ export function CategoryForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        {/* Title Field */}
         <FormField
           control={form.control}
           name="title"
@@ -104,6 +109,7 @@ export function CategoryForm({
           )}
         />
 
+        {/* Parent Category Field */}
         <FormField
           control={form.control}
           name="parent_id"
@@ -114,7 +120,7 @@ export function CategoryForm({
                 onValueChange={(val) =>
                   field.onChange(val === "null" ? undefined : Number(val))
                 }
-                value={field.value ? String(field.value) : "null"}
+                value={field.value !== undefined ? String(field.value) : "null"} // 🆕 Correct default
               >
                 <FormControl>
                   <SelectTrigger>
@@ -135,12 +141,13 @@ export function CategoryForm({
           )}
         />
 
+        {/* Buttons */}
         <div className="flex gap-4">
           <Button
             variant="outline"
             type="button"
             onClick={() => {
-              onSuccess?.();
+              onSuccess?.(); // 🆕 Close if manually clicking "Close"
             }}
           >
             Close

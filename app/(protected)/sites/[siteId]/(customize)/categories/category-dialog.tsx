@@ -1,50 +1,47 @@
 "use client";
 
-import React from "react";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 import { CategoryForm } from "./form";
 
 interface NewCategoryDialogProps {
   siteId: any;
-  categories: { id: number; title: string }[]; // 🆕 accept categories
+  categories: { id: number; title: string }[];
+  defaultParentId?: number | null;
+  open: boolean;
+  setOpen: (open: boolean) => void;
 }
 
 export function NewCategoryDialog({
   siteId,
   categories,
+  defaultParentId,
+  open,
+  setOpen,
 }: NewCategoryDialogProps) {
-  const [open, setOpen] = React.useState(false);
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="bg-[#3B82F6] text-white">
-          <Plus className="w-4 h-4 mr-2" /> New Category
-        </Button>
-      </DialogTrigger>
       <DialogContent className="sm:max-w-[488px]">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold leading-none text-foreground">
-            New Category
+            {defaultParentId ? "New Subcategory" : "New Category"}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground leading-normal">
-            Create a new category, or make this a subcategory by selecting a
-            parent category from the dropdown below.
+            {defaultParentId
+              ? "Create a new subcategory under selected parent."
+              : "Create a new category or select a parent to make a subcategory."}
           </DialogDescription>
         </DialogHeader>
 
         <CategoryForm
           siteId={siteId}
           categories={categories}
+          parentId={defaultParentId}
           onSuccess={() => setOpen(false)}
         />
       </DialogContent>

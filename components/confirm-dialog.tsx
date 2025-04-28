@@ -16,7 +16,7 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   onConfirm: () => void;
-  triggerText?: string;
+  triggerText?: any;
 }
 
 export default function ConfirmDialog({

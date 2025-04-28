@@ -1,10 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-export function useDeleteCategory() {
+export function useDeleteCategory(siteId: any) {
   return useMutation({
-    mutationFn: async (id: number) => {
-      await api.delete(`/api/v2/categories/${id}`);
+    mutationFn: async (id: any) => {
+      await api.delete(`/api/v2/sites/${siteId}/categories/${id}`);
     },
   });
 }

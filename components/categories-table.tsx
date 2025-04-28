@@ -9,7 +9,7 @@ import {
   useReactTable,
   flexRender,
 } from "@tanstack/react-table";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Trash2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -19,6 +19,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import Link from "next/link";
+import ConfirmDialog from "@/components/confirm-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+// import { useDeleteRole } from "@/hooks/roles/useDeleteRole"; ❌ Wrong
+import { useDeleteCategory } from "@/hooks/categories/useDeleteCategory"; // ✅ Correct
 
 interface Category {
   id: string;
@@ -30,10 +36,40 @@ interface Category {
 
 interface CategoriesTableProps {
   categories: Category[];
+  onAddSubcategory?: (parentId: string) => void;
+  siteId: any;
 }
 
-export function CategoriesTable({ categories }: CategoriesTableProps) {
+export function CategoriesTable({
+  categories,
+  onAddSubcategory,
+  siteId,
+}: CategoriesTableProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [expanded, setExpanded] = React.useState<ExpandedState>({});
+  const { mutate: deleteCategory } = useDeleteCategory(siteId); // ✅ Correct hook
+
+  const handleDeleteCategory = (id: string) => {
+    deleteCategory(id, {
+      onSuccess: () => {
+        toast({
+          title: "Category deleted",
+          description: "Category was successfully deleted.",
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["categories"],
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong!",
+          variant: "destructive",
+        });
+      },
+    });
+  };
 
   const columns = React.useMemo<ColumnDef<Category>[]>(
     () => [
@@ -80,19 +116,47 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
       {
         id: "subcategory",
         header: () => "Subcategory",
-        cell: ({ row }) => (row.depth > 0 ? "Yes" : "No"),
+        cell: ({ row }) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="cursor-pointer flex items-center gap-1"
+            onClick={() => onAddSubcategory?.(row.original.id)} // ✅ Correct way
+          >
+            <Plus className="w-4 h-4" />
+            Add
+          </Button>
+        ),
       },
       {
         id: "actions",
         header: () => "Actions",
         cell: ({ row }) => (
-          <Button variant="outline" size="sm">
-            Edit
-          </Button>
+          <div className="flex gap-2 justify-end">
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/settings/categories/${row.original.id}/edit`}>
+                <Pencil className="w-4 h-4" />
+                Edit
+              </Link>
+            </Button>
+            <ConfirmDialog
+              title="Delete Category?"
+              description={`Are you sure you want to delete "${row.original.title}"? This action cannot be undone.`}
+              confirmText="Delete"
+              cancelText="Cancel"
+              onConfirm={() => handleDeleteCategory(row.original.id)}
+              triggerText={
+                <Button variant="destructive" size="sm">
+                  <Trash2 className="w-4 h-4" />
+                  Delete
+                </Button>
+              }
+            />
+          </div>
         ),
       },
     ],
-    [],
+    [onAddSubcategory, handleDeleteCategory],
   );
 
   const table = useReactTable({
