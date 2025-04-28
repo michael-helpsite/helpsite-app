@@ -10,9 +10,9 @@ export async function GET(req: NextRequest) {
   const flashType = session.flashType;
 
   // After reading flash, clear it
-  //session.flashMessage = null;
-  //session.flashType = null;
-  //await session.save();
+  session.flashMessage = null;
+  session.flashType = null;
+  await session.save();
 
   return NextResponse.json({ flashMessage, flashType });
 }

@@ -18,9 +18,10 @@ import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
 import { useFlashMessage } from "@/hooks/useFlashMessage";
+import { FlashAlert } from "@/components/flash-alert";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -31,8 +32,7 @@ const LoginPage = () => {
   const [error, setError] = useState("");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const { data: flashData, isLoading, isSuccess } = useFlashMessage();
-  const [confirmed, setConfirmed] = useState(false);
+  const { data: flashData } = useFlashMessage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -90,26 +90,17 @@ const LoginPage = () => {
             Enter your email below to login to your account.
           </p>
 
-          {confirmed && (
-            <Alert className="flex items-center space-x-2 mt-5 [&>svg]:top-3">
-              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">
-                Email confirmed successfully. Please sign in.
-              </AlertTitle>
-            </Alert>
-          )}
-
-          {flashData && (
+          {error && (
             <Alert
               className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
               variant="destructive"
             >
               <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">
-                {flashData.flashMessage}
-              </AlertTitle>
+              <AlertTitle className="flex-1">{error}</AlertTitle>
             </Alert>
           )}
+
+          <FlashAlert flashData={flashData} />
 
           <Form {...form}>
             <form

@@ -19,16 +19,19 @@ export async function GET(req: NextRequest) {
       params: { confirmation_token: token },
     });
 
-    session.flashMessage = "Account confirmed successfully!";
-    session.flashType = "success";
+    session.flashMessage =
+      "Your account was successfully confirmed. Please sign in.";
+    session.flashType = "notice";
     await session.save();
 
     return NextResponse.redirect(new URL("/", req.url));
-  } catch {
-    session.flashMessage = "Confirmation failed.";
-    session.flashType = "error";
+  } catch (error) {
+    // @ts-ignore
+    console.log(error.response.data);
+    session.flashMessage = "Confirmation token is invalid";
+    session.flashType = "alert";
     await session.save();
 
-    return NextResponse.redirect(new URL("/", req.url));
+    return NextResponse.redirect(new URL("/resend_confirmation", req.url));
   }
 }

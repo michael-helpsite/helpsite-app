@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -15,22 +14,23 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
-import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
 import { useResendConfirmation } from "@/hooks/auth/useResendConfirmation";
 import { useToast } from "@/hooks/use-toast";
+import { useFlashMessage } from "@/hooks/useFlashMessage";
+import { ToastAction } from "@/components/ui/toast";
+import { FlashAlert } from "@/components/flash-alert";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
 });
 
 const ResendConfirmationPage = () => {
+  const { data: flashData } = useFlashMessage();
+
   const { toast } = useToast();
-  const [error, setError] = useState("");
-  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -42,8 +42,6 @@ const ResendConfirmationPage = () => {
   const resendConfirmation = useResendConfirmation();
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    setError("");
-
     resendConfirmation.mutate(
       { email: data.email },
       {
@@ -53,13 +51,17 @@ const ResendConfirmationPage = () => {
             description:
               "You will receive an email with instructions about how to confirm your account in a few minutes.",
           });
-          router.push(`/`);
           form.reset();
         },
-        onError: (err: any) => {
-          const message =
-            err?.response?.data?.errors?.[0] || "Something went wrong";
-          setError(message);
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: errors ? "Email not found" : "Something went wrong!",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
         },
       },
     );
@@ -84,15 +86,7 @@ const ResendConfirmationPage = () => {
             Resend confirmation Instruction
           </p>
 
-          {error && (
-            <Alert
-              variant="destructive"
-              className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
-            >
-              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">{error}</AlertTitle>
-            </Alert>
-          )}
+          <FlashAlert flashData={flashData} />
 
           <Form {...form}>
             <form

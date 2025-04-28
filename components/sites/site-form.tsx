@@ -54,7 +54,7 @@ export default function SiteForm() {
             description:
               Array.isArray(errors) && errors.length > 0
                 ? renderErrorList(errors)
-                : "Something went wrong!",
+                : "Error",
             variant: "destructive",
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });
