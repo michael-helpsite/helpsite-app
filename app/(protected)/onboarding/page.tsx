@@ -24,13 +24,15 @@ export default function OnboardingPage() {
         </p>
       </div>
 
-      <div className="max-w-md mb-6">
-        <h2 className="text-center text-[color:var(--HelpSite-card-foreground,#09090B)] font-sans text-[24px] font-semibold leading-[100%] tracking-tight">
-          Create a knowledge base site
-        </h2>
-      </div>
+      <div className="mx-auto max-w-md pt-5">
+        <div className="max-w-md mb-6">
+          <h2 className="text-center text-[color:var(--HelpSite-card-foreground,#09090B)] font-sans text-[24px] font-semibold leading-[100%] tracking-tight">
+            Create a knowledge base site
+          </h2>
+        </div>
 
-      <SiteForm />
+        <SiteForm />
+      </div>
     </div>
   );
 }

@@ -43,6 +43,11 @@ export default function SiteForm() {
       { site: data },
       {
         onSuccess: (response) => {
+          toast({
+            title: "Site Created",
+            description: "Site was successfully created.",
+          });
+
           const { id } = response;
           router.push(`/sites/${id}/articles`);
         },
@@ -85,7 +90,6 @@ export default function SiteForm() {
         </p>
       </div>
 
-      {/* Main Website URL */}
       <div>
         <Label className="text-[#18181B] text-sm font-medium">
           Main Website URL (Optional)
@@ -106,7 +110,6 @@ export default function SiteForm() {
         )}
       </div>
 
-      {/* HelpSite URL */}
       <div>
         <Label className="text-[#18181B] text-sm font-medium">
           Choose a HelpSite URL
@@ -137,7 +140,6 @@ export default function SiteForm() {
         </p>
       </div>
 
-      {/* Custom Domain */}
       <div>
         <Label className="text-[#18181B] text-sm font-medium mb-2">
           Choose a Custom Domain (Optional)
