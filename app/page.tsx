@@ -100,7 +100,7 @@ const LoginPage = () => {
             </Alert>
           )}
 
-          <FlashAlert flashData={flashData} />
+          {flashData && <FlashAlert flashData={flashData} />}
 
           <Form {...form}>
             <form

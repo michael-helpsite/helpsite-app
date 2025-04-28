@@ -86,7 +86,7 @@ const ResendConfirmationPage = () => {
             Resend confirmation Instruction
           </p>
 
-          <FlashAlert flashData={flashData} />
+          {flashData && <FlashAlert flashData={flashData} />}
 
           <Form {...form}>
             <form

@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, CircleFadingArrowUpIcon } from "lucide-react";
+import { AlertCircle, BadgeInfoIcon } from "lucide-react";
 
 interface SessionData {
   flashMessage: string | null;
@@ -29,7 +29,7 @@ export function FlashAlert({ flashData }: FlashAlertProps) {
       variant={isNotice ? undefined : "destructive"}
     >
       {isNotice ? (
-        <CircleFadingArrowUpIcon className="h-4 w-4 flex-shrink-0 self-center !text-blue-500" />
+        <BadgeInfoIcon className="h-4 w-4 flex-shrink-0 self-center !text-blue-500" />
       ) : (
         <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
       )}
