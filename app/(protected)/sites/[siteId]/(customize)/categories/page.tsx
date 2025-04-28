@@ -1,10 +1,10 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import CategoriesTable from "@/components/categories/categories-table";
 import { useCategories } from "@/hooks/categories/useCategories";
 import { useParams } from "next/navigation";
 import { NewCategoryDialog } from "./category-dialog";
+import { CategoriesTable } from "@/components/categories-table";
 
 export default function CategoriesPage() {
   const { siteId } = useParams();

@@ -18,6 +18,7 @@ import {
   CollapsibleContent,
 } from "@/components/ui/collapsible";
 import Image from "next/image";
+import Link from "next/link";
 
 interface Category {
   id: number;
@@ -33,7 +34,8 @@ interface SidebarCardProps {
   status?: string;
   visibility?: string;
   setVisibility: (visibility: string) => void;
-  setCategoryId: (categoryId: number | null) => void; // ✅ Added category handler
+  setCategoryId: (categoryId: number | null) => void;
+  siteId: any;
 }
 
 export default function SidebarCard({
@@ -44,6 +46,7 @@ export default function SidebarCard({
   visibility,
   setVisibility,
   setCategoryId,
+  siteId,
 }: SidebarCardProps) {
   return (
     <Card className="w-72 rounded-md border border-[#E4E4E7] bg-white shadow-none h-[752px]">
@@ -127,13 +130,13 @@ export default function SidebarCard({
           ))}
         </SidebarMenu>
 
-        {/* Create Category Button */}
-        <Button className="w-full mt-4 flex gap-2 bg-white text-black border border-gray-300 shadow-sm hover:bg-gray-100">
-          <Plus className="h-4 w-4" /> Create a category
-        </Button>
+        <Link href={`/sites/${siteId}/categories`} passHref>
+          <Button className="w-full mt-4 flex gap-2 bg-white text-black border border-gray-300 shadow-sm hover:bg-gray-100">
+            <Plus className="h-4 w-4" /> Create a category
+          </Button>
+        </Link>
       </CardContent>
 
-      {/* Status Filter */}
       <CardHeader className="py-2 px-6">
         <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Status
@@ -177,7 +180,6 @@ export default function SidebarCard({
         </RadioGroup>
       </CardContent>
 
-      {/* Visibility */}
       <CardHeader className="py-2 px-6">
         <CardTitle className="text-[#18181B] text-sm font-medium leading-none">
           Visibility

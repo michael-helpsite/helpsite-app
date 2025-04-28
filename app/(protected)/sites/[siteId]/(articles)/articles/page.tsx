@@ -72,6 +72,7 @@ export default function Page() {
               setVisibility={setVisibility}
               // @ts-ignore
               setCategoryId={setCategoryId}
+              siteId={siteId}
             />
           )}
         </div>

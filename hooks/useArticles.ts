@@ -35,6 +35,5 @@ export function useArticles(
     staleTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
-    keepPreviousData: false,
   });
 }
