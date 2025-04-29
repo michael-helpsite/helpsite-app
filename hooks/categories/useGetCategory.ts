@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-export function useGetCategory(categoryId: number) {
+export function useGetCategory(siteId: any, categoryId: any) {
   return useQuery({
     queryKey: ["category", categoryId],
     queryFn: async () => {
-      const { data } = await api.get(`/api/v2/categories/${categoryId}/edit`);
+      const { data } = await api.get(
+        `/api/v2/sites/${siteId}/categories/${categoryId}/edit`,
+      );
       return data;
     },
   });

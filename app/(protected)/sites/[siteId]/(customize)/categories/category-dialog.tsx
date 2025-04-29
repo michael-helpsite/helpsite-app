@@ -13,28 +13,32 @@ interface NewCategoryDialogProps {
   siteId: any;
   categories: { id: number; title: string }[];
   defaultParentId?: number | null;
+  editCategory?: { id: number; title: string; parent_id?: number | null }; // 🆕
   open: boolean;
   setOpen: (open: boolean) => void;
+  isEdit?: boolean;
 }
 
 export function NewCategoryDialog({
   siteId,
   categories,
   defaultParentId,
+  editCategory,
   open,
   setOpen,
+  isEdit,
 }: NewCategoryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-[488px]">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold leading-none text-foreground">
-            {defaultParentId ? "New Subcategory" : "New Category"}
+            {isEdit ? "Edit Category" : "New Category"}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground leading-normal">
-            {defaultParentId
-              ? "Create a new subcategory under selected parent."
-              : "Create a new category or select a parent to make a subcategory."}
+            {isEdit
+              ? "Edit the selected category below."
+              : "Create a new category, or make this a subcategory by selecting a parent."}
           </DialogDescription>
         </DialogHeader>
 
@@ -43,6 +47,7 @@ export function NewCategoryDialog({
           categories={categories}
           parentId={defaultParentId}
           onSuccess={() => setOpen(false)}
+          defaultValues={editCategory} // 🆕 pass edit data
         />
       </DialogContent>
     </Dialog>

@@ -56,7 +56,7 @@ export default function FaviconUploader({
               }
             }}
             accept={{
-              "image/*": [".ico", ".png", ".jpg", ".jpeg", ".webp"],
+              "image/*": [".ico", ".png"],
             }}
             maxFiles={1}
           >

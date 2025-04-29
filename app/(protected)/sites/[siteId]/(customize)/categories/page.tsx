@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { NewCategoryDialog } from "./category-dialog";
 import { CategoriesTable } from "@/components/categories-table";
 import { Button } from "@/components/ui/button";
+import { useGetCategory } from "@/hooks/categories/useGetCategory"; // ✅ Import fetch category details
 
 export default function CategoriesPage() {
   const { siteId } = useParams();
@@ -16,8 +17,16 @@ export default function CategoriesPage() {
     isError,
   } = useCategories(siteId as string);
 
-  const [dialogOpen, setDialogOpen] = React.useState(false); // 🆕
-  const [parentId, setParentId] = React.useState<number | null>(null); // 🆕
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [parentId, setParentId] = React.useState<number | null>(null);
+  const [editCategoryId, setEditCategoryId] = React.useState<number | null>(
+    null,
+  );
+
+  const { data: editCategoryData, isLoading: isEditLoading } = useGetCategory(
+    siteId,
+    editCategoryId,
+  );
 
   if (isLoading) {
     return (
@@ -31,9 +40,22 @@ export default function CategoriesPage() {
     return <div>Error loading categories</div>;
   }
 
-  const handleAddSubcategory = (id: any) => {
-    setParentId(id); // 🆕 set parent id
-    setDialogOpen(true); // 🆕 open dialog
+  const handleAddSubcategory = (parentId: number) => {
+    setEditCategoryId(null); // Clear editing
+    setParentId(parentId); // Set parent id for subcategory
+    setDialogOpen(true); // Open dialog
+  };
+
+  const handleCreateCategory = () => {
+    setParentId(null); // Clear parent for top-level
+    setEditCategoryId(null); // Clear editing
+    setDialogOpen(true); // Open dialog
+  };
+
+  const handleEditCategory = (id: number) => {
+    setParentId(null); // No parent setting on edit
+    setEditCategoryId(id); // Set edit id
+    setDialogOpen(true); // Open dialog
   };
 
   return (
@@ -48,12 +70,9 @@ export default function CategoriesPage() {
           </p>
         </div>
 
-        {/* External trigger button */}
+        {/* External trigger for creating new category */}
         <Button
-          onClick={() => {
-            setParentId(null); // 🆕 Clear parent to create new top-level category
-            setDialogOpen(true);
-          }}
+          onClick={handleCreateCategory}
           className="bg-[#3B82F6] text-white"
         >
           <Plus className="w-4 h-4 mr-2" /> New Category
@@ -63,18 +82,20 @@ export default function CategoriesPage() {
       <div className="mt-8">
         <CategoriesTable
           categories={categories}
-          onAddSubcategory={handleAddSubcategory}
           siteId={siteId}
+          onAddSubcategory={handleAddSubcategory}
+          onEditCategory={handleEditCategory} // 🆕
         />
       </div>
 
-      {/* Controlled Dialog at page level */}
       <NewCategoryDialog
         siteId={siteId}
         categories={categories}
-        defaultParentId={parentId} // 🆕
-        open={dialogOpen} // 🆕
-        setOpen={setDialogOpen} // 🆕
+        defaultParentId={parentId}
+        editCategory={editCategoryData}
+        open={dialogOpen}
+        setOpen={setDialogOpen}
+        isEdit={!!editCategoryId}
       />
     </div>
   );

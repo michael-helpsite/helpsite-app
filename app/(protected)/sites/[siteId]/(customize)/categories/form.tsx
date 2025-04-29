@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { LoadingButton } from "@/components/loading-button";
 import { useCreateCategory } from "@/hooks/categories/useCreateCategory";
+import { useUpdateCategory } from "@/hooks/categories/useUpdateCategory";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
@@ -40,7 +41,8 @@ type CategoryFormData = z.infer<typeof formSchema>;
 interface CategoryFormProps {
   siteId: any;
   categories?: { id: number; title: string }[];
-  parentId?: number | null; // 🆕 ADD THIS
+  parentId?: number | null;
+  defaultValues?: { id: number; title: string; parent_id?: number | null }; // 🆕
   onSuccess?: () => void;
 }
 
@@ -48,54 +50,88 @@ export function CategoryForm({
   siteId,
   categories = [],
   parentId,
+  defaultValues,
   onSuccess,
 }: CategoryFormProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { mutate: createCategory, isPending } = useCreateCategory(siteId);
+  const { mutate: createCategory, isPending: isCreating } =
+    useCreateCategory(siteId);
+  const { mutate: updateCategory, isPending: isUpdating } =
+    useUpdateCategory(siteId); // 🆕
 
   const form = useForm<CategoryFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      parent_id: parentId ?? undefined, // 🆕 Set parent preselected
+      title: defaultValues?.title ?? "",
+      parent_id: defaultValues?.parent_id ?? parentId ?? undefined,
     },
   });
 
   const onSubmit = (data: CategoryFormData) => {
-    createCategory(
-      { category: data },
-      {
-        onSuccess: () => {
-          toast({
-            title: "Category Created",
-            description: "Category was successfully created.",
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["categories", siteId],
-          });
-          onSuccess?.(); // 🆕 Close after success
+    if (defaultValues?.id) {
+      // Edit existing
+      updateCategory(
+        { id: defaultValues.id, category: data },
+        {
+          onSuccess: () => {
+            toast({
+              title: "Category Updated",
+              description: "Category was successfully updated.",
+            });
+            queryClient.invalidateQueries({ queryKey: ["categories", siteId] });
+            onSuccess?.();
+          },
+          onError: (error) => {
+            // @ts-ignore
+            const { errors } = error?.response?.data || {};
+            toast({
+              title: "Something went wrong",
+              description:
+                Array.isArray(errors) && errors.length > 0
+                  ? renderErrorList(errors)
+                  : "Error",
+              variant: "destructive",
+              action: <ToastAction altText="Try again">Try again</ToastAction>,
+            });
+          },
         },
-        onError: (error) => {
-          // @ts-ignore
-          const { errors } = error?.response?.data || {};
-          toast({
-            title: "Something went wrong",
-            description:
-              Array.isArray(errors) && errors.length > 0
-                ? renderErrorList(errors)
-                : "Error",
-            variant: "destructive",
-            action: <ToastAction altText="Try again">Try again</ToastAction>,
-          });
+      );
+    } else {
+      // Create new
+      createCategory(
+        { category: data },
+        {
+          onSuccess: () => {
+            toast({
+              title: "Category Created",
+              description: "Category was successfully created.",
+            });
+            queryClient.invalidateQueries({ queryKey: ["categories", siteId] });
+            onSuccess?.();
+          },
+          onError: (error) => {
+            // @ts-ignore
+            const { errors } = error?.response?.data || {};
+            toast({
+              title: "Something went wrong",
+              description:
+                Array.isArray(errors) && errors.length > 0
+                  ? renderErrorList(errors)
+                  : "Error",
+              variant: "destructive",
+              action: <ToastAction altText="Try again">Try again</ToastAction>,
+            });
+          },
         },
-      },
-    );
+      );
+    }
   };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* Title Field */}
+        {/* Title */}
         <FormField
           control={form.control}
           name="title"
@@ -110,7 +146,7 @@ export function CategoryForm({
           )}
         />
 
-        {/* Parent Category Field */}
+        {/* Parent Category */}
         <FormField
           control={form.control}
           name="parent_id"
@@ -121,7 +157,7 @@ export function CategoryForm({
                 onValueChange={(val) =>
                   field.onChange(val === "null" ? undefined : Number(val))
                 }
-                value={field.value !== undefined ? String(field.value) : "null"} // 🆕 Correct default
+                value={field.value !== undefined ? String(field.value) : "null"}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -148,7 +184,7 @@ export function CategoryForm({
             variant="outline"
             type="button"
             onClick={() => {
-              onSuccess?.(); // 🆕 Close if manually clicking "Close"
+              onSuccess?.();
             }}
           >
             Close
@@ -156,7 +192,7 @@ export function CategoryForm({
           <LoadingButton
             type="submit"
             className="bg-[#3B82F6] text-white rounded-md"
-            loading={isPending}
+            loading={isCreating || isUpdating}
           >
             Save changes
           </LoadingButton>

@@ -19,11 +19,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import Link from "next/link";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteCategory } from "@/hooks/categories/useDeleteCategory";
+import { useGetCategory } from "@/hooks/categories/useGetCategory"; // ✅ Import
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 
@@ -38,18 +38,20 @@ interface Category {
 interface CategoriesTableProps {
   categories: Category[];
   onAddSubcategory?: (parentId: string) => void;
+  onEditCategory?: (categoryId: string) => void; // ✅ ADD THIS
   siteId: any;
 }
 
 export function CategoriesTable({
   categories,
   onAddSubcategory,
+  onEditCategory,
   siteId,
 }: CategoriesTableProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = React.useState<ExpandedState>({});
-  const { mutate: deleteCategory } = useDeleteCategory(siteId); // ✅ Correct hook
+  const { mutate: deleteCategory } = useDeleteCategory(siteId);
 
   const handleDeleteCategory = (id: string) => {
     deleteCategory(id, {
@@ -128,7 +130,7 @@ export function CategoriesTable({
             variant="ghost"
             size="sm"
             className="cursor-pointer flex items-center gap-1"
-            onClick={() => onAddSubcategory?.(row.original.id)} // ✅ Correct way
+            onClick={() => onAddSubcategory?.(row.original.id)}
           >
             <Plus className="w-4 h-4" />
             Add
@@ -140,11 +142,14 @@ export function CategoriesTable({
         header: () => "Actions",
         cell: ({ row }) => (
           <div className="flex gap-2 justify-end">
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/settings/categories/${row.original.id}/edit`}>
-                <Pencil className="w-4 h-4" />
-                Edit
-              </Link>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onEditCategory?.(row.original.id)} // ✅ Correct
+              className="flex items-center gap-2"
+            >
+              <Pencil className="w-4 h-4" />
+              Edit
             </Button>
             <ConfirmDialog
               title="Delete Category?"
@@ -163,7 +168,7 @@ export function CategoriesTable({
         ),
       },
     ],
-    [onAddSubcategory, handleDeleteCategory],
+    [onAddSubcategory, onEditCategory],
   );
 
   const table = useReactTable({
