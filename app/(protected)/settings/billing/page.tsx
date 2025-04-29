@@ -9,7 +9,6 @@ import { Separator } from "@/components/ui/separator";
 import {
   AlertDialog,
   AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -17,8 +16,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useGetAccountPlan } from "@/hooks/accounts/useGetAccountPlan";
+import { LoadingButton } from "@/components/loading-button";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
+import { useCreateStripeCheckoutSession } from "@/hooks/accounts/useCreateStripeCheckoutSession";
 
 export default function BillingPage() {
+  const { toast } = useToast();
   const { data, isLoading } = useGetAccountPlan();
 
   const [htmlContent, setHtmlContent] = useState("");
@@ -29,9 +34,12 @@ export default function BillingPage() {
     data: { available_products: any[] },
   ): string => {
     const product = data.available_products.find((p) => p.name === name);
-    return product && product.downgrade_blockers.length > 0
-      ? product.blocking_reasons_html
-      : "";
+
+    if (!product) return "";
+
+    const blockers = product.downgrade_blockers || [];
+
+    return blockers.length > 0 ? product.blocking_reasons_html || "" : "";
   };
 
   const handleDowngrade = (name: string) => {
@@ -44,13 +52,111 @@ export default function BillingPage() {
     }
   };
 
+  const { mutate: manageBilling, isPending } = useCreateStripeCheckoutSession();
+
+  const PlanActionButton = ({ data, productName }: any) => {
+    const product = data.available_products.find((p) => p.name === productName);
+
+    if (!product) return "";
+
+    const handleChangePlan = async (priceId: any) => {
+      manageBilling(
+        { price_stripe_lookup_key: priceId },
+        {
+          onSuccess: (response) => {
+            window.location.href = `https://checkout.stripe.com/c/pay/${response.stripe_checkout_session_id}`;
+          },
+          onError: (error) => {
+            // @ts-ignore
+            const { errors } = error?.response?.data;
+            toast({
+              title: "Something went wrong",
+              description:
+                Array.isArray(errors) && errors.length > 0
+                  ? renderErrorList(errors)
+                  : "Error",
+              variant: "destructive",
+              action: <ToastAction altText="Try again">Try again</ToastAction>,
+            });
+          },
+        },
+      );
+    };
+
+    const handleDowngrade = (productName) => {
+      //const message = getBlockingReasonsText(productName, data);
+      //alert(message);
+    };
+
+    if (data.current_product.name === product.name) {
+      if (!data.subscription && data.trial_period) {
+        return (
+          <LoadingButton
+            disabled
+            loading={isPending}
+            className="w-full bg-white text-[#18181B] mt-4 shadow-none outline-none ring-0 focus-visible:ring-0"
+          >
+            Current plan after trial
+          </LoadingButton>
+        );
+      }
+
+      return (
+        <LoadingButton
+          disabled
+          loading={isPending}
+          className="w-full bg-white text-[#18181B] mt-4 shadow-none outline-none ring-0 focus-visible:ring-0"
+        >
+          Current plan
+        </LoadingButton>
+      );
+    }
+
+    if (data.subscription) {
+      const blockers =
+        data.available_products.find((p) => p.name === product.name)
+          ?.downgrade_blockers ?? [];
+
+      if (blockers.length > 0) {
+        return (
+          <LoadingButton
+            loading={isPending}
+            onClick={() => handleDowngrade(product.name)}
+            className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
+          >
+            Downgrade
+          </LoadingButton>
+        );
+      }
+
+      return (
+        <LoadingButton
+          loading={isPending}
+          onClick={() => handleChangePlan(product.stripe_lookup_key)}
+          className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
+        >
+          Change to this plan
+        </LoadingButton>
+      );
+    }
+
+    return (
+      <LoadingButton
+        loading={isPending}
+        onClick={() => handleChangePlan(product.stripe_lookup_key)}
+        className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
+      >
+        Choose this plan
+      </LoadingButton>
+    );
+  };
+
   return (
     <div className="max-w-full space-y-8">
       {isLoading ? (
         <Loader2Icon className="animate-spin" />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Free */}
           <Card className="rounded-lg shadow-none">
             <CardHeader className="space-y-2">
               <Image
@@ -99,18 +205,7 @@ export default function BillingPage() {
                   Custom Domain & SSL
                 </li>
               </ul>
-              {hasDowngradeBlocker("Free", data) ? (
-                <Button
-                  className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
-                  onClick={() => handleDowngrade("Free")}
-                >
-                  Downgrade
-                </Button>
-              ) : (
-                <Button className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700">
-                  Change to this plan
-                </Button>
-              )}
+              <PlanActionButton data={data} productName={"Free"} />
             </CardContent>
           </Card>
 
@@ -173,18 +268,7 @@ export default function BillingPage() {
                   Remove HelpSite Branding
                 </li>
               </ul>
-              {hasDowngradeBlocker("Standard", data) ? (
-                <Button
-                  className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
-                  onClick={() => handleDowngrade("Standard")}
-                >
-                  Downgrade
-                </Button>
-              ) : (
-                <Button className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700">
-                  Change to this plan
-                </Button>
-              )}
+              <PlanActionButton data={data} productName={"Standard"} />
             </CardContent>
           </Card>
 
@@ -274,18 +358,7 @@ export default function BillingPage() {
                   Custom Redirects
                 </li>
               </ul>
-              {hasDowngradeBlocker("Gold", data) ? (
-                <Button
-                  className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
-                  onClick={() => handleDowngrade("Gold")}
-                >
-                  Downgrade
-                </Button>
-              ) : (
-                <Button className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700">
-                  Change to this plan
-                </Button>
-              )}
+              <PlanActionButton data={data} productName={"Gold"} />
             </CardContent>
           </Card>
 
@@ -382,9 +455,7 @@ export default function BillingPage() {
                   Custom Redirects
                 </li>
               </ul>
-              <Button className="w-full bg-[#FAFAFA] text-[#18181B] border-none shadow-none">
-                Current Plan
-              </Button>
+              <PlanActionButton data={data} productName={"Plus"} />
             </CardContent>
           </Card>
         </div>
