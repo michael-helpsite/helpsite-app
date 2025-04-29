@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -15,74 +14,73 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
-import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useChangePassword } from "@/hooks/auth/useChangePassword";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
+import { useSearchParams } from "next/navigation";
+import { LoadingButton } from "@/components/loading-button";
 
 const formSchema = z.object({
-  email: z.string().email("Invalid email"),
+  password_confirmation: z
+    .string()
+    .min(6, "Password must be at least 6 characters long"),
   password: z.string().min(6, "Password must be at least 6 characters long"),
 });
 
 const LoginPage = () => {
-  const [error, setError] = useState("");
+  const { toast } = useToast();
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  //const searchParams = useSearchParams();
+  const searchParams = useSearchParams();
   const [message] = useState<string | null>(null);
+  const token = searchParams.get("reset_password_token");
+
+  const { mutate: changePassword, isPending } = useChangePassword();
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
-      email: "",
+      password_confirmation: "",
       password: "",
     },
     resolver: zodResolver(formSchema),
   });
 
-  const onSubmit = async (data: z.infer<typeof formSchema>) => {
-    setLoading(true);
-    setError("");
-
-    const result = await signIn("credentials", {
-      email: data.email,
-      password: data.password,
-      redirect: false,
-    });
-
-    if (result?.error) {
-      setError("Invalid email or password");
-      setLoading(false);
-    } else {
-      const session = await getSession();
-
-      // @ts-ignore
-      if (session?.site_id) {
-        // @ts-ignore
-        router.push(`/sites/${session.site_id}/articles`);
-        setLoading(false);
-      } else {
-        router.push("/login");
-      }
-    }
+  const onSubmit = (data: z.infer<typeof formSchema>) => {
+    changePassword(
+      {
+        ...data,
+        reset_password_token: token,
+      },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Reset Password",
+            description: "Your password was changed successfully.",
+          });
+          router.push("/");
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: errors ? "Email not found" : "Something went wrong!",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      },
+    );
   };
-
-  /**
-   *
-   *   useEffect(() => {
-   *     const msg = searchParams.get("callbackUrl");
-   *     if (msg) {
-   *       setMessage("You need to sign in or sign up before continuing.");
-   *     }
-   *   }, [searchParams]);
-   */
 
   return (
     <div className="grid min-h-svh">
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
         <div className="absolute top-[40px] left-[40px] max-[767px]:left-1/2 max-[767px]:-translate-x-1/2">
-          <Link href="/" title="Helpsite">
+          <Link href="/public" title="Helpsite">
             <Image
               src="/images/logos/helpsite-logo.svg"
               alt="Logo"
@@ -95,16 +93,6 @@ const LoginPage = () => {
           <p className="text-xl font-semibold text-center text-gray-900">
             Change your password
           </p>
-
-          {error && (
-            <Alert
-              variant="destructive"
-              className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
-            >
-              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">{error}</AlertTitle>
-            </Alert>
-          )}
 
           {message && (
             <Alert
@@ -123,7 +111,7 @@ const LoginPage = () => {
             >
               <FormField
                 control={form.control}
-                name="email"
+                name="password"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>New password</FormLabel>
@@ -136,7 +124,7 @@ const LoginPage = () => {
               />
               <FormField
                 control={form.control}
-                name="email"
+                name="password_confirmation"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Confirm new password</FormLabel>
@@ -147,23 +135,19 @@ const LoginPage = () => {
                   </FormItem>
                 )}
               />
-              <Button
+              <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
-                disabled={loading}
+                loading={isPending}
               >
-                {loading ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  "Change my password"
-                )}
-              </Button>
+                Change my password
+              </LoadingButton>
             </form>
           </Form>
 
           <p className="grid justify-center text-center mt-5 space-y-5">
             <Link
-              href="/"
+              href="/public"
               className="text-[#3B82F6] text-sm leading-5 font-medium font-sans"
             >
               Sign in
@@ -178,7 +162,7 @@ const LoginPage = () => {
               href="/resend_confirmation"
               className="text-[#3B82F6] text-sm leading-5 font-medium font-sans"
             >
-              Didn't receive confirmation instructions?
+              Didn&#39;t receive confirmation instructions?
             </Link>
           </p>
         </div>
