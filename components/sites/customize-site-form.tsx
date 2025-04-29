@@ -75,7 +75,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
             description: "Site was successfully updated.",
           });
 
-          queryClient.invalidateQueries({
+          queryClient.refetchQueries({
             queryKey: ["sites"],
           });
         },

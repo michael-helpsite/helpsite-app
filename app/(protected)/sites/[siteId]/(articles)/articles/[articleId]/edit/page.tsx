@@ -60,7 +60,7 @@ export default function EditPage() {
           froala_key={siteCredentials.froala_key}
           s3UploadSignature={siteCredentials.s3_upload_signature}
           // @ts-ignore
-          categories={categoriesData.categories}
+          categories={categoriesData}
           article={article}
           articleId={articleId}
         />

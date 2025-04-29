@@ -30,7 +30,7 @@ export default function ApiKeysPage() {
         setNewApiKey(data.raw_token);
       }
 
-      queryClient.invalidateQueries({
+      queryClient.refetchQueries({
         queryKey: ["site", siteId, "api_keys"],
       });
     } catch (err) {

@@ -70,7 +70,7 @@ export default function TeamPage() {
             description: "Resend was successful.",
           });
 
-          queryClient.invalidateQueries({
+          queryClient.refetchQueries({
             queryKey: ["team-members"],
           });
         },
@@ -101,7 +101,7 @@ export default function TeamPage() {
             description: "Role update successful.",
           });
 
-          queryClient.invalidateQueries({
+          queryClient.refetchQueries({
             queryKey: ["team-members"],
           });
         },
@@ -130,7 +130,7 @@ export default function TeamPage() {
           description: "Team member deleted successful.",
         });
 
-        queryClient.invalidateQueries({
+        queryClient.refetchQueries({
           queryKey: ["team-members"],
         });
       },

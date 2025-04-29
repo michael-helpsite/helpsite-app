@@ -53,7 +53,7 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
           });
           reset();
 
-          queryClient.invalidateQueries({
+          queryClient.refetchQueries({
             queryKey: ["site", siteId, "redirects"],
           });
         },

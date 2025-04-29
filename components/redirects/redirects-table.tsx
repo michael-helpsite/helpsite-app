@@ -48,7 +48,7 @@ export default function RedirectsTable({
           description: "Redirect was successfully updated.",
         });
 
-        queryClient.invalidateQueries({
+        queryClient.refetchQueries({
           queryKey: ["site", siteId, "redirects"],
         });
       },
@@ -127,7 +127,7 @@ export default function RedirectsTable({
           description: "Redirects was successfully updated.",
         });
 
-        queryClient.invalidateQueries({
+        queryClient.refetchQueries({
           queryKey: ["site", siteId, "redirects"],
         });
       },

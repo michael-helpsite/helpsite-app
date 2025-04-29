@@ -49,6 +49,8 @@ import ConfirmDialog from "@/components/confirm-dialog";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { LoadingButton } from "@/components/loading-button";
+import { useDeleteArticle } from "@/hooks/useDeleteArticle";
+import { useQueryClient } from "@tanstack/react-query";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -77,6 +79,7 @@ export default function ArticleForm({
   articleId,
 }: ArticleFormProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const router = useRouter();
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
   const editorRef = useRef(null);
@@ -173,39 +176,35 @@ export default function ArticleForm({
 
   const { mutate, isPending } = useSaveArticle(siteId);
   const { mutate: mutateUpdate } = useUpdateArticle(siteId, articleId);
+  const { mutate: mutateDelete } = useDeleteArticle(siteId);
 
-  const handleDelete = (articleId: number) => {
-    mutate(
-      {
+  const handleDelete = (articleId: any) => {
+    mutateDelete(articleId, {
+      onSuccess: () => {
+        toast({
+          title: "Article deleted successfully",
+          description: "Article was successfully deleted.",
+        });
+
+        queryClient.refetchQueries({
+          queryKey: ["articles", siteId],
+        });
+        router.push(`/sites/${siteId}/articles`);
+      },
+      onError: (error) => {
         // @ts-ignore
-        siteId,
-        articleId,
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
       },
-      {
-        onSuccess: () => {
-          toast({
-            title: "Article deleted successfully",
-            description: "Article was successfully deleted.",
-          });
-
-          // @ts-ignore
-          queryClient.invalidateQueries(["articles", siteId]);
-        },
-        onError: (error) => {
-          // @ts-ignore
-          const { errors } = error?.response?.data;
-          toast({
-            title: "Something went wrong",
-            description:
-              Array.isArray(errors) && errors.length > 0
-                ? renderErrorList(errors)
-                : "Error",
-            variant: "destructive",
-            action: <ToastAction altText="Try again">Try again</ToastAction>,
-          });
-        },
-      },
-    );
+    });
   };
 
   const onSubmit = (data: any) => {
@@ -217,7 +216,9 @@ export default function ArticleForm({
             description: "Article was successfully updated.",
           });
 
-          //if (submitType === "done") {}
+          if (submitType == "done") {
+            router.push(`/sites/${siteId}/articles`);
+          }
         },
         onError: (error) => {
           // @ts-ignore
@@ -240,6 +241,10 @@ export default function ArticleForm({
             title: "Article created",
             description: "Article was successfully created.",
           });
+
+          if (submitType == "done") {
+            router.push(`/sites/${siteId}/articles`);
+          }
         },
         onError: (error) => {
           // @ts-ignore
@@ -513,7 +518,7 @@ export default function ArticleForm({
                   confirmText="Delete"
                   cancelText="Cancel"
                   // @ts-ignore
-                  onConfirm={() => handleDelete(articleId)}
+                  onConfirm={() => handleDelete(article.id)}
                   // @ts-ignore
                   triggerText={
                     <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4">

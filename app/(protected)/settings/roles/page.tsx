@@ -34,7 +34,7 @@ export default function RolesPage() {
           description: "Role deleted successful.",
         });
 
-        queryClient.invalidateQueries({
+        queryClient.refetchQueries({
           queryKey: ["roles"],
         });
       },

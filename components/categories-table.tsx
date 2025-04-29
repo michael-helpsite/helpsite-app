@@ -73,7 +73,7 @@ export function CategoriesTable({
           title: "Category deleted",
           description: "Category was successfully deleted.",
         });
-        queryClient.invalidateQueries({ queryKey: ["categories"] });
+        queryClient.refetchQueries({ queryKey: ["categories"] });
       },
       onError: (error) => {
         // @ts-ignore

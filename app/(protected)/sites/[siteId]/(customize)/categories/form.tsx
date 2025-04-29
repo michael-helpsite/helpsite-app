@@ -78,7 +78,7 @@ export function CategoryForm({
               title: "Category Updated",
               description: "Category was successfully updated.",
             });
-            queryClient.invalidateQueries({ queryKey: ["categories", siteId] });
+            queryClient.refetchQueries({ queryKey: ["categories", siteId] });
             onSuccess?.();
           },
           onError: (error) => {
@@ -106,7 +106,7 @@ export function CategoryForm({
               title: "Category Created",
               description: "Category was successfully created.",
             });
-            queryClient.invalidateQueries({ queryKey: ["categories", siteId] });
+            queryClient.refetchQueries({ queryKey: ["categories", siteId] });
             onSuccess?.();
           },
           onError: (error) => {

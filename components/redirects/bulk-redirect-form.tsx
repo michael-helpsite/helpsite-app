@@ -50,7 +50,7 @@ export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
           });
           reset();
 
-          queryClient.invalidateQueries({
+          queryClient.refetchQueries({
             queryKey: ["site", siteId, "redirects"],
           });
         },

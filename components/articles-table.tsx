@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -28,6 +28,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
 interface Article {
   id: number;
@@ -47,10 +50,10 @@ export default function ArticlesTable({
   articles,
   siteId,
 }: ArticlesTableProps) {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [tableData, setTableData] = useState(articles);
-  // ts-ignore
-  const { mutate } = useDeleteArticle(siteId);
+  const { mutate: mutateDelete } = useDeleteArticle(siteId);
 
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
@@ -63,22 +66,31 @@ export default function ArticlesTable({
   };
 
   const handleDelete = (articleId: number) => {
-    mutate(
-      {
+    mutateDelete(articleId, {
+      onSuccess: () => {
+        toast({
+          title: "Article deleted successfully",
+          description: "Article was successfully deleted.",
+        });
+
+        queryClient.refetchQueries({
+          queryKey: ["articles"],
+        });
+      },
+      onError: (error) => {
         // @ts-ignore
-        siteId,
-        articleId,
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
       },
-      {
-        onSuccess: () => {
-          // @ts-ignore
-          queryClient.invalidateQueries(["articles", siteId]);
-        },
-        onError: (error) => {
-          console.error("Failed to save article", error);
-        },
-      },
-    );
+    });
   };
 
   const columns: ColumnDef<Article>[] = [

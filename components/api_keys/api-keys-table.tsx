@@ -45,7 +45,7 @@ export default function RedirectsTable({
           description: "API Key was successfully updated.",
         });
 
-        queryClient.invalidateQueries({
+        queryClient.refetchQueries({
           queryKey: ["site", siteId, "api_keys"],
         });
       },

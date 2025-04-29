@@ -62,7 +62,7 @@ export default function InviteForm({ roles }: InviteFormProps) {
         });
         reset();
 
-        queryClient.invalidateQueries({
+        queryClient.refetchQueries({
           queryKey: ["team-members"],
         });
       },
