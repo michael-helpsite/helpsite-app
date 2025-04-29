@@ -10,9 +10,7 @@ interface Category {
 }
 
 // Fetch categories for a given site
-const fetchCategories = async (
-  siteId: string | number,
-): Promise<Category[]> => {
+const fetchCategories = async (siteId: any): Promise<Category[]> => {
   const { data } = await api.get(`/api/v2/sites/${siteId}/get_categories`);
   return data.categories;
 };
@@ -21,8 +19,6 @@ const fetchCategories = async (
 export function useCategories(siteId: string | string[]) {
   return useQuery({
     queryKey: ["categories", siteId],
-    // @ts-ignore
     queryFn: () => fetchCategories(siteId),
-    staleTime: 10 * 60 * 1000, // Cache for 10 minutes
   });
 }

@@ -207,6 +207,8 @@ export default function ArticleForm({
     });
   };
 
+  console.log(categories);
+
   const onSubmit = (data: any) => {
     if (articleId) {
       mutateUpdate(data, {
