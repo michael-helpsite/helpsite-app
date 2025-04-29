@@ -12,6 +12,8 @@ import LogoUploader from "@/components/logo-uploader";
 import FaviconUploader from "@/components/favicon-uploader";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const siteSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -69,10 +71,17 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
             description: "Site was successfully updated.",
           });
         },
-        onError: () => {
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
           toast({
-            title: "Error",
-            description: "Something went wrong!",
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
           });
         },
       },

@@ -23,8 +23,9 @@ import Link from "next/link";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-// import { useDeleteRole } from "@/hooks/roles/useDeleteRole"; ❌ Wrong
-import { useDeleteCategory } from "@/hooks/categories/useDeleteCategory"; // ✅ Correct
+import { useDeleteCategory } from "@/hooks/categories/useDeleteCategory";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 interface Category {
   id: string;
@@ -61,11 +62,17 @@ export function CategoriesTable({
           queryKey: ["categories"],
         });
       },
-      onError: () => {
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
         toast({
-          title: "Error",
-          description: "Something went wrong!",
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
           variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       },
     });

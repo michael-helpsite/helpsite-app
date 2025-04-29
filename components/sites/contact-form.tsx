@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useUpdateContactForm } from "@/hooks/contact-forms/useUpdateContactForm";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const formSchema = z.object({
   contact_form_enabled: z.boolean().default(false),
@@ -53,12 +55,21 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
             description: "Contact form was successfully updated.",
           });
         },
-        onError: () => {
-          toast({
-            title: "Error",
-            description: "Something went wrong!",
-          });
-        },
+          onError: (error) => {
+              // @ts-ignore
+              const { errors } = error?.response?.data;
+              toast({
+                title: "Something went wrong",
+                description:
+                  Array.isArray(errors) && errors.length > 0
+                    ? renderErrorList(errors)
+                    : "Error",
+                variant: "destructive",
+                action: (
+                  <ToastAction altText="Try again">Try again</ToastAction>
+                ),
+              });
+          },
       },
     );
   };

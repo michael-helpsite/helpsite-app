@@ -11,6 +11,8 @@ import { useUpdatePrivacy } from "@/hooks/privacy/useUpdatePrivacy";
 import { useParams } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { LoadingButton } from "@/components/loading-button";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const schema = z.object({
   mode: z.enum([
@@ -58,10 +60,17 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
           description: "Privacy was successfully updated.",
         });
       },
-      onError: () => {
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
         toast({
-          title: "Error",
-          description: "Something went wrong.",
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       },
     });
