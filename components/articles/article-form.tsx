@@ -450,7 +450,7 @@ export default function ArticleForm({
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {(categories ?? []).map((category) => (
+                    {categories.map((category) => (
                       <React.Fragment key={`parent-${category.id}`}>
                         <SelectItem value={category.id.toString()}>
                           {category.title}
