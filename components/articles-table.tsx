@@ -100,10 +100,6 @@ export default function ArticlesTable({
         },
       },
     );
-
-    console.log(
-      `Moved item "${reorderedItem.title}" from ${fromIndex + 1} to ${toIndex + 1}`,
-    );
   };
 
   const handleDelete = (articleId: number) => {

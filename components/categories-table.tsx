@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -38,6 +38,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteCategory } from "@/hooks/categories/useDeleteCategory";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { useUpdateCategoryOrder } from "@/hooks/categories/useUpdateCategoryOrder";
 
 interface Category {
   id: string;
@@ -65,6 +66,7 @@ export function CategoriesTable({
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [tableData, setTableData] = useState(categories);
   const { mutate: deleteCategory } = useDeleteCategory(siteId);
+  const { mutate: mutateUpdateOrder } = useUpdateCategoryOrder(siteId);
 
   const handleDeleteCategory = (id: string) => {
     deleteCategory(id, {
@@ -94,11 +96,46 @@ export function CategoriesTable({
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
 
-    const items = Array.from(tableData);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
+    const fromIndex = result.source.index;
+    const toIndex = result.destination.index;
+
+    const items = [...tableData];
+    const [reorderedItem] = items.splice(fromIndex, 1);
+    items.splice(toIndex, 0, reorderedItem);
 
     setTableData(items);
+
+    mutateUpdateOrder(
+      {
+        categoryId: result.draggableId,
+        row_order_position: toIndex,
+      },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Category ordered successfully",
+            description: "Category was successfully ordered.",
+          });
+
+          queryClient.refetchQueries({
+            queryKey: ["categories"],
+          });
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      },
+    );
   };
 
   const columns = useMemo<ColumnDef<Category>[]>(
