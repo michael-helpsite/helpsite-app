@@ -23,7 +23,6 @@ import ConfirmDialog from "@/components/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteCategory } from "@/hooks/categories/useDeleteCategory";
-import { useGetCategory } from "@/hooks/categories/useGetCategory"; // ✅ Import
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 
@@ -53,32 +52,33 @@ export function CategoriesTable({
   const [expanded, setExpanded] = React.useState<ExpandedState>({});
   const { mutate: deleteCategory } = useDeleteCategory(siteId);
 
-  const handleDeleteCategory = (id: string) => {
-    deleteCategory(id, {
-      onSuccess: () => {
-        toast({
-          title: "Category deleted",
-          description: "Category was successfully deleted.",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["categories"],
-        });
-      },
-      onError: (error) => {
-        // @ts-ignore
-        const { errors } = error?.response?.data;
-        toast({
-          title: "Something went wrong",
-          description:
-            Array.isArray(errors) && errors.length > 0
-              ? renderErrorList(errors)
-              : "Error",
-          variant: "destructive",
-          action: <ToastAction altText="Try again">Try again</ToastAction>,
-        });
-      },
-    });
-  };
+  const handleDeleteCategory = React.useCallback(
+    (id: string) => {
+      deleteCategory(id, {
+        onSuccess: () => {
+          toast({
+            title: "Category deleted",
+            description: "Category was successfully deleted.",
+          });
+          queryClient.invalidateQueries({ queryKey: ["categories"] });
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      });
+    },
+    [deleteCategory, toast, queryClient],
+  );
 
   const columns = React.useMemo<ColumnDef<Category>[]>(
     () => [
@@ -90,7 +90,7 @@ export function CategoriesTable({
           const canExpand = row.getCanExpand();
 
           return (
-            <div className="flex items-center space-x-2 min-w-[250px]">
+            <div className="flex items-center space-x-2">
               {canExpand ? (
                 <Button
                   variant="ghost"
@@ -168,7 +168,7 @@ export function CategoriesTable({
         ),
       },
     ],
-    [onAddSubcategory, onEditCategory],
+    [onAddSubcategory, onEditCategory, handleDeleteCategory],
   );
 
   const table = useReactTable({
