@@ -450,23 +450,22 @@ export default function ArticleForm({
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories &&
-                      categories.map((category) => (
-                        <React.Fragment key={`parent-${category.id}`}>
-                          <SelectItem value={category.id.toString()}>
-                            {category.title}
-                          </SelectItem>
+                    {(categories ?? []).map((category) => (
+                      <React.Fragment key={`parent-${category.id}`}>
+                        <SelectItem value={category.id.toString()}>
+                          {category.title}
+                        </SelectItem>
 
-                          {category.subcategories?.map((sub: any) => (
-                            <SelectItem
-                              key={`sub-${sub.id}`}
-                              value={sub.id.toString()}
-                            >
-                              - {sub.title}
-                            </SelectItem>
-                          ))}
-                        </React.Fragment>
-                      ))}
+                        {category.subcategories?.map((sub: any) => (
+                          <SelectItem
+                            key={`sub-${sub.id}`}
+                            value={sub.id.toString()}
+                          >
+                            - {sub.title}
+                          </SelectItem>
+                        ))}
+                      </React.Fragment>
+                    ))}
                   </SelectContent>
                 </Select>
               )}
