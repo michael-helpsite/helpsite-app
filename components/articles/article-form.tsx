@@ -183,6 +183,11 @@ export default function ArticleForm({
       },
       {
         onSuccess: () => {
+          toast({
+            title: "Article deleted successfully",
+            description: "Article was successfully deleted.",
+          });
+
           // @ts-ignore
           queryClient.invalidateQueries(["articles", siteId]);
         },
@@ -207,11 +212,12 @@ export default function ArticleForm({
     if (articleId) {
       mutateUpdate(data, {
         onSuccess: () => {
-          //if (submitType === "done") {}
           toast({
             title: "Article updated",
             description: "Article was successfully updated.",
           });
+
+          //if (submitType === "done") {}
         },
         onError: (error) => {
           // @ts-ignore

@@ -1,16 +1,20 @@
 "use client";
 
-import React from "react";
+import { useState, useMemo } from "react";
 import {
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
   ColumnDef,
   ExpandedState,
-  getCoreRowModel,
   getExpandedRowModel,
-  useReactTable,
-  flexRender,
 } from "@tanstack/react-table";
-import { ChevronDown, ChevronRight, Pencil, Trash2, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+} from "@hello-pangea/dnd";
 import {
   Table,
   TableBody,
@@ -19,6 +23,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  ChevronDown,
+  ChevronRight,
+  GripVertical,
+  Pencil,
+  Trash2,
+  Plus,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -36,8 +49,8 @@ interface Category {
 
 interface CategoriesTableProps {
   categories: Category[];
-  onAddSubcategory?: (parentId: string) => void;
-  onEditCategory?: (categoryId: string) => void; // ✅ ADD THIS
+  onAddSubcategory?: (parentId: any) => void;
+  onEditCategory?: (categoryId: any) => void;
   siteId: any;
 }
 
@@ -49,39 +62,56 @@ export function CategoriesTable({
 }: CategoriesTableProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [expanded, setExpanded] = React.useState<ExpandedState>({});
+  const [expanded, setExpanded] = useState<ExpandedState>({});
+  const [tableData, setTableData] = useState(categories);
   const { mutate: deleteCategory } = useDeleteCategory(siteId);
 
-  const handleDeleteCategory = React.useCallback(
-    (id: string) => {
-      deleteCategory(id, {
-        onSuccess: () => {
-          toast({
-            title: "Category deleted",
-            description: "Category was successfully deleted.",
-          });
-          queryClient.invalidateQueries({ queryKey: ["categories"] });
-        },
-        onError: (error) => {
-          // @ts-ignore
-          const { errors } = error?.response?.data;
-          toast({
-            title: "Something went wrong",
-            description:
-              Array.isArray(errors) && errors.length > 0
-                ? renderErrorList(errors)
-                : "Error",
-            variant: "destructive",
-            action: <ToastAction altText="Try again">Try again</ToastAction>,
-          });
-        },
-      });
-    },
-    [deleteCategory, toast, queryClient],
-  );
+  const handleDeleteCategory = (id: string) => {
+    deleteCategory(id, {
+      onSuccess: () => {
+        toast({
+          title: "Category deleted",
+          description: "Category was successfully deleted.",
+        });
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+      },
+    });
+  };
 
-  const columns = React.useMemo<ColumnDef<Category>[]>(
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    const items = Array.from(tableData);
+    const [reorderedItem] = items.splice(result.source.index, 1);
+    items.splice(result.destination.index, 0, reorderedItem);
+
+    setTableData(items);
+  };
+
+  const columns = useMemo<ColumnDef<Category>[]>(
     () => [
+      {
+        id: "drag",
+        cell: () => (
+          <div className="cursor-grab">
+            <GripVertical className="w-4 h-4 text-[#18181B] ml-5" />
+          </div>
+        ),
+        enableSorting: false,
+      },
       {
         accessorKey: "title",
         header: () => "Name",
@@ -133,7 +163,7 @@ export function CategoriesTable({
             onClick={() => onAddSubcategory?.(row.original.id)}
           >
             <Plus className="w-4 h-4" />
-            Add
+            Add Subcategory
           </Button>
         ),
       },
@@ -145,7 +175,7 @@ export function CategoriesTable({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onEditCategory?.(row.original.id)} // ✅ Correct
+              onClick={() => onEditCategory?.(row.original.id)}
               className="flex items-center gap-2"
             >
               <Pencil className="w-4 h-4" />
@@ -168,11 +198,11 @@ export function CategoriesTable({
         ),
       },
     ],
-    [onAddSubcategory, onEditCategory, handleDeleteCategory],
+    [onAddSubcategory, onEditCategory],
   );
 
   const table = useReactTable({
-    data: categories,
+    data: tableData,
     columns,
     state: { expanded },
     onExpandedChange: setExpanded,
@@ -183,39 +213,64 @@ export function CategoriesTable({
 
   return (
     <div className="w-full border rounded-md overflow-hidden">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <TableCell
-                  key={cell.id}
-                  className="p-2"
-                  style={{ paddingLeft: `${row.depth * 1.5}rem` }}
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <Droppable droppableId="categories">
+          {(provided) => (
+            <Table>
+              <TableHeader>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <TableHead key={header.id}>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody ref={provided.innerRef} {...provided.droppableProps}>
+                {table.getRowModel().rows.map((row, index) => (
+                  <Draggable
+                    key={row.id}
+                    draggableId={row.original.id.toString()}
+                    index={index}
+                  >
+                    {(provided) => (
+                      <TableRow
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        className="cursor-default"
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell
+                            key={cell.id}
+                            className="p-2"
+                            style={{ paddingLeft: `${row.depth * 1.5}rem` }}
+                            {...(cell.column.id === "drag"
+                              ? provided.dragHandleProps
+                              : {})}
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </TableBody>
+            </Table>
+          )}
+        </Droppable>
+      </DragDropContext>
     </div>
   );
 }
