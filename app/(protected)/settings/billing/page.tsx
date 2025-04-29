@@ -21,6 +21,8 @@ import { renderErrorList } from "@/lib/formatter";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateStripeCheckoutSession } from "@/hooks/accounts/useCreateStripeCheckoutSession";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Info } from "lucide-react";
 
 export default function BillingPage() {
   const { toast } = useToast();
@@ -42,20 +44,12 @@ export default function BillingPage() {
     return blockers.length > 0 ? product.blocking_reasons_html || "" : "";
   };
 
-  const handleDowngrade = (name: string) => {
-    const reasonsHtml = hasDowngradeBlocker(name, data);
-    if (reasonsHtml) {
-      setHtmlContent(reasonsHtml);
-      setOpen(true);
-    } else {
-      // Proceed with downgrade, no blockers
-    }
-  };
-
   const { mutate: manageBilling, isPending } = useCreateStripeCheckoutSession();
 
   const PlanActionButton = ({ data, productName }: any) => {
-    const product = data.available_products.find((p) => p.name === productName);
+    const product = data.available_products.find(
+      (p: any) => p.name === productName,
+    );
 
     if (!product) return "";
 
@@ -83,9 +77,14 @@ export default function BillingPage() {
       );
     };
 
-    const handleDowngrade = (productName) => {
-      //const message = getBlockingReasonsText(productName, data);
-      //alert(message);
+    const handleDowngrade = (productName: any, priceId: any) => {
+      const reasonsHtml = hasDowngradeBlocker(productName, data);
+      if (reasonsHtml) {
+        setHtmlContent(reasonsHtml);
+        setOpen(true);
+      } else {
+        handleChangePlan(priceId);
+      }
     };
 
     if (data.current_product.name === product.name) {
@@ -114,14 +113,16 @@ export default function BillingPage() {
 
     if (data.subscription) {
       const blockers =
-        data.available_products.find((p) => p.name === product.name)
+        data.available_products.find((p: any) => p.name === product.name)
           ?.downgrade_blockers ?? [];
 
       if (blockers.length > 0) {
         return (
           <LoadingButton
             loading={isPending}
-            onClick={() => handleDowngrade(product.name)}
+            onClick={() =>
+              handleDowngrade(product.name, product.stripe_lookup_key)
+            }
             className="w-full bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
           >
             Downgrade
@@ -156,308 +157,323 @@ export default function BillingPage() {
       {isLoading ? (
         <Loader2Icon className="animate-spin" />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="rounded-lg shadow-none">
-            <CardHeader className="space-y-2">
-              <Image
-                src="/images/icons/blue-star.svg"
-                alt="HelpSite Logo"
-                width={49.8}
-                height={49.8}
-              />
-              <h2 className="text-2xl font-medium">Free</h2>
-              <div className="flex items-start gap-2">
-                <div className="text-[48px] font-medium text-[#18181B] leading-[48px] font-sans">
-                  $0
-                </div>
+        <div>
+          {data.trial_text && (
+            <Alert className="mb-6 border border-yellow-400 bg-yellow-50 text-yellow-700 text-[12px] leading-none font-normal">
+              <Info className="h-4 w-4 text-yellow-700" />
+              <AlertTitle className="text-sm">
+                <div
+                    className="prose prose-sm text-yellow-700"
+                    dangerouslySetInnerHTML={{ __html: data.trial_text }}
+                />
+              </AlertTitle>
+            </Alert>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card className="rounded-lg shadow-none">
+              <CardHeader className="space-y-2">
+                <Image
+                  src="/images/icons/blue-star.svg"
+                  alt="HelpSite Logo"
+                  width={49.8}
+                  height={49.8}
+                />
+                <h2 className="text-2xl font-medium">Free</h2>
+                <div className="flex items-start gap-2">
+                  <div className="text-[48px] font-medium text-[#18181B] leading-[48px] font-sans">
+                    $0
+                  </div>
 
-                <div className="flex flex-col leading-normal">
-                  <div className="text-[16px] font-medium text-[#18181B] leading-[24px] font-sans">
-                    &nbsp;
-                  </div>
-                  <div className="text-[12px] font-normal text-[#71717A] leading-[16px] font-sans">
-                    /per month
+                  <div className="flex flex-col leading-normal">
+                    <div className="text-[16px] font-medium text-[#18181B] leading-[24px] font-sans">
+                      &nbsp;
+                    </div>
+                    <div className="text-[12px] font-normal text-[#71717A] leading-[16px] font-sans">
+                      /per month
+                    </div>
                   </div>
                 </div>
-              </div>
-              <p className="text-sm text-gray-700">For solo entrepreneurs</p>
-            </CardHeader>
-            <Separator />
-            <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
-              <ul className="space-y-2 flex-1">
-                <li className="flex items-center text-sm text-gray-900">
-                  25 Articles
-                </li>
-                <li className="flex items-center text-sm text-gray-900">
-                  1 Team Members
-                </li>
-                <li className="flex items-center text-sm text-gray-900">
-                  1 Site
-                </li>
-                <li className="flex items-center text-sm text-gray-900">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom Domain & SSL
-                </li>
-              </ul>
-              <PlanActionButton data={data} productName={"Free"} />
-            </CardContent>
-          </Card>
+                <p className="text-sm text-gray-700">For solo entrepreneurs</p>
+              </CardHeader>
+              <Separator />
+              <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
+                <ul className="space-y-2 flex-1">
+                  <li className="flex items-center text-sm text-gray-900">
+                    25 Articles
+                  </li>
+                  <li className="flex items-center text-sm text-gray-900">
+                    1 Team Members
+                  </li>
+                  <li className="flex items-center text-sm text-gray-900">
+                    1 Site
+                  </li>
+                  <li className="flex items-center text-sm text-gray-900">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom Domain & SSL
+                  </li>
+                </ul>
+                <PlanActionButton data={data} productName={"Free"} />
+              </CardContent>
+            </Card>
 
-          {/* Standard */}
-          <Card className="rounded-lg shadow-none">
-            <CardHeader className="space-y-2">
-              <Image
-                src="/images/icons/blue-star.svg"
-                alt="HelpSite Logo"
-                width={49.8}
-                height={49.8}
-              />
-              <h2 className="text-2xl font-medium">Standard</h2>
-              <div className="flex items-start gap-2">
-                <div className="text-[48px] font-medium text-[#18181B] leading-[48px] font-sans">
-                  $14
-                </div>
+            {/* Standard */}
+            <Card className="rounded-lg shadow-none">
+              <CardHeader className="space-y-2">
+                <Image
+                  src="/images/icons/blue-star.svg"
+                  alt="HelpSite Logo"
+                  width={49.8}
+                  height={49.8}
+                />
+                <h2 className="text-2xl font-medium">Standard</h2>
+                <div className="flex items-start gap-2">
+                  <div className="text-[48px] font-medium text-[#18181B] leading-[48px] font-sans">
+                    $14
+                  </div>
 
-                <div className="flex flex-col leading-normal">
-                  <div className="text-[16px] font-medium text-[#18181B] leading-[24px] font-sans">
-                    .99
-                  </div>
-                  <div className="text-[12px] font-normal text-[#71717A] leading-[16px] font-sans">
-                    /per month
+                  <div className="flex flex-col leading-normal">
+                    <div className="text-[16px] font-medium text-[#18181B] leading-[24px] font-sans">
+                      .99
+                    </div>
+                    <div className="text-[12px] font-normal text-[#71717A] leading-[16px] font-sans">
+                      /per month
+                    </div>
                   </div>
                 </div>
-              </div>
-              <p className="text-sm text-gray-700">As your business scales</p>
-            </CardHeader>
-            <Separator />
-            <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
-              <ul className="space-y-2 flex-1">
-                <li className="flex items-center text-sm text-gray-900">
-                  250 Articles
-                </li>
-                <li className="flex items-center text-sm text-gray-900">
-                  5 Team Members
-                </li>
-                <li className="flex items-center text-sm text-gray-900">
-                  2 Sites
-                </li>
-                <li className="flex items-center text-sm text-gray-900">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom Domain & SSL
-                </li>
-                <li className="flex items-center text-sm text-gray-900">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Remove HelpSite Branding
-                </li>
-              </ul>
-              <PlanActionButton data={data} productName={"Standard"} />
-            </CardContent>
-          </Card>
+                <p className="text-sm text-gray-700">As your business scales</p>
+              </CardHeader>
+              <Separator />
+              <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
+                <ul className="space-y-2 flex-1">
+                  <li className="flex items-center text-sm text-gray-900">
+                    250 Articles
+                  </li>
+                  <li className="flex items-center text-sm text-gray-900">
+                    5 Team Members
+                  </li>
+                  <li className="flex items-center text-sm text-gray-900">
+                    2 Sites
+                  </li>
+                  <li className="flex items-center text-sm text-gray-900">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom Domain & SSL
+                  </li>
+                  <li className="flex items-center text-sm text-gray-900">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Remove HelpSite Branding
+                  </li>
+                </ul>
+                <PlanActionButton data={data} productName={"Standard"} />
+              </CardContent>
+            </Card>
 
-          <Card
-            className="bg-[#1E40AF] rounded-lg shadow-none bg-no-repeat bg-cover bg-center text-white"
-            style={{
-              backgroundImage: "url('/images/sections/gold-plan-bg.png')",
-            }}
-          >
-            <CardHeader className="space-y-2">
-              <Image
-                src="/images/icons/circle-union.svg"
-                alt="HelpSite Logo"
-                width={49.8}
-                height={49.8}
-              />
-              <h2 className="text-2xl font-medium">Gold</h2>
-              <div className="flex items-start gap-2">
-                <div className="text-[48px] font-medium text-white leading-[48px] font-sans">
-                  $49
-                </div>
+            <Card
+              className="bg-[#1E40AF] rounded-lg shadow-none bg-no-repeat bg-cover bg-center text-white"
+              style={{
+                backgroundImage: "url('/images/sections/gold-plan-bg.png')",
+              }}
+            >
+              <CardHeader className="space-y-2">
+                <Image
+                  src="/images/icons/circle-union.svg"
+                  alt="HelpSite Logo"
+                  width={49.8}
+                  height={49.8}
+                />
+                <h2 className="text-2xl font-medium">Gold</h2>
+                <div className="flex items-start gap-2">
+                  <div className="text-[48px] font-medium text-white leading-[48px] font-sans">
+                    $49
+                  </div>
 
-                <div className="flex flex-col leading-normal">
-                  <div className="text-[16px] font-medium text-white leading-[24px] font-sans">
-                    .99
-                  </div>
-                  <div className="text-[12px] font-normal text-white leading-[16px] font-sans">
-                    /per month
+                  <div className="flex flex-col leading-normal">
+                    <div className="text-[16px] font-medium text-white leading-[24px] font-sans">
+                      .99
+                    </div>
+                    <div className="text-[12px] font-normal text-white leading-[16px] font-sans">
+                      /per month
+                    </div>
                   </div>
                 </div>
-              </div>
-              <p className="text-sm">For larger businesses</p>
-            </CardHeader>
-            <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
-              <ul className="space-y-2">
-                <li className="flex items-center text-sm">2,500 Articles</li>
-                <li className="flex items-center text-sm">50 Team Members</li>
-                <li className="flex items-center text-sm">5 Sites</li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-white.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom Domain & SSL
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-white.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Remove HelpSite Branding
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-white.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom HTML/CSS
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-white.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Private/Internal KB
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-white.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom Redirects
-                </li>
-              </ul>
-              <PlanActionButton data={data} productName={"Gold"} />
-            </CardContent>
-          </Card>
+                <p className="text-sm">For larger businesses</p>
+              </CardHeader>
+              <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
+                <ul className="space-y-2">
+                  <li className="flex items-center text-sm">2,500 Articles</li>
+                  <li className="flex items-center text-sm">50 Team Members</li>
+                  <li className="flex items-center text-sm">5 Sites</li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-white.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom Domain & SSL
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-white.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Remove HelpSite Branding
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-white.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom HTML/CSS
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-white.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Private/Internal KB
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-white.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom Redirects
+                  </li>
+                </ul>
+                <PlanActionButton data={data} productName={"Gold"} />
+              </CardContent>
+            </Card>
 
-          {/* Plus */}
-          <Card className="bg-[#FAFAFA] rounded-lg shadow-none">
-            <CardHeader className="space-y-2">
-              <Image
-                src="/images/icons/circle-union.svg"
-                alt="HelpSite Logo"
-                width={49.8}
-                height={49.8}
-              />
-              <h2 className="text-2xl font-medium">Plus</h2>
-              <div className="flex items-start gap-2">
-                <div className="text-[48px] font-medium text-[#18181B] leading-[48px] font-sans">
-                  $99
-                </div>
+            {/* Plus */}
+            <Card className="bg-[#FAFAFA] rounded-lg shadow-none">
+              <CardHeader className="space-y-2">
+                <Image
+                  src="/images/icons/circle-union.svg"
+                  alt="HelpSite Logo"
+                  width={49.8}
+                  height={49.8}
+                />
+                <h2 className="text-2xl font-medium">Plus</h2>
+                <div className="flex items-start gap-2">
+                  <div className="text-[48px] font-medium text-[#18181B] leading-[48px] font-sans">
+                    $99
+                  </div>
 
-                <div className="flex flex-col leading-normal">
-                  <div className="text-[16px] font-medium text-[#18181B] leading-[24px] font-sans">
-                    .99
-                  </div>
-                  <div className="text-[12px] font-normal text-[#71717A] leading-[16px] font-sans">
-                    /per month
+                  <div className="flex flex-col leading-normal">
+                    <div className="text-[16px] font-medium text-[#18181B] leading-[24px] font-sans">
+                      .99
+                    </div>
+                    <div className="text-[12px] font-normal text-[#71717A] leading-[16px] font-sans">
+                      /per month
+                    </div>
                   </div>
                 </div>
-              </div>
-              <p className="text-sm">For more complex businesses</p>
-            </CardHeader>
-            <Separator />
-            <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
-              <ul className="space-y-2">
-                <li className="flex items-center text-sm">10,000 Articles</li>
-                <li className="flex items-center text-sm">250 Team Members</li>
-                <li className="flex items-center text-sm">25 Sites</li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom Domain & SSL
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Remove HelpSite Branding
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom HTML/CSS
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Private/Internal KB
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom Roles/Permissions
-                </li>
-                <li className="flex items-center text-sm">
-                  <Image
-                    src="/images/icons/check-circle-blue.svg"
-                    alt="HelpSite Logo"
-                    width={17.778}
-                    height={17.778}
-                    className="mr-1"
-                  />
-                  Custom Redirects
-                </li>
-              </ul>
-              <PlanActionButton data={data} productName={"Plus"} />
-            </CardContent>
-          </Card>
+                <p className="text-sm">For more complex businesses</p>
+              </CardHeader>
+              <Separator />
+              <CardContent className="h-[350px] flex flex-col justify-between px-[32px] py-[20px]">
+                <ul className="space-y-2">
+                  <li className="flex items-center text-sm">10,000 Articles</li>
+                  <li className="flex items-center text-sm">
+                    250 Team Members
+                  </li>
+                  <li className="flex items-center text-sm">25 Sites</li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom Domain & SSL
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Remove HelpSite Branding
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom HTML/CSS
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Private/Internal KB
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom Roles/Permissions
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Image
+                      src="/images/icons/check-circle-blue.svg"
+                      alt="HelpSite Logo"
+                      width={17.778}
+                      height={17.778}
+                      className="mr-1"
+                    />
+                    Custom Redirects
+                  </li>
+                </ul>
+                <PlanActionButton data={data} productName={"Plus"} />
+              </CardContent>
+            </Card>
+          </div>
         </div>
       )}
 
