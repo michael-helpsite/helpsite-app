@@ -1,24 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { ImageIcon, XCircleIcon } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import Dropzone from "react-dropzone";
 import CropperModal from "@/components/cropper-modal";
+import { uploadToS3 } from "@/lib/s3-uploader";
 
 interface LogoUploaderProps {
   value?: string;
   onChange?: (value: string) => void;
+  s3UploadSignature?: any;
 }
 
-export default function LogoUploader({ value, onChange }: LogoUploaderProps) {
+export default function LogoUploader({
+  value,
+  onChange,
+  s3UploadSignature,
+}: LogoUploaderProps) {
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
 
-  const handleCropComplete = (cropped: string) => {
-    onChange?.(cropped);
+  const handleCropComplete = async (croppedDataUrl: string) => {
+    if (!s3UploadSignature) return;
+    try {
+      const file = await fetch(croppedDataUrl).then((res) => res.blob());
+      const uploadedUrl = await uploadToS3(file, "logo.png", s3UploadSignature);
+      onChange?.(uploadedUrl);
+    } catch (error) {
+      console.error("Upload failed", error);
+    }
   };
 
   return (
@@ -87,7 +100,6 @@ export default function LogoUploader({ value, onChange }: LogoUploaderProps) {
         A rectangular .png or .jpg logo is recommended
       </p>
 
-      {/* Modal for cropping */}
       <CropperModal
         image={originalImage}
         open={cropOpen}

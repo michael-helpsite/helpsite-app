@@ -10,5 +10,7 @@ export const useSites = () =>
   useQuery({
     queryKey: ["sites"],
     queryFn: fetchSites,
-    staleTime: 86_400_000, // Cache for 1 day
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });

@@ -7,21 +7,35 @@ import { ImageIcon, XCircleIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Dropzone from "react-dropzone";
 import CropperModal from "@/components/cropper-modal";
+import { uploadToS3 } from "@/lib/s3-uploader";
 
 interface FaviconUploaderProps {
   value?: string;
   onChange?: (value: string) => void;
+  s3UploadSignature?: any;
 }
 
 export default function FaviconUploader({
   value,
   onChange,
+  s3UploadSignature,
 }: FaviconUploaderProps) {
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
 
-  const handleCropComplete = (croppedDataUrl: string) => {
-    onChange?.(croppedDataUrl);
+  const handleCropComplete = async (croppedDataUrl: string) => {
+    if (!s3UploadSignature) return;
+    try {
+      const file = await fetch(croppedDataUrl).then((res) => res.blob());
+      const uploadedUrl = await uploadToS3(
+        file,
+        "favicon.png",
+        s3UploadSignature,
+      );
+      onChange?.(uploadedUrl);
+    } catch (error) {
+      console.error("Upload failed", error);
+    }
   };
 
   return (

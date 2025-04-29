@@ -14,6 +14,8 @@ import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { useSiteCredentials } from "@/hooks/useSiteCredentials";
+import { useQueryClient } from "@tanstack/react-query";
 
 const siteSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -29,9 +31,11 @@ interface SiteFormProps {
 }
 
 export default function CustomizeSiteForm({ site }: SiteFormProps) {
+  const queryClient = useQueryClient();
   const { toast } = useToast();
 
   const { mutate: updateSite, isPending } = useUpdateSite();
+  const { siteCredentials } = useSiteCredentials(site.id);
 
   const {
     control,
@@ -69,6 +73,10 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
           toast({
             title: "Site updated",
             description: "Site was successfully updated.",
+          });
+
+          queryClient.invalidateQueries({
+            queryKey: ["sites"],
           });
         },
         onError: (error) => {
@@ -109,18 +117,26 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
         </p>
       </div>
 
-      {/* Logo */}
       <Controller
         name="logo_url"
         control={control}
-        render={({ field }) => <LogoUploader {...field} />}
+        render={({ field }) => (
+          <LogoUploader
+            {...field}
+            s3UploadSignature={siteCredentials.s3_upload_signature}
+          />
+        )}
       />
 
-      {/* Favicon */}
       <Controller
         name="favicon_url"
         control={control}
-        render={({ field }) => <FaviconUploader {...field} />}
+        render={({ field }) => (
+          <FaviconUploader
+            {...field}
+            s3UploadSignature={siteCredentials.s3_upload_signature}
+          />
+        )}
       />
 
       {/* Website URL */}
