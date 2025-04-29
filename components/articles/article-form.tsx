@@ -450,22 +450,23 @@ export default function ArticleForm({
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map((category) => (
-                      <React.Fragment key={`parent-${category.id}`}>
-                        <SelectItem value={category.id.toString()}>
-                          {category.title}
-                        </SelectItem>
-
-                        {category.subcategories?.map((sub: any) => (
-                          <SelectItem
-                            key={`sub-${sub.id}`}
-                            value={sub.id.toString()}
-                          >
-                            - {sub.title}
+                    {categories &&
+                      categories.map((category) => (
+                        <React.Fragment key={`parent-${category.id}`}>
+                          <SelectItem value={category.id.toString()}>
+                            {category.title}
                           </SelectItem>
-                        ))}
-                      </React.Fragment>
-                    ))}
+
+                          {category.subcategories?.map((sub: any) => (
+                            <SelectItem
+                              key={`sub-${sub.id}`}
+                              value={sub.id.toString()}
+                            >
+                              - {sub.title}
+                            </SelectItem>
+                          ))}
+                        </React.Fragment>
+                      ))}
                   </SelectContent>
                 </Select>
               )}
@@ -485,6 +486,7 @@ export default function ArticleForm({
                   {...field}
                   rows={3}
                   className="mt-2 border border-[#E4E4E7] bg-white rounded-md"
+                  placeholder="keyword 1, keyword 2, ..."
                 />
               )}
             />
