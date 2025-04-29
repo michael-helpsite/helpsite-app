@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -29,6 +30,7 @@ import {
 import api from "@/lib/axios";
 
 export function NavUser() {
+  const { toast } = useToast();
   const { isMobile } = useSidebar();
   const { data: session, status } = useSession();
 
@@ -46,6 +48,11 @@ export function NavUser() {
 
       // Sign out from NextAuth
       await signOut({ callbackUrl: "/" });
+
+      toast({
+        title: "Sign out successful",
+        description: "Sign out successfully",
+      });
     } catch (error) {
       console.error("Logout failed:", error);
     }

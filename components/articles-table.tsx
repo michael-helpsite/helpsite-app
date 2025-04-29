@@ -10,7 +10,7 @@ import {
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import {
-  GripHorizontal,
+  GripVertical,
   Trash2,
   ExternalLink,
   Pencil,
@@ -31,6 +31,7 @@ import {
 import { renderErrorList } from "@/lib/formatter";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
+import { useUpdateArticleOrder } from "@/hooks/articles/useUpdateArticleOrder";
 
 interface Article {
   id: number;
@@ -54,15 +55,55 @@ export default function ArticlesTable({
   const queryClient = useQueryClient();
   const [tableData, setTableData] = useState(articles);
   const { mutate: mutateDelete } = useDeleteArticle(siteId);
+  const { mutate: mutateUpdateOrder } = useUpdateArticleOrder(siteId);
 
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
 
+    const fromIndex = result.source.index;
+    const toIndex = result.destination.index;
+
     const items = [...tableData];
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
+    const [reorderedItem] = items.splice(fromIndex, 1);
+    items.splice(toIndex, 0, reorderedItem);
 
     setTableData(items);
+
+    mutateUpdateOrder(
+      {
+        articleId: result.draggableId,
+        row_order_position: toIndex,
+      },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Article ordered successfully",
+            description: "Article was successfully ordered.",
+          });
+
+          queryClient.refetchQueries({
+            queryKey: ["articles"],
+          });
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      },
+    );
+
+    console.log(
+      `Moved item "${reorderedItem.title}" from ${fromIndex + 1} to ${toIndex + 1}`,
+    );
   };
 
   const handleDelete = (articleId: number) => {
@@ -94,16 +135,13 @@ export default function ArticlesTable({
   };
 
   const columns: ColumnDef<Article>[] = [
-    // Drag Icon (Only This is Draggable)
     {
       id: "drag",
       cell: () => (
         <Tooltip>
           <TooltipTrigger asChild>
-            <div // Ensures proper drag interaction
-              className="cursor-grab"
-            >
-              <GripHorizontal className="w-4 h-4 text-[#18181B]" />
+            <div className="cursor-grab">
+              <GripVertical className="w-4 h-4 text-[#18181B]" />
             </div>
           </TooltipTrigger>
           <TooltipContent>
