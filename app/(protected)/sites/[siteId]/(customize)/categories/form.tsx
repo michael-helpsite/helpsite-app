@@ -58,7 +58,7 @@ export function CategoryForm({
   const { mutate: createCategory, isPending: isCreating } =
     useCreateCategory(siteId);
   const { mutate: updateCategory, isPending: isUpdating } =
-    useUpdateCategory(siteId); // 🆕
+    useUpdateCategory(siteId);
 
   const form = useForm<CategoryFormData>({
     resolver: zodResolver(formSchema),
@@ -70,7 +70,6 @@ export function CategoryForm({
 
   const onSubmit = (data: CategoryFormData) => {
     if (defaultValues?.id) {
-      // Edit existing
       updateCategory(
         { id: defaultValues.id, category: data },
         {
