@@ -14,13 +14,11 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
-import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
 import { useForgotPassword } from "@/hooks/auth/useForgotPassword";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -28,7 +26,6 @@ const formSchema = z.object({
 
 const ForgotPasswordPage = () => {
   const { toast } = useToast();
-  const [error, setError] = useState("");
   const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -41,8 +38,6 @@ const ForgotPasswordPage = () => {
   const forgotPassword = useForgotPassword();
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    setError("");
-
     forgotPassword.mutate(
       { email: data.email },
       {
@@ -55,10 +50,15 @@ const ForgotPasswordPage = () => {
           router.push("/");
           form.reset();
         },
-        onError: (err: any) => {
-          const message =
-            err?.response?.data?.errors?.[0] || "Something went wrong";
-          setError(message);
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: errors ? "Email not found" : "Something went wrong!",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
         },
       },
     );
@@ -81,16 +81,6 @@ const ForgotPasswordPage = () => {
           <p className="text-xl font-semibold text-center text-gray-900">
             Forgot your password?
           </p>
-
-          {error && (
-            <Alert
-              variant="destructive"
-              className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
-            >
-              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">{error}</AlertTitle>
-            </Alert>
-          )}
 
           <Form {...form}>
             <form
@@ -138,7 +128,7 @@ const ForgotPasswordPage = () => {
               href="/resend_confirmation"
               className="text-[#3B82F6] text-sm leading-5 font-medium font-sans"
             >
-              Didn't receive confirmation instructions?
+              Didn&#39;t receive confirmation instructions?
             </Link>
           </p>
         </div>
