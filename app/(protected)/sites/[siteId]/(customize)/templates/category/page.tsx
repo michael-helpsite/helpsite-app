@@ -15,6 +15,8 @@ import { Save } from "lucide-react";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2Icon } from "lucide-react";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 export default function CustomizeLayoutPage() {
   const { toast } = useToast();
@@ -59,10 +61,17 @@ export default function CustomizeLayoutPage() {
           description: "Template was successfully updated.",
         });
       },
-      onError: () => {
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
         toast({
-          title: "Error",
-          description: "Something went wrong!",
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       },
     });
@@ -124,7 +133,7 @@ export default function CustomizeLayoutPage() {
                   width: "100%",
                   height: "300px",
                 }}
-                readOnly={!watch("template_layout_custom")} // Disable editor when the switch is off
+                readOnly={!watch("template_layout_custom")}
               />
             )}
           />

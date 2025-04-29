@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useUser } from "@/hooks/users/useUser";
 import { useUpdateUser } from "@/hooks/users/useUpdateUser";
 import DeleteAccountModal from "@/components/delete-account-modal";
 import Link from "next/link";
-import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2Icon } from "lucide-react";
+import { LoadingButton } from "@/components/loading-button";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
@@ -59,10 +60,17 @@ export default function MyProfile() {
           description: "You updated your account successfully.",
         });
       },
-      onError: () => {
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
         toast({
-          title: "Error",
-          description: "Something went wrong!",
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       },
     });

@@ -20,6 +20,9 @@ import { useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   full_name: z.string().min(2, "Full name must be at least 2 characters long"),
@@ -28,6 +31,7 @@ const formSchema = z.object({
 });
 
 const SignupPage = () => {
+  const { toast } = useToast();
   const [error, setError] = useState("");
   const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -48,8 +52,18 @@ const SignupPage = () => {
         router.push(`/confirmation_pending`);
         form.reset();
       },
-      onError: () => {
-        setError("Email has already been taken");
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Email has already been taken",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
       },
     });
   };
@@ -58,12 +72,12 @@ const SignupPage = () => {
     <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[475px_1fr]">
       <div className="relative hidden lg:block h-full w-full ml-auto">
         <div
-            className="relative w-full h-full flex items-center justify-center text-center px-12"
-            style={{
-              backgroundImage: "url('/images/sections/login-bg.png')",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
+          className="relative w-full h-full flex items-center justify-center text-center px-12"
+          style={{
+            backgroundImage: "url('/images/sections/login-bg.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
         >
           <div className="text-[#F4F4F5] text-4xl leading-none font-normal font-sans drop-shadow-2xl max-w-3xl">
             Everything you need to make a knowledge base, the easy way

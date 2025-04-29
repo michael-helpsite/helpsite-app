@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,7 +23,6 @@ import AutoWriterModal from "@/components/articles/auto-writer-modal";
 import { Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-// Import required Froala CSS & Plugins
 import "froala-editor/css/froala_style.min.css";
 import "froala-editor/css/froala_editor.pkgd.min.css";
 import "froala-editor/js/plugins/align.min.js";
@@ -47,6 +46,9 @@ import Image from "next/image";
 import React from "react";
 import { useUpdateArticle } from "@/hooks/useUpdateArticle";
 import ConfirmDialog from "@/components/confirm-dialog";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
+import { LoadingButton } from "@/components/loading-button";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -169,8 +171,7 @@ export default function ArticleForm({
     },
   });
 
-  // @ts-ignore
-  const { mutate, isLoading } = useSaveArticle(siteId);
+  const { mutate, isPending } = useSaveArticle(siteId);
   const { mutate: mutateUpdate } = useUpdateArticle(siteId, articleId);
 
   const handleDelete = (articleId: number) => {
@@ -186,7 +187,17 @@ export default function ArticleForm({
           queryClient.invalidateQueries(["articles", siteId]);
         },
         onError: (error) => {
-          console.error("Failed to save article", error);
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
         },
       },
     );
@@ -203,7 +214,17 @@ export default function ArticleForm({
           });
         },
         onError: (error) => {
-          console.error("Failed to save article", error);
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
         },
       });
     } else {
@@ -215,7 +236,17 @@ export default function ArticleForm({
           });
         },
         onError: (error) => {
-          console.error("Failed to save article", error);
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description:
+              Array.isArray(errors) && errors.length > 0
+                ? renderErrorList(errors)
+                : "Error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
         },
       });
     }
@@ -308,24 +339,24 @@ export default function ArticleForm({
       {/* Right Section - Card */}
       <Card className="w-80 bg-[#FAFAFA] border border-[#E4E4E7] rounded-md p-[16px] shadow-none">
         <CardContent className="space-y-4">
-          {/* Save Buttons */}
-          <Button
+          <LoadingButton
             type="submit"
             className="w-full bg-white text-[#18181B] rounded-md"
             onClick={() => setSubmitType("continue")}
+            loading={isPending}
           >
-            {isLoading ? "Saving..." : "Save & continue editing"}
-          </Button>
+            Save & continue editing
+          </LoadingButton>
 
-          <Button
+          <LoadingButton
             type="submit"
             className="w-full bg-[#3B82F6] text-white rounded-md"
             onClick={() => setSubmitType("done")}
+            loading={isPending}
           >
-            {isLoading ? "Saving..." : "Save & Done"}
-          </Button>
+            Save & Done
+          </LoadingButton>
 
-          {/* Status */}
           <div>
             <Label className="text-[#18181B] text-sm font-medium leading-none">
               Status
@@ -360,7 +391,6 @@ export default function ArticleForm({
             />
           </div>
 
-          {/* Visibility */}
           <div>
             <Label className="text-[#18181B] text-sm font-medium leading-none">
               Visibility

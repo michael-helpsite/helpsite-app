@@ -6,11 +6,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEnableTwoFactor } from "@/hooks/two-factors/useEnableTwoFactor";
 import { useTwoFactor } from "@/hooks/two-factors/useTwoFactor";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { LoadingButton } from "@/components/loading-button";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const twoFactorSchema = z.object({
   otp_attempt: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit code"),
@@ -52,10 +54,17 @@ export default function TwoFactorAuthPage() {
             "            account.",
         });
       },
-      onError: () => {
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
         toast({
-          title: "Error",
-          description: "Something went wrong!",
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       },
     });
@@ -63,7 +72,6 @@ export default function TwoFactorAuthPage() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      {/* Title */}
       <h1 className="text-[#18181B] text-lg font-medium leading-[28px]">
         Two-Factor Authentication
       </h1>
@@ -72,7 +80,6 @@ export default function TwoFactorAuthPage() {
         account by requiring a temporary verification code when you sign in.
       </p>
 
-      {/* Step 1 */}
       <div>
         <h2 className="text-[#18181B] text-base font-normal leading-[24px]">
           1. Download your app
@@ -100,7 +107,6 @@ export default function TwoFactorAuthPage() {
         </p>
       </div>
 
-      {/* Step 2 */}
       <div>
         <h2 className="text-[#18181B] text-base font-normal leading-[24px]">
           2. Scan the code
@@ -121,7 +127,6 @@ export default function TwoFactorAuthPage() {
         </div>
       </div>
 
-      {/* Step 3 */}
       <div>
         <h2 className="text-[#18181B] text-base font-normal leading-[24px]">
           3. Verify
@@ -130,7 +135,6 @@ export default function TwoFactorAuthPage() {
           To enable two-factor authentication, enter your validation code.
         </p>
 
-        {/* Form for Verification */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-xs">
           <label className="text-[#18181B] text-sm font-medium leading-none block mt-6">
             Verification Code
@@ -150,14 +154,13 @@ export default function TwoFactorAuthPage() {
             <p className="text-red-500 text-xs">{errors.otp_attempt.message}</p>
           )}
 
-          {/* Submit Button */}
-          <Button
+          <LoadingButton
             type="submit"
             className="w-full bg-[#3B82F6] text-[#FAFAFA] rounded-md"
-            disabled={!isValid || isEnabling}
+            loading={isEnabling}
           >
-            {isEnabling ? "Enabling..." : "Enable Two-Factor Authentication"}
-          </Button>
+            Enable Two-Factor Authentication
+          </LoadingButton>
         </form>
       </div>
     </div>

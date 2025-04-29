@@ -76,6 +76,7 @@ export function CategoryForm({
           onSuccess?.(); // 🆕 Close after success
         },
         onError: (error) => {
+          // @ts-ignore
           const { errors } = error?.response?.data || {};
           toast({
             title: "Something went wrong",

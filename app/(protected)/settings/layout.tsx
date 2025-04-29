@@ -14,6 +14,8 @@ import { usePathname } from "next/navigation";
 import { useCreateStripeBillingPortal } from "@/hooks/accounts/useCreateStripeBillingPortal";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const tabs = [
   { name: "My Account", value: "home", path: "/settings/account" },
@@ -40,10 +42,17 @@ export default function SettingsLayout({
       onSuccess: (response) => {
         window.location.href = response.portal_session_url;
       },
-      onError: () => {
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
         toast({
-          title: "Error",
-          description: "Something went wrong!",
+          title: "Something went wrong",
+          description:
+            Array.isArray(errors) && errors.length > 0
+              ? renderErrorList(errors)
+              : "Error",
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       },
     });
