@@ -170,7 +170,7 @@ export function CategoryForm({
                       key={category.id}
                       value={category.id.toString()}
                     >
-                      {cat.title}
+                      {category.title}
                     </SelectItem>
                   ))}
                 </SelectContent>
