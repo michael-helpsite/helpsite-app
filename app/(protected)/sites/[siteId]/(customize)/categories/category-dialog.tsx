@@ -13,7 +13,7 @@ interface NewCategoryDialogProps {
   siteId: any;
   categories: { id: number; title: string }[];
   defaultParentId?: number | null;
-  editCategory?: { id: number; title: string; parent_id?: number | null }; // 🆕
+  editCategory?: { id: number; title: string; parent_id?: number | null };
   open: boolean;
   setOpen: (open: boolean) => void;
   isEdit?: boolean;
@@ -47,7 +47,7 @@ export function NewCategoryDialog({
           categories={categories}
           parentId={defaultParentId}
           onSuccess={() => setOpen(false)}
-          defaultValues={editCategory} // 🆕 pass edit data
+          defaultValues={editCategory}
         />
       </DialogContent>
     </Dialog>

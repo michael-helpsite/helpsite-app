@@ -7,7 +7,8 @@ import { useParams } from "next/navigation";
 import { NewCategoryDialog } from "./category-dialog";
 import { CategoriesTable } from "@/components/categories-table";
 import { Button } from "@/components/ui/button";
-import { useGetCategory } from "@/hooks/categories/useGetCategory"; // ✅ Import fetch category details
+import { useGetCategory } from "@/hooks/categories/useGetCategory";
+import Link from "next/link";
 
 export default function CategoriesPage() {
   const { siteId } = useParams();
@@ -53,7 +54,7 @@ export default function CategoriesPage() {
   };
 
   const handleEditCategory = (id: number) => {
-    setParentId(null); // No parent setting on edit
+    setParentId(null);
     setEditCategoryId(id); // Set edit id
     setDialogOpen(true); // Open dialog
   };
@@ -70,7 +71,6 @@ export default function CategoriesPage() {
           </p>
         </div>
 
-        {/* External trigger for creating new category */}
         <Button
           onClick={handleCreateCategory}
           className="bg-[#3B82F6] text-white"
@@ -79,14 +79,33 @@ export default function CategoriesPage() {
         </Button>
       </div>
 
-      <div className="mt-8">
-        <CategoriesTable
-          categories={categories}
-          siteId={siteId}
-          onAddSubcategory={handleAddSubcategory}
-          onEditCategory={handleEditCategory} // 🆕
-        />
-      </div>
+      {categories.count == 0 ? (
+        <div className="rounded-md bg-[#F4F4F5] py-14 px-4 text-center">
+          <p className="text-sm font-medium leading-normal text-[#18181B] mb-4">
+            When you create a category, it will show up here.
+            <br />
+            Go ahead, it’s easy!
+          </p>
+          <Link href={`/sites/${siteId}/articles/new`} passHref>
+            <Button
+              onClick={handleCreateCategory}
+              className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 mx-auto"
+            >
+              <Plus className="h-4 w-4" />
+              New Category
+            </Button>
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-8">
+          <CategoriesTable
+            categories={categories}
+            siteId={siteId}
+            onAddSubcategory={handleAddSubcategory}
+            onEditCategory={handleEditCategory} // 🆕
+          />
+        </div>
+      )}
 
       <NewCategoryDialog
         siteId={siteId}
