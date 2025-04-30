@@ -116,10 +116,7 @@ export function CategoriesTable({
             title: "Category ordered successfully",
             description: "Category was successfully ordered.",
           });
-
-          queryClient.refetchQueries({
-            queryKey: ["categories"],
-          });
+          queryClient.refetchQueries({ queryKey: ["categories"] });
         },
         onError: (error) => {
           // @ts-ignore
@@ -142,8 +139,18 @@ export function CategoriesTable({
     () => [
       {
         id: "drag",
-        cell: () => (
-          <div className="cursor-grab">
+        size: 30,
+        cell: ({ row }) => (
+          <div
+            className="cursor-grab"
+            style={{
+              // Since rows are flattened by default,
+              // we can use the row.depth property
+              // and paddingLeft to visually indicate the depth
+              // of the row
+              paddingLeft: `${row.depth * 2}rem`,
+            }}
+          >
             <GripVertical className="w-4 h-4 text-[#18181B] ml-5" />
           </div>
         ),
@@ -151,30 +158,46 @@ export function CategoriesTable({
       },
       {
         accessorKey: "title",
+        size: 250,
         header: () => "Name",
         cell: ({ row, getValue }) => {
           const isExpanded = row.getIsExpanded();
           const canExpand = row.getCanExpand();
 
           return (
-            <div className="flex items-center space-x-2">
-              {canExpand ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={row.getToggleExpandedHandler()}
-                  className="h-6 w-6 p-0"
-                >
-                  {isExpanded ? (
-                    <ChevronDown className="h-4 w-4" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4" />
-                  )}
-                </Button>
-              ) : (
-                <div className="h-6 w-6" />
-              )}
-              <span>{getValue() as string}</span>
+            <div
+              className="flex items-center space-x-2"
+              style={{
+                // Since rows are flattened by default,
+                // we can use the row.depth property
+                // and paddingLeft to visually indicate the depth
+                // of the row
+                paddingLeft: `${row.depth * 1}rem`,
+              }}
+            >
+              <div
+                className="flex items-center justify-center"
+                style={{
+                  paddingLeft: `${row.depth * 1.5}rem`,
+                  width: "1.5rem",
+                }}
+              >
+                {canExpand ? (
+                  <button
+                    onClick={row.getToggleExpandedHandler()}
+                    className="h-6 w-6 flex items-center justify-center"
+                  >
+                    {isExpanded ? (
+                      <ChevronDown className="h-4 w-4" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4" />
+                    )}
+                  </button>
+                ) : (
+                  <div className="h-6 w-6" />
+                )}
+              </div>
+              <span className="truncate">{getValue() as string}</span>
             </div>
           );
         },
@@ -182,15 +205,18 @@ export function CategoriesTable({
       {
         accessorKey: "subcategories_count",
         header: () => "Subcategories",
+        size: 80,
         cell: ({ row }) => row.original.subcategories_count || 0,
       },
       {
         accessorKey: "articles_count",
+        size: 80,
         header: () => "Articles",
         cell: ({ row }) => row.original.articles_count || 0,
       },
       {
         id: "subcategory",
+        size: 100,
         header: () => "Subcategory",
         cell: ({ row }) => (
           <Button
@@ -206,7 +232,8 @@ export function CategoriesTable({
       },
       {
         id: "actions",
-        header: () => "Actions",
+        size: 130,
+        header: () => "",
         cell: ({ row }) => (
           <div className="flex gap-2 justify-end">
             <Button
@@ -253,12 +280,16 @@ export function CategoriesTable({
       <DragDropContext onDragEnd={handleDragEnd}>
         <Droppable droppableId="categories">
           {(provided) => (
-            <Table>
+            <Table className="table-fixed">
               <TableHeader>
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => (
-                      <TableHead key={header.id}>
+                      <TableHead
+                        key={header.id}
+                        className="text-left"
+                        style={{ width: header.getSize() || 0 }}
+                      >
                         {header.isPlaceholder
                           ? null
                           : flexRender(
@@ -287,7 +318,6 @@ export function CategoriesTable({
                           <TableCell
                             key={cell.id}
                             className="p-2"
-                            style={{ paddingLeft: `${row.depth * 1.5}rem` }}
                             {...(cell.column.id === "drag"
                               ? provided.dragHandleProps
                               : {})}
