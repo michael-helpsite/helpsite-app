@@ -19,8 +19,12 @@ import { useArticle } from "@/hooks/articles/useArticle";
 export default function EditPage() {
   const { siteId, articleId } = useParams();
   const { siteCredentials, error } = useSiteCredentials(siteId);
-  const { data: categoriesData } = useCategories(siteId);
   const { data: article, isLoading } = useArticle(siteId, articleId);
+  const { data: categoriesData } = useCategories(siteId);
+
+  const categories = Array.isArray(categoriesData) ? categoriesData : [];
+
+  console.log(categories, categoriesData);
 
   return (
     <>
@@ -60,7 +64,7 @@ export default function EditPage() {
           froala_key={siteCredentials.froala_key}
           s3UploadSignature={siteCredentials.s3_upload_signature}
           // @ts-ignore
-          categories={categoriesData}
+          categories={categoriesData.categories}
           article={article}
           articleId={articleId}
         />
