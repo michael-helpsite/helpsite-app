@@ -40,6 +40,7 @@ interface Article {
   visibility: string;
   category_id: number | null;
   category_name: string | null;
+  public_url: string | null;
 }
 
 interface ArticlesTableProps {
@@ -196,12 +197,12 @@ export default function ArticlesTable({
             {/* Right Side: Status Pill with Icon */}
             <div>
               {row.status === "published" ? (
-                <Link
-                  href={`/articles/${row.id}`}
+                <a
+                  href={`${row.public_url}`}
                   className="flex items-center gap-2 px-2 text-sm rounded-full bg-white border"
                 >
                   View <ExternalLink className="w-4 h-4" />
-                </Link>
+                </a>
               ) : (
                 <span className="flex items-center gap-2 px-2 text-sm rounded-full bg-[#FB923C] border text-white">
                   <Pencil className="w-3 h-3" /> Draft
