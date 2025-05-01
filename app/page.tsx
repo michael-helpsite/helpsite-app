@@ -53,7 +53,7 @@ const LoginPage = () => {
     });
 
     if (result?.error) {
-      setError("Invalid email or password");
+      setError(result?.error);
       setLoading(false);
     } else {
       const session = await getSession();
@@ -96,7 +96,10 @@ const LoginPage = () => {
               variant="destructive"
             >
               <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1">{error}</AlertTitle>
+              <AlertTitle
+                className="flex-1"
+                dangerouslySetInnerHTML={{ __html: error }}
+              />
             </Alert>
           )}
 

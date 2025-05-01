@@ -61,10 +61,7 @@ const SignupPage = () => {
         const { errors } = error?.response?.data;
         toast({
           title: "Something went wrong",
-          description:
-            Array.isArray(errors) && errors.length > 0
-              ? renderErrorList(errors)
-              : "Email has already been taken",
+          description: errors ?? "Error",
           variant: "destructive",
           action: <ToastAction altText="Try again">Try again</ToastAction>,
         });

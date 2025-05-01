@@ -67,7 +67,7 @@ const LoginPage = () => {
           const { errors } = error?.response?.data;
           toast({
             title: "Something went wrong",
-            description: errors ? "Email not found" : "Something went wrong!",
+            description: errors ?? "Error",
             variant: "destructive",
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });
