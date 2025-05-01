@@ -26,8 +26,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.redirect(new URL("/", req.url));
   } catch (error) {
-    // @ts-ignore
-    console.log(error.response.data);
+    // @ts-ignore=
     session.flashMessage = "Confirmation token is invalid";
     session.flashType = "alert";
     await session.save();

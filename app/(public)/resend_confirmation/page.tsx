@@ -111,11 +111,6 @@ const ResendConfirmationPage = () => {
                 )}
               />
 
-              <p className="text-[#71717A] text-sm leading-5 font-normal font-sans">
-                Usually the name of your product or company. Shown on your
-                knowledge base
-              </p>
-
               <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
