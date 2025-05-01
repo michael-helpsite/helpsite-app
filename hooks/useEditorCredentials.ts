@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 const fetchEditorCredentials = async (siteId: any) => {
-  const { data } = await api.get(`/api/v2/sites/${siteId}/get_editor_keys`);
+  const { data } = await api.get(`/api/v2/sites/${siteId}/editor_keys`);
   return data;
 };
 

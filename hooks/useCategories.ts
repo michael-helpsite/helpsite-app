@@ -11,7 +11,7 @@ interface Category {
 
 // Fetch categories for a given site
 const fetchCategories = async (siteId: any): Promise<Category[]> => {
-  const { data } = await api.get(`/api/v2/sites/${siteId}/get_categories`);
+  const { data } = await api.get(`/api/v2/sites/${siteId}/categories`);
   return data.categories;
 };
 
