@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCreateStripeCheckoutSession } from "@/hooks/accounts/useCreateStripeCheckoutSession";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Info } from "lucide-react";
+import getStripe from "@/lib/get-stripe";
 
 export default function BillingPage() {
   const { toast } = useToast();
@@ -57,8 +58,24 @@ export default function BillingPage() {
       manageBilling(
         { price_stripe_lookup_key: priceId },
         {
-          onSuccess: (response) => {
-            window.location.href = `https://checkout.stripe.com/c/pay/${response.stripe_checkout_session_id}`;
+          onSuccess: async (response) => {
+            // Redirect to Checkout.
+            const stripe = await getStripe();
+            const { error } = await stripe!.redirectToCheckout({
+              // Make the id field from the Checkout Session creation API response
+              // available to this file, so you can provide it as parameter here
+              // instead of the {{CHECKOUT_SESSION_ID}} placeholder.
+              sessionId: response.stripe_checkout_session_id,
+            });
+            // If `redirectToCheckout` fails due to a browser or network
+            // error, display the localized error message to your customer
+            // using `error.message`.
+            toast({
+              title: "Something went wrong",
+              description: error.message,
+              variant: "destructive",
+              action: <ToastAction altText="Try again">Try again</ToastAction>,
+            });
           },
           onError: (error) => {
             // @ts-ignore
@@ -163,8 +180,8 @@ export default function BillingPage() {
               <Info className="h-4 w-4 text-yellow-700" />
               <AlertTitle className="text-sm">
                 <div
-                    className="prose prose-sm text-yellow-700"
-                    dangerouslySetInnerHTML={{ __html: data.trial_text }}
+                  className="prose prose-sm text-yellow-700"
+                  dangerouslySetInnerHTML={{ __html: data.trial_text }}
                 />
               </AlertTitle>
             </Alert>
