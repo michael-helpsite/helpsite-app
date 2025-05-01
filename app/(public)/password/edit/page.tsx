@@ -27,8 +27,8 @@ import { LoadingButton } from "@/components/loading-button";
 const formSchema = z.object({
   password_confirmation: z
     .string()
-    .min(6, "Password must be at least 6 characters long"),
-  password: z.string().min(6, "Password must be at least 6 characters long"),
+    .min(6, "Password must be 8 characters or longer"),
+  password: z.string().min(6, "Password must be 8 characters or longer"),
 });
 
 const LoginPage = () => {
@@ -116,7 +116,11 @@ const LoginPage = () => {
                   <FormItem>
                     <FormLabel>New password</FormLabel>
                     <FormControl>
-                      <Input type="password" {...field} />
+                      <Input
+                        type="password"
+                        {...field}
+                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -129,7 +133,11 @@ const LoginPage = () => {
                   <FormItem>
                     <FormLabel>Confirm new password</FormLabel>
                     <FormControl>
-                      <Input type="password" {...field} />
+                      <Input
+                        type="password"
+                        {...field}
+                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

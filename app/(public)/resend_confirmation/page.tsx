@@ -22,7 +22,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { FlashAlert } from "@/components/flash-alert";
 
 const formSchema = z.object({
-  email: z.string().email("Invalid email"),
+  email: z.string().email("Please enter a valid email address"),
 });
 
 const ResendConfirmationPage = () => {
@@ -98,7 +98,12 @@ const ResendConfirmationPage = () => {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="Email" {...field} />
+                      <Input
+                        type="email"
+                        placeholder="Email"
+                        {...field}
+                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -24,8 +24,8 @@ import { useFlashMessage } from "@/hooks/useFlashMessage";
 import { FlashAlert } from "@/components/flash-alert";
 
 const formSchema = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters long"),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be 8 characters or longer"),
 });
 
 const LoginPage = () => {
@@ -114,7 +114,12 @@ const LoginPage = () => {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="Email" {...field} />
+                      <Input
+                        type="email"
+                        placeholder="Email"
+                        {...field}
+                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -139,6 +144,7 @@ const LoginPage = () => {
                         type="password"
                         placeholder="Password"
                         {...field}
+                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
                       />
                     </FormControl>
                     <FormMessage />

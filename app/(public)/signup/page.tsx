@@ -23,14 +23,18 @@ import { useRouter } from "next/navigation";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useToast } from "@/hooks/use-toast";
+import { Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const formSchema = z.object({
-  full_name: z.string().min(2, "Full name must be at least 2 characters long"),
-  email: z.string().email("Invalid email"),
-  password: z.string().min(8, "Password must be at least 8 characters long"),
+  full_name: z.string().min(2, "Required field"),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(8, "Password must be 8 characters or longer"),
 });
 
 const SignupPage = () => {
+  const [showPassword, setShowPassword] = useState(false);
+
   const { toast } = useToast();
   const [error, setError] = useState("");
   const router = useRouter();
@@ -133,7 +137,12 @@ const SignupPage = () => {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input type="text" placeholder="Full Name" {...field} />
+                      <Input
+                        type="text"
+                        placeholder="Full Name"
+                        {...field}
+                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -146,7 +155,12 @@ const SignupPage = () => {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="text" placeholder="Email" {...field} />
+                      <Input
+                        type="text"
+                        placeholder="Email"
+                        {...field}
+                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -159,11 +173,28 @@ const SignupPage = () => {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="Password"
-                        {...field}
-                      />
+                      <div className="relative">
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Password"
+                          {...field}
+                          className="pr-10 focus-visible:ring-1 focus-visible:ring-blue-500"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className="absolute top-1/2 right-2 -translate-y-1/2 p-0 h-4 w-4 text-muted-foreground hover:text-foreground"
+                          tabIndex={-1}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
