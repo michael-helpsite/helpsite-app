@@ -65,10 +65,7 @@ export default function MyProfile() {
         const { errors } = error?.response?.data;
         toast({
           title: "Something went wrong",
-          description:
-            Array.isArray(errors) && errors.length > 0
-              ? renderErrorList(errors)
-              : "Error",
+          description: renderErrorList(errors),
           variant: "destructive",
           action: <ToastAction altText="Try again">Try again</ToastAction>,
         });

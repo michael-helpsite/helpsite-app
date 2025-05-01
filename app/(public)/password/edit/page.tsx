@@ -23,6 +23,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useSearchParams } from "next/navigation";
 import { LoadingButton } from "@/components/loading-button";
+import {renderErrorList} from "@/lib/formatter";
 
 const formSchema = z.object({
   password_confirmation: z
@@ -67,7 +68,7 @@ const LoginPage = () => {
           const { errors } = error?.response?.data;
           toast({
             title: "Something went wrong",
-            description: errors ?? "Error",
+            description: renderErrorList(errors),
             variant: "destructive",
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });

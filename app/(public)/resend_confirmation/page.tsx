@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useFlashMessage } from "@/hooks/useFlashMessage";
 import { ToastAction } from "@/components/ui/toast";
 import { FlashAlert } from "@/components/flash-alert";
+import { renderErrorList } from "@/lib/formatter";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -56,7 +57,7 @@ const ResendConfirmationPage = () => {
           const { errors } = error?.response?.data;
           toast({
             title: "Something went wrong",
-            description: errors ?? "Error",
+            description: renderErrorList(errors),
             variant: "destructive",
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });

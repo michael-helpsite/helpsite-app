@@ -19,6 +19,7 @@ import { LoadingButton } from "@/components/loading-button";
 import { useForgotPassword } from "@/hooks/auth/useForgotPassword";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
+import { renderErrorList } from "@/lib/formatter";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -53,9 +54,10 @@ const ForgotPasswordPage = () => {
         onError: (error) => {
           // @ts-ignore
           const { errors } = error?.response?.data;
+          console.error(errors);
           toast({
             title: "Something went wrong",
-            description: errors ?? "Error",
+            description: renderErrorList(errors),
             variant: "destructive",
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });

@@ -61,7 +61,7 @@ const SignupPage = () => {
         const { errors } = error?.response?.data;
         toast({
           title: "Something went wrong",
-          description: errors ?? "Error",
+          description: renderErrorList(errors),
           variant: "destructive",
           action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
