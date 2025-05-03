@@ -128,7 +128,7 @@ export default function CustomizeLayoutPage() {
                   border: "1px solid #E4E4E7",
                   borderRadius: "4px",
                   width: "100%",
-                  height: "300px",
+                  height: "500px",
                 }}
                 readOnly={!watch("template_layout_custom")} // Disable editor when the switch is off
               />

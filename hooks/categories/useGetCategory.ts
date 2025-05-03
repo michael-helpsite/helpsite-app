@@ -10,5 +10,6 @@ export function useGetCategory(siteId: any, categoryId: any) {
       );
       return data;
     },
+    enabled: Boolean(siteId && categoryId), // ⬅️ only run if both IDs are provided
   });
 }

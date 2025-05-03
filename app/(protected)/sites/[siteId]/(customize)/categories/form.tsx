@@ -124,7 +124,6 @@ export function CategoryForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* Title */}
         <FormField
           control={form.control}
           name="title"
@@ -139,7 +138,6 @@ export function CategoryForm({
           )}
         />
 
-        {/* Parent Category */}
         <FormField
           control={form.control}
           name="parent_id"

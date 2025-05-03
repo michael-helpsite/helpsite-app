@@ -14,9 +14,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { FlaskConical, Loader2 } from "lucide-react";
+import { FlaskConical } from "lucide-react";
+import { LoadingButton } from "@/components/loading-button";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import React from "react";
+import { useToast } from "@/hooks/use-toast";
 
-// 🔹 Define Validation Schema
 const autoWriterSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
   outline: z.string().min(10, "Outline must be at least 10 characters"),
@@ -35,8 +39,8 @@ export default function AutoWriterModal({
   setDraftContent,
   onClose,
 }: AutoWriterModalProps) {
-  // @ts-ignore
-  const { mutate, isLoading, error } = useCreateAiDraft();
+  const { toast } = useToast();
+  const { mutate, isPending, error } = useCreateAiDraft();
 
   // 🔹 Initialize Form with react-hook-form & Zod
   const {
@@ -63,18 +67,30 @@ export default function AutoWriterModal({
       {
         onSuccess: (result) => {
           // @ts-ignore
-          onClose(); // ✅ Close Modal
-          reset(); // ✅ Reset Form
+          onClose();
+          reset();
 
           if (result?.html) {
             // @ts-ignore
-            setDraftContent(result.html); // ✅ Ensure AI-generated content is set
+            setDraftContent(result.html);
           } else {
-            console.warn("No AI-generated content returned.");
+            toast({
+              title: "Something went wrong",
+              description: "Error generating article.",
+              variant: "destructive",
+              action: <ToastAction altText="Try again">Try again</ToastAction>,
+            });
           }
         },
-        onError: (err) => {
-          console.error("AI Draft Creation Failed:", err);
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
         },
       },
     );
@@ -156,7 +172,6 @@ export default function AutoWriterModal({
           </p>
         )}
 
-        {/* Footer */}
         <DialogFooter className="flex justify-between mt-4">
           <Button
             variant="outline"
@@ -165,17 +180,13 @@ export default function AutoWriterModal({
           >
             Cancel
           </Button>
-          <Button
+          <LoadingButton
             className="bg-[#3B82F6] text-white rounded-md h-10 px-4"
             onClick={handleSubmit(onSubmit)}
-            disabled={isLoading}
+            loading={isPending}
           >
-            {isLoading ? (
-              <Loader2 className="animate-spin h-4 w-4" />
-            ) : (
-              "Generate Article"
-            )}
-          </Button>
+            Generate Article
+          </LoadingButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

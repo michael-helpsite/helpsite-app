@@ -11,6 +11,7 @@ import { useGetTemplate } from "@/hooks/templates/useGetTemplate";
 import "ace-builds/src-noconflict/mode-liquid";
 import "ace-builds/src-noconflict/theme-github";
 import "ace-builds/src-noconflict/ext-language_tools";
+import "ace-builds/src-noconflict/ext-searchbox";
 import { Save } from "lucide-react";
 import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";

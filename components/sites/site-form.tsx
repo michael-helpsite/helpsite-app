@@ -14,7 +14,7 @@ import { renderErrorList } from "@/lib/formatter";
 
 const siteSchema = z.object({
   title: z.string().min(3, "Company title must be at least 3 characters"),
-  website_url: z.string().url("Enter a valid URL"),
+  website_url: z.string(),
   subdomain: z.string().min(3, "HelpSite URL must be at least 3 characters"),
   cname: z.string().optional(),
 });

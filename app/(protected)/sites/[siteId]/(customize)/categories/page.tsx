@@ -23,10 +23,7 @@ export default function CategoriesPage() {
     null,
   );
 
-  const { data: editCategoryData } = useGetCategory(
-    siteId,
-    editCategoryId,
-  );
+  const { data: editCategoryData } = useGetCategory(siteId, editCategoryId);
 
   if (isLoading) {
     return (
@@ -104,15 +101,17 @@ export default function CategoriesPage() {
         </div>
       )}
 
-      <NewCategoryDialog
-        siteId={siteId}
-        categories={categories}
-        defaultParentId={parentId}
-        editCategory={editCategoryData}
-        open={dialogOpen}
-        setOpen={setDialogOpen}
-        isEdit={!!editCategoryId}
-      />
+      {dialogOpen && (
+        <NewCategoryDialog
+          siteId={siteId}
+          categories={categories}
+          defaultParentId={parentId}
+          editCategory={editCategoryData}
+          open={dialogOpen}
+          setOpen={setDialogOpen}
+          isEdit={!!editCategoryId}
+        />
+      )}
     </div>
   );
 }

@@ -51,7 +51,7 @@ export default function LoginLayout({
       <h1 className="text-[18px] leading-[28px] font-medium text-[#18181B]">
         Customize Layout & HTML
       </h1>
-      <p className="text-sm text-[#71717A] leading-[20px]">
+      <div className="text-sm text-[#71717A] leading-[20px]">
         <div className="flex items-center space-x-4 flex-wrap justify-between">
           <div className="flex space-x-4">
             <Link
@@ -77,7 +77,7 @@ export default function LoginLayout({
             </Link>
           </div>
         </div>
-      </p>
+      </div>
 
       <Alert className="bg-blue-50 border border-blue-400 text-blue-700 hidden">
         <AlertDescription>
@@ -87,7 +87,6 @@ export default function LoginLayout({
         </AlertDescription>
       </Alert>
 
-      {/* Main Content and Tabs */}
       <Tabs
         orientation="vertical"
         value={activeTab}
