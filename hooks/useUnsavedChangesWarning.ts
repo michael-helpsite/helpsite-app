@@ -1,39 +1,52 @@
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 /**
- * Hook to warn users about unsaved changes before leaving the page.
- * Works for browser navigation (refresh, closing tab) and Next.js App Router navigation.
- * @param {boolean} hasUnsavedChanges - If true, the user will be warned.
+ * Hook to warn users about unsaved changes when navigating or reloading.
+ * Works with Next.js App Router.
  */
-export const useUnsavedChangesWarning = (hasUnsavedChanges: boolean) => {
-  const router = useRouter();
+export function useUnsavedChangesWarning(
+  hasUnsavedChanges: boolean,
+  disableWarning: boolean = false,
+) {
+  const pathname = usePathname();
+  const prevPathRef = useRef(pathname);
 
+  // Warn on tab close or refresh
   useEffect(() => {
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!hasUnsavedChanges) return;
-      event.preventDefault();
-      event.returnValue =
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!hasUnsavedChanges || disableWarning) return;
+      e.preventDefault();
+      e.returnValue =
         "You have unsaved changes. Are you sure you want to leave?";
     };
 
-    const handleNavigation = () => {
-      if (!hasUnsavedChanges) return;
-      const confirmExit = window.confirm(
-        "You have unsaved changes. Are you sure you want to leave?",
-      );
-      if (!confirmExit) throw "Navigation aborted.";
-    };
-
-    // Warn before closing tab or refreshing page
     window.addEventListener("beforeunload", handleBeforeUnload);
-
-    // Intercept Next.js router navigation
-    // @ts-ignore
-    router.prefetch = (url) => handleNavigation(url);
 
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [hasUnsavedChanges, router]);
-};
+  }, [hasUnsavedChanges, disableWarning]);
+
+  // Detect internal route changes
+  useEffect(() => {
+    if (!hasUnsavedChanges || disableWarning) {
+      prevPathRef.current = pathname;
+      return;
+    }
+
+    if (prevPathRef.current !== pathname) {
+      const confirmExit = window.confirm(
+        "You have unsaved changes. Are you sure you want to leave?",
+      );
+      if (!confirmExit) {
+        // Stay on the current path
+        history.pushState(null, "", prevPathRef.current);
+      } else {
+        prevPathRef.current = pathname;
+      }
+    }
+  }, [pathname, hasUnsavedChanges, disableWarning]);
+}

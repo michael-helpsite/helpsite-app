@@ -92,3 +92,40 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Froala heading styles */
+.froala-view h1,
+.fr-view h1 {
+  font-size: 2em;
+  font-weight: bold;
+}
+
+.froala-view h2,
+.fr-view h2 {
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+.froala-view h3,
+.fr-view h3 {
+  font-size: 1.17em;
+  font-weight: bold;
+}
+
+.froala-view h4,
+.fr-view h4 {
+  font-size: 1em;
+  font-weight: bold;
+}
+
+.froala-view h5,
+.fr-view h5 {
+  font-size: 0.83em;
+  font-weight: bold;
+}
+
+.froala-view h6,
+.fr-view h6 {
+  font-size: 0.75em;
+  font-weight: bold;
+}

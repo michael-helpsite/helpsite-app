@@ -3,16 +3,20 @@
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy, Loader2Icon, CircleCheck } from "lucide-react";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useCreateApiKey } from "@/hooks/api-keys/useCreateApiKey";
 import ApiKeysTable from "@/components/api_keys/api-keys-table";
 import { useParams } from "next/navigation";
 import { useApiKeys } from "@/hooks/api-keys/useApiKeys";
 import { LoadingButton } from "@/components/loading-button";
 import { useQueryClient } from "@tanstack/react-query";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ApiKeysPage() {
   const { siteId } = useParams();
+  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [newApiKey, setNewApiKey] = useState<string | null>(null);
   const { data: apiKeys, isLoading } = useApiKeys(siteId);
@@ -33,8 +37,15 @@ export default function ApiKeysPage() {
       queryClient.refetchQueries({
         queryKey: ["site", siteId, "api_keys"],
       });
-    } catch (err) {
-      console.error("Error creating API key:", err);
+    } catch (error) {
+      // @ts-ignore
+      const { errors } = error?.response?.data;
+      toast({
+        title: "Something went wrong",
+        description: renderErrorList(errors),
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
     }
   };
 

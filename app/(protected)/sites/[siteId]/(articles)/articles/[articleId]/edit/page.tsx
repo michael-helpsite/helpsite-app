@@ -24,8 +24,6 @@ export default function EditPage() {
 
   const categories = Array.isArray(categoriesData) ? categoriesData : [];
 
-  console.log(categories, categoriesData);
-
   return (
     <>
       <Header>

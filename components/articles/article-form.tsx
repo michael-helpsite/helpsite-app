@@ -40,6 +40,7 @@ import "froala-editor/js/plugins/paragraph_style.min.js";
 import "froala-editor/js/plugins/table.min.js";
 import "froala-editor/js/plugins/video.min.js";
 import "froala-editor/js/plugins/word_paste.min.js";
+import "froala-editor/js/plugins/paragraph_format.min.js";
 import FroalaEditor from "react-froala-wysiwyg";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
@@ -84,7 +85,9 @@ export default function ArticleForm({
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
   const editorRef = useRef(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  useUnsavedChangesWarning(hasUnsavedChanges);
+  const [disableWarning, setDisableWarning] = useState(false);
+
+  useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
 
   const froalaS3 = {
@@ -108,7 +111,7 @@ export default function ArticleForm({
     toolbarButtons: {
       moreText: {
         buttons: [
-          "paragraphFormat",
+          "paragraphFormat", // enables heading dropdown
           "bold",
           "italic",
           "strikeThrough",
@@ -150,6 +153,16 @@ export default function ArticleForm({
         align: "right",
         buttonsVisible: 3,
       },
+    },
+    // ✅ This part is critical to enable headings
+    paragraphFormat: {
+      N: "Normal",
+      H1: "Heading 1",
+      H2: "Heading 2",
+      H3: "Heading 3",
+      H4: "Heading 4",
+      BLOCKQUOTE: "Quote",
+      PRE: "Code",
     },
     imageUploadToS3: froalaS3,
     videoUploadToS3: froalaS3,
@@ -204,8 +217,6 @@ export default function ArticleForm({
     });
   };
 
-  console.log(categories);
-
   const onSubmit = (data: any) => {
     if (articleId) {
       mutateUpdate(data, {
@@ -216,6 +227,7 @@ export default function ArticleForm({
           });
 
           if (submitType == "done") {
+            setDisableWarning(true);
             router.push(`/sites/${siteId}/articles`);
           }
         },
@@ -232,15 +244,18 @@ export default function ArticleForm({
       });
     } else {
       mutate(data, {
-        onSuccess: () => {
+        onSuccess: (result: any) => {
           toast({
             title: "Article created",
             description: "Article was successfully created.",
           });
 
-          if (submitType == "done") {
-            router.push(`/sites/${siteId}/articles`);
-          }
+          setDisableWarning(true);
+          const basePath = `/sites/${siteId}/articles`;
+          const targetPath =
+            submitType === "done" ? basePath : `${basePath}/${result.id}/edit`;
+
+          router.push(targetPath);
         },
         onError: (error) => {
           // @ts-ignore
@@ -282,7 +297,6 @@ export default function ArticleForm({
           )}
         </div>
 
-        {/* Froala Editor */}
         <div>
           <div className="flex justify-between">
             <Label className="text-[#18181B] text-sm font-medium leading-none">
