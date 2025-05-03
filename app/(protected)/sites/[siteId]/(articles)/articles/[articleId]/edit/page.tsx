@@ -22,8 +22,6 @@ export default function EditPage() {
   const { data: article, isLoading } = useArticle(siteId, articleId);
   const { data: categoriesData } = useCategories(siteId);
 
-  const categories = Array.isArray(categoriesData) ? categoriesData : [];
-
   return (
     <>
       <Header>
@@ -56,13 +54,11 @@ export default function EditPage() {
         </div>
       )}
       {error && <p className="text-red-500">Error loading articles</p>}
-      {siteCredentials && categoriesData && article && (
+      {siteCredentials && article && (
         <ArticleForm
           siteId={siteId}
           froala_key={siteCredentials.froala_key}
           s3UploadSignature={siteCredentials.s3_upload_signature}
-          // @ts-ignore
-          categories={categoriesData.categories}
           article={article}
           articleId={articleId}
         />

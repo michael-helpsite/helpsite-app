@@ -157,11 +157,7 @@ export function CategoryForm({
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="null">None</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat.id} value={cat.id.toString()}>
-                      {cat.title}
-                    </SelectItem>
-                  ))}
+
                 </SelectContent>
               </Select>
               <FormMessage />

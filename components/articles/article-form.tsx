@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
 import { Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { CategorySelect } from "@/components/category-select";
 
 import "froala-editor/css/froala_style.min.css";
 import "froala-editor/css/froala_editor.pkgd.min.css";
@@ -65,7 +66,6 @@ const articleSchema = z.object({
 interface ArticleFormProps {
   froala_key?: string;
   s3UploadSignature?: any;
-  categories?: any[];
   siteId?: string | string[];
   article?: any;
   articleId?: string | string[];
@@ -74,7 +74,6 @@ interface ArticleFormProps {
 export default function ArticleForm({
   froala_key,
   s3UploadSignature,
-  categories = [],
   siteId,
   article,
   articleId,
@@ -274,9 +273,7 @@ export default function ArticleForm({
   // @ts-ignore
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex gap-6 p-6">
-      {/* Left Section */}
       <div className="flex-1 space-y-6">
-        {/* Article Title */}
         <div>
           <Label className="text-[#18181B] text-sm font-medium leading-none">
             Article Title
@@ -354,7 +351,6 @@ export default function ArticleForm({
         </div>
       </div>
 
-      {/* Right Section - Card */}
       <Card className="w-80 bg-[#FAFAFA] border border-[#E4E4E7] rounded-md p-[16px] shadow-none">
         <CardContent className="space-y-4">
           <LoadingButton
@@ -443,7 +439,6 @@ export default function ArticleForm({
             />
           </div>
 
-          {/* Category */}
           <div className="mt-2">
             <Label className="text-[#18181B] text-sm font-medium leading-none">
               Category
@@ -452,29 +447,11 @@ export default function ArticleForm({
               name="category"
               control={control}
               render={({ field: { value, onChange } }) => (
-                <Select value={value} onValueChange={onChange}>
-                  <SelectTrigger className="border border-[#E4E4E7] bg-white rounded-md mt-2">
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <React.Fragment key={`parent-${category.id}`}>
-                        <SelectItem value={category.id.toString()}>
-                          {category.title}
-                        </SelectItem>
-
-                        {category.subcategories?.map((sub: any) => (
-                          <SelectItem
-                            key={`sub-${sub.id}`}
-                            value={sub.id.toString()}
-                          >
-                            - {sub.title}
-                          </SelectItem>
-                        ))}
-                      </React.Fragment>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <CategorySelect
+                  siteId={siteId}
+                  value={value}
+                  onChange={onChange}
+                />
               )}
             />
           </div>
