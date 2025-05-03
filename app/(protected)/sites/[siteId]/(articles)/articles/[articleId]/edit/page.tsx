@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/header";
 import ArticleForm from "@/components/articles/article-form";
-import { useCategories } from "@/hooks/useCategories";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 import { useArticle } from "@/hooks/articles/useArticle";
 
@@ -20,11 +19,6 @@ export default function EditPage() {
   const { siteId, articleId } = useParams();
   const { siteCredentials, error } = useSiteCredentials(siteId);
   const { data: article, isLoading } = useArticle(siteId, articleId);
-  const { data: categoriesData } = useCategories(siteId);
-
-  const categories = Array.isArray(categoriesData) ? categoriesData : [];
-
-  console.log(categories, categoriesData);
 
   return (
     <>
@@ -58,7 +52,7 @@ export default function EditPage() {
         </div>
       )}
       {error && <p className="text-red-500">Error loading articles</p>}
-      {siteCredentials && categoriesData && article && (
+      {siteCredentials && article && (
         <ArticleForm
           siteId={siteId}
           froala_key={siteCredentials.froala_key}

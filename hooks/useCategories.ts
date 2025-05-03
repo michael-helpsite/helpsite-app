@@ -1,22 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-// Define category types
-interface Category {
-  id: number;
-  title: string;
-  parent_id: number | null;
-  subcategories?: Omit<Category, "subcategories">[];
-}
-
-// Fetch categories for a given site
-const fetchCategories = async (siteId: any): Promise<Category[]> => {
+const fetchCategories = async (siteId: any): Promise<any> => {
   const { data } = await api.get(`/api/v2/sites/${siteId}/categories`);
   return data.categories;
 };
 
-// Hook to use categories
-export function useCategories(siteId: string | string[]) {
+export function useCategories(siteId: any) {
   return useQuery({
     queryKey: ["categories", siteId],
     queryFn: () => fetchCategories(siteId),

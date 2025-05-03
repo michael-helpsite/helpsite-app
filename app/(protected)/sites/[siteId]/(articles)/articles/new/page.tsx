@@ -13,12 +13,10 @@ import {
 import Header from "@/components/header";
 import ArticleForm from "@/components/articles/article-form";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
-import { useCategories } from "@/hooks/useCategories";
 
 export default function Page() {
   const { siteId } = useParams();
   const { siteCredentials, isLoading, error } = useSiteCredentials(siteId);
-  const { data: categoriesData } = useCategories(siteId);
 
   return (
     <>
@@ -52,7 +50,7 @@ export default function Page() {
         </div>
       )}
       {error && <p className="text-red-500">Error loading articles</p>}
-      {siteCredentials && categoriesData && (
+      {siteCredentials && (
         <ArticleForm
           siteId={siteId}
           froala_key={siteCredentials.froala_key}
