@@ -219,6 +219,13 @@ export default function ArticleForm({
             description: "Article was successfully updated.",
           });
 
+          queryClient.refetchQueries({
+            queryKey: ["articles", siteId],
+          });
+          queryClient.refetchQueries({
+            queryKey: ["article", siteId, articleId],
+          });
+
           if (submitType == "done") {
             setDisableWarning(true);
             router.push(`/sites/${siteId}/articles`);
@@ -241,6 +248,10 @@ export default function ArticleForm({
           toast({
             title: "Article created",
             description: "Article was successfully created.",
+          });
+
+          queryClient.refetchQueries({
+            queryKey: ["articles", siteId],
           });
 
           setDisableWarning(true);

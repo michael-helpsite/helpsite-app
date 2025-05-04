@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { useQueryClient } from "@tanstack/react-query";
 
 const siteSchema = z.object({
   title: z.string().min(3, "Company title must be at least 3 characters"),
@@ -20,6 +21,7 @@ const siteSchema = z.object({
 });
 
 export default function SiteForm() {
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const { mutate: createSite, isPending: isCreating } = useCreateSite();
   const router = useRouter();
@@ -46,6 +48,10 @@ export default function SiteForm() {
           toast({
             title: "Site Created",
             description: "Site was successfully created.",
+          });
+
+          queryClient.refetchQueries({
+            queryKey: ["sites"],
           });
 
           const { id } = response;
