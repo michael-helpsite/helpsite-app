@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -242,6 +242,10 @@ export default function ArticlesTable({
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  useEffect(() => {
+    setTableData(articles);
+  }, [articles]);
 
   return (
     <TooltipProvider>

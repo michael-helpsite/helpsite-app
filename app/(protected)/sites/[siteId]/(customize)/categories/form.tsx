@@ -78,6 +78,9 @@ export function CategoryForm({
               description: "Category was successfully updated.",
             });
             queryClient.refetchQueries({ queryKey: ["categories", siteId] });
+            queryClient.refetchQueries({
+              queryKey: ["category", defaultValues.id],
+            });
             onSuccess?.();
           },
           onError: (error) => {
