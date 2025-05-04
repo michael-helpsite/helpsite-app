@@ -181,7 +181,10 @@ export default function ArticleForm({
   });
 
   const { mutate, isPending } = useSaveArticle(siteId);
-  const { mutate: mutateUpdate } = useUpdateArticle(siteId, articleId);
+  const { mutate: mutateUpdate, isPending: isPendingUpdate } = useUpdateArticle(
+    siteId,
+    articleId,
+  );
   const { mutate: mutateDelete } = useDeleteArticle(siteId);
 
   const handleDelete = (articleId: any) => {
@@ -383,7 +386,7 @@ export default function ArticleForm({
             type="submit"
             className="w-full bg-white text-[#18181B] rounded-md"
             onClick={() => setSubmitType("continue")}
-            loading={isPending}
+            loading={isPending || isPendingUpdate}
           >
             Save & continue editing
           </LoadingButton>
@@ -392,7 +395,7 @@ export default function ArticleForm({
             type="submit"
             className="w-full bg-[#3B82F6] text-white rounded-md"
             onClick={() => setSubmitType("done")}
-            loading={isPending}
+            loading={isPending || isPendingUpdate}
           >
             Save & Done
           </LoadingButton>
