@@ -11,6 +11,7 @@ import { useUpdateContactForm } from "@/hooks/contact-forms/useUpdateContactForm
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { useQueryClient } from "@tanstack/react-query";
 
 const formSchema = z.object({
   contact_form_enabled: z.boolean().default(false),
@@ -26,6 +27,7 @@ interface ContactFormProps {
 }
 
 export default function ContactForm({ siteId, initialData }: ContactFormProps) {
+  const queryClient = useQueryClient();
   const { toast } = useToast();
 
   const {
@@ -54,19 +56,21 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
             title: "Contact form updated",
             description: "Contact form was successfully updated.",
           });
+
+          queryClient.refetchQueries({
+            queryKey: ["site", siteId, "contact-form"],
+          });
         },
-          onError: (error) => {
-              // @ts-ignore
-              const { errors } = error?.response?.data;
-              toast({
-                title: "Something went wrong",
-                description: renderErrorList(errors),
-                variant: "destructive",
-                action: (
-                  <ToastAction altText="Try again">Try again</ToastAction>
-                ),
-              });
-          },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
       },
     );
   };

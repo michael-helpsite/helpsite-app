@@ -14,6 +14,7 @@ import { Plus } from "lucide-react";
 import { renderErrorList } from "@/lib/formatter";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const formSchema = z.object({
   name: z.string().min(1, "Role name is required"),
@@ -39,6 +40,7 @@ export function RoleForm({
   defaultValues,
   sitePermissions = [],
 }: RoleFormProps) {
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const router = useRouter();
   const [permissions, setPermissions] =
@@ -80,6 +82,10 @@ export function RoleForm({
               description: "Role was successfully updated.",
             });
 
+            queryClient.refetchQueries({
+              queryKey: ["roles"],
+            });
+
             router.push("/settings/roles");
           },
           onError: (error) => {
@@ -96,10 +102,14 @@ export function RoleForm({
       );
     } else {
       createRole(payload, {
-        onSuccess: (response) => {
+        onSuccess: () => {
           toast({
             title: "Role Created",
             description: "Role was successfully created.",
+          });
+
+          queryClient.refetchQueries({
+            queryKey: ["roles"],
           });
 
           router.push("/settings/roles");
