@@ -19,7 +19,7 @@ export const renderErrorList = (
     <div className="space-y-1">
       {lines.map((line, idx) => (
         <p key={idx} className="text-sm leading-tight text-white">
-          • {line}
+          {line}
         </p>
       ))}
     </div>

@@ -10,13 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
@@ -59,7 +52,7 @@ const articleSchema = z.object({
   text: z.string().min(10, "Answer / Text is required"),
   status: z.enum(["draft", "published"]),
   visibility: z.enum(["public_visibility", "internal_visibility"]),
-  category: z.string(),
+  category_id: z.string(),
   keywords: z.string().optional(),
 });
 
@@ -82,7 +75,8 @@ export default function ArticleForm({
   const queryClient = useQueryClient();
   const router = useRouter();
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
-  const editorRef = useRef(null);
+  const editorRef = useRef<any>(null);
+  const pendingInsertRef = useRef<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [disableWarning, setDisableWarning] = useState(false);
 
@@ -181,7 +175,7 @@ export default function ArticleForm({
       text: article?.text || "",
       status: article?.status || "draft",
       visibility: article?.visibility || "public_visibility",
-      category: article?.category || "",
+      category_id: article?.category_id?.toString() || "",
       keywords: article?.keywords || "",
     },
   });
@@ -322,23 +316,44 @@ export default function ArticleForm({
             render={({ field }) => (
               <FroalaEditor
                 tag="textarea"
-                model={field.value}
                 config={{
                   ...froalaConfig,
                   events: {
-                    initialized: function () {
-                      // @ts-ignore
+                    initialized: function (this: any) {
                       editorRef.current = this;
-                      setHasUnsavedChanges(false);
+
+                      if (
+                        pendingInsertRef.current &&
+                        this.html &&
+                        typeof this.html.insert === "function"
+                      ) {
+                        this.html.insert(pendingInsertRef.current);
+                        pendingInsertRef.current = null;
+                      }
+
+                      if (
+                        article?.text &&
+                        typeof this.html?.set === "function" &&
+                        this.html.get() !== article.text
+                      ) {
+                        this.html.set(article.text);
+                      }
                     },
-                    contentChanged: function () {
-                      // @ts-ignore
-                      setValue("text", this.html.get());
-                      setHasUnsavedChanges(true);
+
+                    contentChanged: function (this: any) {
+                      if (
+                        this &&
+                        this.html &&
+                        typeof this.html.get === "function"
+                      ) {
+                        const html = this.html.get();
+                        setValue("text", html);
+                        setHasUnsavedChanges(true);
+                      }
                     },
                   },
                 }}
-                onModelChange={(newContent: any) => {
+                onModelChange={(newContent: string) => {
                   field.onChange(newContent);
                   setHasUnsavedChanges(true);
                 }}
@@ -444,7 +459,7 @@ export default function ArticleForm({
               Category
             </Label>
             <Controller
-              name="category"
+              name="category_id"
               control={control}
               render={({ field: { value, onChange } }) => (
                 <CategorySelect
