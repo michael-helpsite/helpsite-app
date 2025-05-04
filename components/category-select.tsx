@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCategories } from "@/hooks/useCategories";
+import { Loader2 } from "lucide-react";
 
 interface CategorySelectProps {
   siteId: any;
@@ -26,9 +27,7 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
   const { data: categoriesData, isLoading, isError } = useCategories(siteId);
 
   if (isLoading) {
-    return (
-      <p className="text-sm text-muted-foreground">Loading categories...</p>
-    );
+    return <Loader2 className="animate-spin h-6 w-6 text-muted-foreground" />;
   }
 
   if (isError || !categoriesData) {

@@ -1,6 +1,9 @@
 import api from "@/lib/axios";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
 export const useExportSites = () => {
+  const { toast } = useToast();
   const exportCSV = async () => {
     try {
       const response = await api.get("/api/v2/sites.csv", {
@@ -15,8 +18,13 @@ export const useExportSites = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    } catch (error) {
-      console.error("Failed to export sites:", error);
+    } catch {
+      toast({
+        title: "Something went wrong",
+        description: "Failed to export sites:",
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
     }
   };
 

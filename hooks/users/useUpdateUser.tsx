@@ -16,8 +16,5 @@ export const useUpdateUser = () => {
       const { data } = await api.patch(`/api/v2/users/me`, userData);
       return data;
     },
-    onError: (error) => {
-      console.error("Failed to update user:", error);
-    },
   });
 };

@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import Dropzone from "react-dropzone";
 import CropperModal from "@/components/cropper-modal";
 import { uploadToS3 } from "@/lib/s3-uploader";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
 interface LogoUploaderProps {
   value?: string;
@@ -20,6 +22,7 @@ export default function LogoUploader({
   onChange,
   s3UploadSignature,
 }: LogoUploaderProps) {
+  const { toast } = useToast();
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
 
@@ -29,8 +32,13 @@ export default function LogoUploader({
       const file = await fetch(croppedDataUrl).then((res) => res.blob());
       const uploadedUrl = await uploadToS3(file, "logo.png", s3UploadSignature);
       onChange?.(uploadedUrl);
-    } catch (error) {
-      console.error("Upload failed", error);
+    } catch {
+      toast({
+        title: "Something went wrong",
+        description: "Upload failed",
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
     }
   };
 

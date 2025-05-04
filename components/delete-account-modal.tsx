@@ -15,22 +15,24 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDeleteUser } from "@/hooks/users/useDeleteUser";
-import { Loader2 } from "lucide-react"; // Loading icon
+import { Loader2 } from "lucide-react";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
+import {LoadingButton} from "@/components/loading-button";
 
-// ✅ Fix: Use refine instead of z.literal to prevent TypeScript errors
 const deleteSchema = z.object({
   confirmText: z.string().refine((val) => val === "delete", {
     message: "You must type 'delete' to confirm",
   }),
 });
 
-// Define TypeScript types
 type DeleteForm = z.infer<typeof deleteSchema>;
 
 export default function DeleteAccountModal() {
+  const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
-  // @ts-ignore
-  const { mutate: deleteUser, isLoading } = useDeleteUser();
+  const { mutate: deleteUser, isPending } = useDeleteUser();
 
   const {
     register,
@@ -47,7 +49,14 @@ export default function DeleteAccountModal() {
     deleteUser(undefined, {
       onSuccess: () => setIsOpen(false),
       onError: (error) => {
-        console.error("Failed to delete account:", error);
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description: renderErrorList(errors),
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
       },
     });
   };
@@ -97,25 +106,25 @@ export default function DeleteAccountModal() {
             <p className="text-red-500 text-xs">{errors.confirmText.message}</p>
           )}
 
-          {/* Buttons */}
           <DialogFooter className="flex justify-between pt-4">
             <Button
               variant="outline"
               className="bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7] rounded-md"
               onClick={() => setIsOpen(false)}
-              disabled={isLoading}
+              disabled={isPending}
             >
               Cancel
             </Button>
-            <Button
+            <LoadingButton
               type="submit"
               variant="destructive"
-              disabled={!isValid || isLoading}
+              disabled={!isValid}
+              loading={isPending}
               className="bg-[#DC2626] text-white rounded-md flex items-center gap-2"
             >
-              {isLoading && <Loader2 className="animate-spin w-5 h-5" />}
+              {isPending && <Loader2 className="animate-spin w-5 h-5" />}
               Delete Account
-            </Button>
+            </LoadingButton>
           </DialogFooter>
         </form>
       </DialogContent>

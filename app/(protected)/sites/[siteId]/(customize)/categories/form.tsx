@@ -27,28 +27,27 @@ import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useQueryClient } from "@tanstack/react-query";
+import * as React from "react";
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required." }),
-  row_order_position: z
-    .number({ invalid_type_error: "Must be a number" })
-    .optional(),
-  parent_id: z.number({ invalid_type_error: "Must be a number" }).optional(),
+  row_order_position: z.number().optional(),
+  parent_id: z.number().optional(),
 });
 
 type CategoryFormData = z.infer<typeof formSchema>;
 
 interface CategoryFormProps {
   siteId: any;
-  categories?: { id: number; title: string }[];
-  parentId?: number | null;
-  defaultValues?: { id: number; title: string; parent_id?: number | null }; // 🆕
+  categories?: any;
+  parentId?: any;
+  defaultValues?: { id: number; title: string; parent_id?: number | null };
   onSuccess?: () => void;
 }
 
 export function CategoryForm({
   siteId,
-  categories = [],
+  categories,
   parentId,
   defaultValues,
   onSuccess,
@@ -94,7 +93,6 @@ export function CategoryForm({
         },
       );
     } else {
-      // Create new
       createCategory(
         { category: data },
         {
@@ -146,9 +144,9 @@ export function CategoryForm({
               <FormLabel>Parent Category</FormLabel>
               <Select
                 onValueChange={(val) =>
-                  field.onChange(val === "null" ? undefined : Number(val))
+                  field.onChange(val === "null" ? undefined : val)
                 }
-                value={field.value !== undefined ? String(field.value) : "null"}
+                value={"29126"}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -157,7 +155,22 @@ export function CategoryForm({
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="null">None</SelectItem>
+                  {categories.map((category: any) => (
+                    <React.Fragment key={`parent-${category.id}`}>
+                      <SelectItem value={category.id.toString()}>
+                        {category.title}
+                      </SelectItem>
 
+                      {category.subcategories?.map((sub: any) => (
+                        <SelectItem
+                          key={`sub-${sub.id}`}
+                          value={sub.id.toString()}
+                        >
+                          - {sub.title}
+                        </SelectItem>
+                      ))}
+                    </React.Fragment>
+                  ))}
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -165,7 +178,6 @@ export function CategoryForm({
           )}
         />
 
-        {/* Buttons */}
         <div className="flex gap-4">
           <Button
             variant="outline"

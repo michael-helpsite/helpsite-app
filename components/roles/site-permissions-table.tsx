@@ -36,8 +36,6 @@ export default function SitePermissionsTable({
   value,
   onChange,
 }: SitePermissionsTableProps) {
-  console.log(value);
-
   const toggleAll = (type: "can_view" | "can_edit", checked: boolean) => {
     const updated = value.map((site) => ({
       ...site,

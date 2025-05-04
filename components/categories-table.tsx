@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -264,10 +264,14 @@ export function CategoriesTable({
     columns,
     state: { expanded },
     onExpandedChange: setExpanded,
-    getSubRows: (row) => row.subcategories,
+    getSubRows: (row) => row?.subcategories ?? [],
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
   });
+
+  useEffect(() => {
+    setTableData(categories);
+  }, [categories]);
 
   return (
     <div className="w-full border rounded-md overflow-hidden">

@@ -20,7 +20,6 @@ export default function EditPage() {
   const { siteId, articleId } = useParams();
   const { siteCredentials, error } = useSiteCredentials(siteId);
   const { data: article, isLoading } = useArticle(siteId, articleId);
-  const { data: categoriesData } = useCategories(siteId);
 
   return (
     <>

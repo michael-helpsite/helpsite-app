@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { searchClient } from "@algolia/client-search";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
 // Algolia API Credentials
 const ALGOLIA_APP_ID = "II7E57M576";
@@ -15,6 +17,7 @@ const ALGOLIA_INDEX_NAME = "Article_development";
 const client = searchClient(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
 
 export default function SearchBox() {
+  const { toast } = useToast();
   const [query, setQuery] = useState("");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [results, setResults] = useState<any[]>([]);
@@ -36,8 +39,13 @@ export default function SearchBox() {
 
           setResults(hits);
           setShowResults(true);
-        } catch (error) {
-          console.error("Algolia search error:", error);
+        } catch {
+          toast({
+            title: "Something went wrong",
+            description: "Algolia search error",
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
           setResults([]);
           setShowResults(false);
         }

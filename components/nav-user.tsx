@@ -28,6 +28,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import api from "@/lib/axios";
+import { ToastAction } from "@/components/ui/toast";
 
 export function NavUser() {
   const { toast } = useToast();
@@ -53,8 +54,13 @@ export function NavUser() {
         title: "Sign out successful",
         description: "Sign out successfully",
       });
-    } catch (error) {
-      console.error("Logout failed:", error);
+    } catch {
+      toast({
+        title: "Something went wrong",
+        description: "Error",
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
     }
   };
 

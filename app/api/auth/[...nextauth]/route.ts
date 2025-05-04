@@ -16,7 +16,6 @@ const authOptions = {
           const res = await api.post("/api/login", { user: credentials });
 
           if (!res || !res.data) {
-            console.error("Invalid API response");
             throw new Error("Invalid credentials");
           }
 
