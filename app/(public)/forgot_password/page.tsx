@@ -54,7 +54,6 @@ const ForgotPasswordPage = () => {
         onError: (error) => {
           // @ts-ignore
           const { errors } = error?.response?.data;
-          console.error(errors);
           toast({
             title: "Something went wrong",
             description: renderErrorList(errors),

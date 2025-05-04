@@ -11,6 +11,9 @@ import { useUpdateRole } from "@/hooks/roles/useUpdateRole";
 import { useRouter } from "next/navigation";
 import { LoadingButton } from "@/components/loading-button";
 import { Plus } from "lucide-react";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   name: z.string().min(1, "Role name is required"),
@@ -36,6 +39,7 @@ export function RoleForm({
   defaultValues,
   sitePermissions = [],
 }: RoleFormProps) {
+  const { toast } = useToast();
   const router = useRouter();
   const [permissions, setPermissions] =
     useState<SitePermission[]>(sitePermissions);
@@ -67,12 +71,51 @@ export function RoleForm({
     };
 
     if (defaultValues?.id) {
-      updateRole({ id: defaultValues.id, ...payload });
-    } else {
-      createRole(payload);
-    }
+      updateRole(
+        { id: defaultValues.id, ...payload },
+        {
+          onSuccess: () => {
+            toast({
+              title: "Role Updated",
+              description: "Role was successfully updated.",
+            });
 
-    router.push("/settings/roles");
+            router.push("/settings/roles");
+          },
+          onError: (error) => {
+            // @ts-ignore
+            const { errors } = error?.response?.data;
+            toast({
+              title: "Something went wrong",
+              description: renderErrorList(errors),
+              variant: "destructive",
+              action: <ToastAction altText="Try again">Try again</ToastAction>,
+            });
+          },
+        },
+      );
+    } else {
+      createRole(payload, {
+        onSuccess: (response) => {
+          toast({
+            title: "Role Created",
+            description: "Role was successfully created.",
+          });
+
+          router.push("/settings/roles");
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      });
+    }
   };
 
   return (

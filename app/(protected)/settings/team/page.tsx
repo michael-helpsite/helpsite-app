@@ -44,12 +44,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateUserRole } from "@/hooks/users/useUpdateUserRole";
 import { useRemoveUser } from "@/hooks/users/useRemoveUser";
 import { useToast } from "@/hooks/use-toast";
-import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { useRouter } from "next/navigation";
 
 export default function TeamPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
   const [selectedRoleId, setSelectedRoleId] = useState<{
@@ -241,9 +242,14 @@ export default function TeamPage() {
             <Select
               name="user[custom_or_static_role_id]"
               defaultValue={user.role}
-              onValueChange={(val) =>
-                setSelectedRoleId((prev) => ({ ...prev, [user.id]: val }))
-              }
+              onValueChange={(val) => {
+                if (val === "customize") {
+                  router.push("/settings/roles");
+                  return;
+                }
+
+                setSelectedRoleId((prev) => ({ ...prev, [user.id]: val }));
+              }}
             >
               <SelectTrigger className="border border-[#E4E4E7] rounded-md h-10 w-full">
                 <SelectValue placeholder="Select a role" />
@@ -262,11 +268,10 @@ export default function TeamPage() {
                 ))}
                 <SelectSeparator />
                 <SelectItem
-                  disabled
                   className="opacity-100 font-medium text-blue-600"
                   value="customize"
                 >
-                  <a href="/roles">Customize roles →</a>
+                  Customize roles →
                 </SelectItem>
               </SelectContent>
             </Select>

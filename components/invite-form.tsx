@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -35,6 +36,7 @@ interface InviteFormProps {
 
 export default function InviteForm({ roles }: InviteFormProps) {
   const { toast } = useToast();
+  const router = useRouter();
   const queryClient = useQueryClient();
 
   const {
@@ -115,7 +117,17 @@ export default function InviteForm({ roles }: InviteFormProps) {
               name="role"
               control={control}
               render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select
+                  onValueChange={(val) => {
+                    if (val === "customize") {
+                      router.push("/settings/roles");
+                      return;
+                    }
+
+                    field.onChange(val);
+                  }}
+                  value={field.value}
+                >
                   <SelectTrigger className="mt-2 border border-[#E4E4E7] rounded-md w-full h-10">
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
@@ -143,11 +155,10 @@ export default function InviteForm({ roles }: InviteFormProps) {
                     <SelectSeparator />
 
                     <SelectItem
-                      disabled
-                      className="opacity-100 font-medium text-blue-600"
                       value="customize"
+                      className="opacity-100 font-medium text-blue-600 cursor-pointer"
                     >
-                      <a href="/roles">Customize roles →</a>
+                      Customize roles →
                     </SelectItem>
                   </SelectContent>
                 </Select>

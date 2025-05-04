@@ -1,7 +1,6 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Separator } from "@/components/ui/separator";
 import { RoleForm } from "@/components/roles/role-form";
 import { useGetRole } from "@/hooks/roles/useGetRole";
@@ -9,16 +8,7 @@ import { Loader2Icon } from "lucide-react";
 
 export default function EditRolePage() {
   const { roleId } = useParams();
-  const [, setRoleData] = useState<{ name: string } | null>(null);
-  // @ts-ignore
-  const { role, site_permissions, isLoading } =
-    useGetRole(Number(roleId)).data ?? {};
-
-  useEffect(() => {
-    if (role) {
-      setRoleData({ name: role.name });
-    }
-  }, [role]);
+  const { data, isLoading } = useGetRole(Number(roleId));
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -43,7 +33,10 @@ export default function EditRolePage() {
       {isLoading ? (
         <Loader2Icon className="animate-spin" />
       ) : (
-        <RoleForm defaultValues={role} sitePermissions={site_permissions} />
+        <RoleForm
+          defaultValues={data.role}
+          sitePermissions={data.site_permissions}
+        />
       )}
     </div>
   );
