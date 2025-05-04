@@ -93,25 +93,40 @@ export function CategoriesTable({
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
 
-    const fromIndex = result.source.index;
-    const toIndex = result.destination.index;
+    const flatRows = table.getRowModel().rows;
 
-    const items = [...tableData];
-    const [reorderedItem] = items.splice(fromIndex, 1);
-    items.splice(toIndex, 0, reorderedItem);
+    const fromRow = flatRows[result.source.index];
+    const toRow = flatRows[result.destination.index];
 
-    setTableData(items);
+    // ✅ Prevent dragging between different depth levels (e.g. top-level to subcategory)
+    if (fromRow.depth !== toRow.depth) {
+      toast({
+        title: "Invalid move",
+        description: "You can only reorder within the same level.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const newTableData = [...tableData];
+    const topLevelOnly = newTableData.filter((cat) => !cat.subcategories); // top-level only
+
+    // 📦 Reorder logic only for top-level categories
+    const [movedItem] = newTableData.splice(result.source.index, 1);
+    newTableData.splice(result.destination.index, 0, movedItem);
+
+    setTableData(newTableData);
 
     mutateUpdateOrder(
       {
         categoryId: result.draggableId,
-        row_order_position: toIndex,
+        row_order_position: result.destination.index,
       },
       {
         onSuccess: () => {
           toast({
-            title: "Category ordered successfully",
-            description: "Category was successfully ordered.",
+            title: "Category reordered",
+            description: "The category order has been updated.",
           });
           queryClient.refetchQueries({ queryKey: ["categories"] });
         },
@@ -300,36 +315,49 @@ export function CategoriesTable({
                 ))}
               </TableHeader>
               <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                {table.getRowModel().rows.map((row, index) => (
-                  <Draggable
-                    key={row.id}
-                    draggableId={row.original.id.toString()}
-                    index={index}
-                  >
-                    {(provided) => (
-                      <TableRow
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        className="cursor-default"
-                      >
-                        {row.getVisibleCells().map((cell) => (
-                          <TableCell
-                            key={cell.id}
-                            className="p-2"
-                            {...(cell.column.id === "drag"
-                              ? provided.dragHandleProps
-                              : {})}
-                          >
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext(),
-                            )}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    )}
-                  </Draggable>
-                ))}
+                {table.getRowModel().rows.map((row, index) =>
+                  row.original?.id && row.depth === 0 ? (
+                    <Draggable
+                      key={row.id}
+                      draggableId={row.original.id.toString()}
+                      index={index}
+                    >
+                      {(provided) => (
+                        <TableRow
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          className="cursor-default"
+                        >
+                          {row.getVisibleCells().map((cell) => (
+                            <TableCell
+                              key={cell.id}
+                              className="p-2"
+                              {...(cell.column.id === "drag"
+                                ? provided.dragHandleProps
+                                : {})}
+                            >
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext(),
+                              )}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      )}
+                    </Draggable>
+                  ) : (
+                    <TableRow key={row.id} className="cursor-default">
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id} className="p-2">
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ),
+                )}
                 {provided.placeholder}
               </TableBody>
             </Table>
