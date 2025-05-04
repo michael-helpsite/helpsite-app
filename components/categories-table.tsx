@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -68,27 +68,30 @@ export function CategoriesTable({
   const { mutate: deleteCategory } = useDeleteCategory(siteId);
   const { mutate: mutateUpdateOrder } = useUpdateCategoryOrder(siteId);
 
-  const handleDeleteCategory = (id: string) => {
-    deleteCategory(id, {
-      onSuccess: () => {
-        toast({
-          title: "Category deleted",
-          description: "Category was successfully deleted.",
-        });
-        queryClient.refetchQueries({ queryKey: ["categories"] });
-      },
-      onError: (error) => {
-        // @ts-ignore
-        const { errors } = error?.response?.data;
-        toast({
-          title: "Something went wrong",
-          description: renderErrorList(errors),
-          variant: "destructive",
-          action: <ToastAction altText="Try again">Try again</ToastAction>,
-        });
-      },
-    });
-  };
+  const handleDeleteCategory = useCallback(
+    (id: string) => {
+      deleteCategory(id, {
+        onSuccess: () => {
+          toast({
+            title: "Category deleted",
+            description: "Category was successfully deleted.",
+          });
+          queryClient.refetchQueries({ queryKey: ["categories"] });
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      });
+    },
+    [deleteCategory, queryClient, toast],
+  );
 
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
@@ -109,7 +112,7 @@ export function CategoriesTable({
     }
 
     const newTableData = [...tableData];
-    const topLevelOnly = newTableData.filter((cat) => !cat.subcategories); // top-level only
+    //const topLevelOnly = newTableData.filter((cat) => !cat.subcategories); // top-level only
 
     // 📦 Reorder logic only for top-level categories
     const [movedItem] = newTableData.splice(result.source.index, 1);
@@ -271,7 +274,7 @@ export function CategoriesTable({
         ),
       },
     ],
-    [onAddSubcategory, onEditCategory],
+    [onAddSubcategory, onEditCategory, handleDeleteCategory],
   );
 
   const table = useReactTable({
