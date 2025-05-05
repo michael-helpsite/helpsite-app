@@ -16,39 +16,56 @@ import { z } from "zod";
 import Image from "next/image";
 import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Dot } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
 import { useFlashMessage } from "@/hooks/useFlashMessage";
 import { FlashAlert } from "@/components/flash-alert";
+import { usePreOtp } from "@/hooks/auth/usePreOtp";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(6, "Password must be 8 characters or longer"),
+  otp_attempt: z.string().optional(),
 });
 
 const LoginPage = () => {
+  const { toast } = useToast();
   const [error, setError] = useState("");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [showOtp, setShowOtp] = useState(false);
+  const [otpCheck, setOtpCheck] = useState(false);
   const { data: flashData } = useFlashMessage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
       email: "",
       password: "",
+      otp_attempt: "",
     },
     resolver: zodResolver(formSchema),
   });
 
-  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+  const { mutate: preOtp, isPending } = usePreOtp();
+
+  const onSubmitLogin = async (data: z.infer<typeof formSchema>) => {
     setLoading(true);
     setError("");
 
     const result = await signIn("credentials", {
       email: data.email,
       password: data.password,
+      otp_attempt: data.otp_attempt,
       redirect: false,
     });
 
@@ -69,6 +86,41 @@ const LoginPage = () => {
     }
   };
 
+  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    if (!otpCheck) {
+      preOtp(
+        {
+          user: {
+            email: data.email,
+            password: data.password,
+          },
+        },
+        {
+          onSuccess: (result: any) => {
+            setOtpCheck(true);
+            if (result.exists && result.two_factor_enabled) {
+              setShowOtp(true);
+            } else {
+              onSubmitLogin(data);
+            }
+          },
+          onError: (error) => {
+            // @ts-ignore
+            const { errors } = error?.response?.data;
+            toast({
+              title: "Something went wrong",
+              description: renderErrorList(errors),
+              variant: "destructive",
+              action: <ToastAction altText="Try again">Try again</ToastAction>,
+            });
+          },
+        },
+      );
+    } else {
+      await onSubmitLogin(data);
+    }
+  };
+
   return (
     <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[1fr_475px]">
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
@@ -83,13 +135,6 @@ const LoginPage = () => {
           </Link>
         </div>
         <div className="max-w-sm w-full flex flex-col items-center">
-          <p className="text-xl font-semibold text-center text-gray-900">
-            Sign in to your account
-          </p>
-          <p className="text-sm text-center text-gray-500 mt-2">
-            Enter your email below to login to your account.
-          </p>
-
           {error && (
             <Alert
               className="flex items-center space-x-2 mt-5 [&>svg]:top-3"
@@ -110,54 +155,108 @@ const LoginPage = () => {
               className="w-full space-y-6 mt-8"
               onSubmit={form.handleSubmit(onSubmit)}
             >
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="Email"
-                        {...field}
-                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="flex justify-between">
-                      <FormLabel>Password</FormLabel>
-                      <Link
-                        href="/forgot_password"
-                        className="text-sm text-link-blue"
-                      >
-                        Forgot your password?
-                      </Link>
-                    </div>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="Password"
-                        {...field}
-                        className="focus-visible:ring-1 focus-visible:ring-blue-500"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {showOtp ? (
+                <FormField
+                  control={form.control}
+                  name="otp_attempt"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex flex-col items-center text-center">
+                        <FormLabel className="text-xl font-semibold">
+                          Enter verification code
+                        </FormLabel>
+                        <p className="text-sm text-muted-foreground mb-5">
+                          Enter the code generated by your two-factor
+                          authentication app.
+                        </p>
+
+                        <FormControl>
+                          <InputOTP maxLength={6} {...field}>
+                            <InputOTPGroup>
+                              <InputOTPSlot index={0} />
+                              <InputOTPSlot index={1} />
+                              <InputOTPSlot index={2} />
+                            </InputOTPGroup>
+                            <div
+                              role="separator"
+                              className="text-muted-foreground"
+                            >
+                              <Dot />
+                            </div>
+                            <InputOTPGroup>
+                              <InputOTPSlot index={3} />
+                              <InputOTPSlot index={4} />
+                              <InputOTPSlot index={5} />
+                            </InputOTPGroup>
+                          </InputOTP>
+                        </FormControl>
+
+                        <FormMessage />
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <>
+                  <div>
+                    <p className="text-xl font-semibold text-center text-gray-900">
+                      Sign in to your account
+                    </p>
+                    <p className="text-sm text-center text-gray-500 mt-2">
+                      Enter your email below to login to your account.
+                    </p>
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="Email"
+                            {...field}
+                            className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex justify-between">
+                          <FormLabel>Password</FormLabel>
+                          <Link
+                            href="/forgot_password"
+                            className="text-sm text-link-blue"
+                          >
+                            Forgot your password?
+                          </Link>
+                        </div>
+                        <FormControl>
+                          <Input
+                            type="password"
+                            placeholder="Password"
+                            {...field}
+                            className="focus-visible:ring-1 focus-visible:ring-blue-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
+
               <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
-                loading={loading}
+                loading={loading || isPending}
               >
                 Sign in
               </LoadingButton>
