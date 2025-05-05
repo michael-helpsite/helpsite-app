@@ -7,16 +7,15 @@ import { Search } from "lucide-react";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 
-// Algolia API Credentials
-const ALGOLIA_APP_ID = "II7E57M576";
-const ALGOLIA_SEARCH_KEY =
-  "ZDJlOWIzMWRjY2I2NjYyODA1MWMwZjk1ZjgwYzY2NWY2ZDg4ODlmMWIwYjU5MDc3OTBlYWIzMzhkMzQ5NDk0ZHRhZ0ZpbHRlcnM9JTVCJTIyc2l0ZV8xJTIyJTVEJnZhbGlkVW50aWw9MTc0MjM4OTc1Mg==";
-const ALGOLIA_INDEX_NAME = "Article_development";
+interface SearchBoxProps {
+  algoliaCredentials?: any;
+}
 
-// ✅ Correct way to initialize Algolia
-const client = searchClient(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
-
-export default function SearchBox() {
+export default function SearchBox({ algoliaCredentials }: SearchBoxProps) {
+  const client = searchClient(
+    algoliaCredentials.application_id,
+    algoliaCredentials.search_api_key,
+  );
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,7 +29,11 @@ export default function SearchBox() {
         try {
           const { results } = await client.search({
             requests: [
-              { indexName: ALGOLIA_INDEX_NAME, query: query, hitsPerPage: 50 },
+              {
+                indexName: algoliaCredentials.article_index_name,
+                query: query,
+                hitsPerPage: 50,
+              },
             ],
           });
 

@@ -27,7 +27,7 @@ export default function Page() {
   const [status, setStatus] = useState("");
   const [visibility, setVisibility] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  useSiteCredentials(siteId);
+  const { siteCredentials } = useSiteCredentials(siteId);
 
   const { data, error, isLoading } = useArticles(siteId, {
     sort,
@@ -87,7 +87,12 @@ export default function Page() {
             </div>
           ) : (
             <>
-              <MainContentHeader siteId={siteId} />
+              {siteCredentials && (
+                <MainContentHeader
+                  siteId={siteId}
+                  algoliaCredentials={siteCredentials.algolia_credentials}
+                />
+              )}
               <TableHeader
                 articles_count={data.articles_count}
                 sort={sort}

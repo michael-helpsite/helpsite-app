@@ -7,9 +7,13 @@ import Link from "next/link";
 
 interface MainContentHeaderProps {
   siteId?: string | string[];
+  algoliaCredentials?: any;
 }
 
-export default function MainContentHeader({ siteId }: MainContentHeaderProps) {
+export default function MainContentHeader({
+  siteId,
+  algoliaCredentials,
+}: MainContentHeaderProps) {
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-between bg-white rounded-lg">
@@ -19,7 +23,7 @@ export default function MainContentHeader({ siteId }: MainContentHeaderProps) {
           </Button>
         </Link>
 
-        <SearchBox />
+        <SearchBox algoliaCredentials={algoliaCredentials} />
       </div>
     </div>
   );
