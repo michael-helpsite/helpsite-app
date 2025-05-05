@@ -5,7 +5,13 @@ module.exports = {
     ignoreDuringBuilds: true,
   },
   images: {
-    // Allow loading images from your S3 bucket
     domains: ["helpsite-uploads.s3.amazonaws.com", "s3.amazonaws.com"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "s3.amazonaws.com",
+        pathname: "/helpsite-uploads/**",
+      },
+    ],
   },
 };
