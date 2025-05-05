@@ -130,7 +130,7 @@ export default function SiteForm() {
                 className="flex-1 h-10 block w-full border-y border-gray-300 border-x-0 rounded-none focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
               />
               <span className="inline-flex items-center px-3 h-10 rounded-r-md border border-l-0 border-gray-300 text-gray-600 text-sm">
-                .helpsite.us
+                .helpsite.com
               </span>
             </div>
           )}
