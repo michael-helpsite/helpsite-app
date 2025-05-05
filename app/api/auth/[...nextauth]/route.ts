@@ -10,6 +10,7 @@ const authOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        otp_attempt: { label: "OTP Attempt", type: "otp_attempt" },
       },
       async authorize(credentials) {
         try {

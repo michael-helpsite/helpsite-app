@@ -13,8 +13,8 @@ interface SearchBoxProps {
 
 export default function SearchBox({ algoliaCredentials }: SearchBoxProps) {
   const client = searchClient(
-    algoliaCredentials.application_id,
-    algoliaCredentials.search_api_key,
+    algoliaCredentials?.application_id,
+    algoliaCredentials?.search_api_key,
   );
   const { toast } = useToast();
   const [query, setQuery] = useState("");
@@ -30,7 +30,7 @@ export default function SearchBox({ algoliaCredentials }: SearchBoxProps) {
           const { results } = await client.search({
             requests: [
               {
-                indexName: algoliaCredentials.article_index_name,
+                indexName: algoliaCredentials?.article_index_name,
                 query: query,
                 hitsPerPage: 50,
               },

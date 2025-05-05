@@ -23,7 +23,9 @@ export default function MainContentHeader({
           </Button>
         </Link>
 
-        <SearchBox algoliaCredentials={algoliaCredentials} />
+        {algoliaCredentials && (
+          <SearchBox algoliaCredentials={algoliaCredentials} />
+        )}
       </div>
     </div>
   );
