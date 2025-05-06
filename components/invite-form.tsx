@@ -22,6 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useRouter } from "next/navigation";
+import { getSession } from "next-auth/react";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -55,30 +56,38 @@ export default function InviteForm({ roles }: InviteFormProps) {
 
   const { mutate: inviteUser, isPending } = useInviteUser();
 
-  const onSubmit = (data: FormValues) => {
-    inviteUser(data, {
-      onSuccess: () => {
-        toast({
-          title: "Invitation successfully",
-          description: `An invitation email has been sent to ${data.email}.`,
-        });
-        reset();
-
-        queryClient.refetchQueries({
-          queryKey: ["team-members"],
-        });
-      },
-      onError: (error) => {
+  const onSubmit = async (data: FormValues) => {
+    const session = await getSession();
+    inviteUser(
+      {
+        ...data,
         // @ts-ignore
-        const { errors } = error?.response?.data;
-        toast({
-          title: "Something went wrong",
-          description: renderErrorList(errors),
-          variant: "destructive",
-          action: <ToastAction altText="Try again">Try again</ToastAction>,
-        });
+        account_id: session?.account_id,
       },
-    });
+      {
+        onSuccess: () => {
+          toast({
+            title: "Invitation successfully",
+            description: `An invitation email has been sent to ${data.email}.`,
+          });
+          reset();
+
+          queryClient.refetchQueries({
+            queryKey: ["team-members"],
+          });
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      },
+    );
   };
 
   return (
