@@ -12,6 +12,7 @@ import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 
 const siteSchema = z.object({
   title: z.string().min(3, "Company title must be at least 3 characters"),
@@ -64,7 +65,12 @@ export default function SiteForm() {
             title: "Something went wrong",
             description: renderErrorList(errors),
             variant: "destructive",
-            action: <ToastAction altText="Try again">Try again</ToastAction>,
+            duration: Infinity,
+            action: (
+              <ToastAction altText="Billing">
+                <Link href="/settings/billing">Billing</Link>
+              </ToastAction>
+            ),
           });
         },
       },
