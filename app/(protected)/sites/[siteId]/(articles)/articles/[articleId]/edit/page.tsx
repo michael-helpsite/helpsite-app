@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/breadcrumb";
 import Header from "@/components/header";
 import ArticleForm from "@/components/articles/article-form";
-import { useCategories } from "@/hooks/useCategories";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 import { useArticle } from "@/hooks/articles/useArticle";
 
