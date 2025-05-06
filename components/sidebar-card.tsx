@@ -74,7 +74,7 @@ export default function SidebarCard({
             {site_articles_count}
           </span>
         </div>
-        <div className="max-h-[calc(100vh-100px)] overflow-y-auto pr-2">
+        <div className="max-h-[320px] overflow-y-auto pr-2">
           <SidebarMenu>
             {categories.map((category: Category) => (
               <SidebarMenuItem key={category.id}>
