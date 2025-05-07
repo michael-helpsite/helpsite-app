@@ -125,13 +125,24 @@ export default function CustomizeLayoutPage() {
                 name="template_layout"
                 defaultValue={template?.template_layout}
                 editorProps={{ $blockScrolling: true }}
+                showPrintMargin={false}
+                onLoad={(editorInstance) => {
+                  const viewportHeight = window.innerHeight;
+                  const offset = 300; // adjust this based on surrounding UI
+                  const calculatedHeight = Math.max(
+                    viewportHeight - offset,
+                    360,
+                  );
+
+                  editorInstance.container.style.height = `${calculatedHeight}px`;
+                  editorInstance.resize();
+                }}
                 style={{
                   border: "1px solid #E4E4E7",
                   borderRadius: "4px",
                   width: "100%",
-                  height: "500px",
                 }}
-                readOnly={!watch("template_layout_custom")} // Disable editor when the switch is off
+                readOnly={!watch("template_layout_custom")}
               />
             )}
           />

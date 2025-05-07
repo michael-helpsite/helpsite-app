@@ -32,8 +32,8 @@ export default function CustomizeLayoutPage() {
   // React Hook Form setup
   const { control, handleSubmit, watch } = useForm({
     defaultValues: {
-      template_layout_custom: template?.template_layout_custom || false, // Boolean for switch state
-      template_layout: template?.template_layout || "",
+      template_home_custom: template?.template_home_custom || false, // Boolean for switch state
+      template_home: template?.template_home || "",
     },
   });
 
@@ -51,8 +51,8 @@ export default function CustomizeLayoutPage() {
   // Handle form submission (save template)
   const onSubmit = async (data: any) => {
     const updatedData = {
-      template_layout: templateLayout,
-      template_layout_custom: data.template_layout_custom,
+      template_home: templateLayout,
+      template_home_custom: data.template_home_custom,
     };
     saveTemplate(updatedData, {
       onSuccess: () => {
@@ -83,7 +83,7 @@ export default function CustomizeLayoutPage() {
         <div className="flex justify-between">
           <div className="flex items-center gap-2">
             <Controller
-              name="template_layout_custom"
+              name="template_home_custom"
               control={control}
               render={({ field }) => (
                 <div className="flex items-center gap-2">
@@ -114,23 +114,34 @@ export default function CustomizeLayoutPage() {
 
         {template && (
           <Controller
-            name="template_layout"
+            name="template_home"
             control={control}
             render={() => (
               <AceEditor
                 mode="liquid"
                 theme="github"
                 onChange={onEditorChange}
-                name="template_layout"
-                defaultValue={template?.template_layout}
+                name="template_home"
+                defaultValue={template?.template_home}
                 editorProps={{ $blockScrolling: true }}
+                showPrintMargin={false}
+                onLoad={(editorInstance) => {
+                  const viewportHeight = window.innerHeight;
+                  const offset = 300; // adjust this based on surrounding UI
+                  const calculatedHeight = Math.max(
+                    viewportHeight - offset,
+                    360,
+                  );
+
+                  editorInstance.container.style.height = `${calculatedHeight}px`;
+                  editorInstance.resize();
+                }}
                 style={{
                   border: "1px solid #E4E4E7",
                   borderRadius: "4px",
                   width: "100%",
-                  height: "500px",
                 }}
-                readOnly={!watch("template_layout_custom")} // Disable editor when the switch is off
+                readOnly={!watch("template_home_custom")}
               />
             )}
           />
