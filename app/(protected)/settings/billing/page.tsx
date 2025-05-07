@@ -495,19 +495,20 @@ export default function BillingPage() {
         <p>Save 10% by paying annually!</p>
       </div>
 
-      <div className="border rounded-[3.556px] border-[#E4E4E7] border-solid">
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="flex flex-row gap-4 w-[394px] mb-6 md:mb-0 border-[#E4E4E7] border-r p-[24px] items-center">
+      <div className="border rounded-md border-[#E4E4E7] border-solid w-full">
+        <div className="flex flex-col md:flex-row">
+          {/* Left (Plan Summary) */}
+          <div className="flex gap-4 w-full md:w-[394px] border-b md:border-b-0 md:border-r border-[#E4E4E7] p-6 items-center">
             <div className="shrink-0">
               <Image
                 src="/images/icons/enterprise.svg"
-                alt="HelpSite Logo"
+                alt="Enterprise"
                 width={49}
                 height={49}
               />
             </div>
             <div>
-              <h2 className="text-[30px] leading-[36px] font-normal text-[#101828] font-sans">
+              <h2 className="text-[24px] md:text-[30px] leading-[32px] md:leading-[36px] font-normal text-[#101828] font-sans">
                 Enterprise
               </h2>
               <p className="text-sm text-[#18181B]">
@@ -516,84 +517,92 @@ export default function BillingPage() {
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-6 text-sm text-gray-700">
-            <div className="space-y-3">
-              <p>Unlimited Articles</p>
-              <p>Unlimited Team Members</p>
-              <p>Unlimited Sites</p>
+
+          {/* Right (Features + CTA) */}
+          <div className="flex flex-col md:flex-1 px-6 py-6">
+            <div className="flex flex-wrap gap-6 text-sm text-gray-700">
+              <div className="space-y-3 min-w-[150px]">
+                <p>Unlimited Articles</p>
+                <p>Unlimited Team Members</p>
+                <p>Unlimited Sites</p>
+              </div>
+
+              <div className="space-y-3 min-w-[200px]">
+                <p className="flex items-center">
+                  <Image
+                    src="/images/icons/check-circle-blue.svg"
+                    alt="Check"
+                    width={18}
+                    height={18}
+                    className="mr-2"
+                  />
+                  Prioritized Support
+                </p>
+                <p className="flex items-center">
+                  <Image
+                    src="/images/icons/check-circle-blue.svg"
+                    alt="Check"
+                    width={18}
+                    height={18}
+                    className="mr-2"
+                  />
+                  Feature Requests
+                </p>
+                <p className="flex items-center">
+                  <Image
+                    src="/images/icons/check-circle-blue.svg"
+                    alt="Check"
+                    width={18}
+                    height={18}
+                    className="mr-2"
+                  />
+                  Concierge Onboarding
+                </p>
+              </div>
+
+              <div className="space-y-3 min-w-[200px]">
+                <p className="flex items-center">
+                  <Image
+                    src="/images/icons/check-circle-blue.svg"
+                    alt="Check"
+                    width={18}
+                    height={18}
+                    className="mr-2"
+                  />
+                  Advanced Customizations
+                </p>
+                <p className="flex items-center">
+                  <Image
+                    src="/images/icons/check-circle-blue.svg"
+                    alt="Check"
+                    width={18}
+                    height={18}
+                    className="mr-2"
+                  />
+                  Uptime/Reliability SLA
+                </p>
+                <p className="flex items-center">
+                  <Image
+                    src="/images/icons/check-circle-blue.svg"
+                    alt="Check"
+                    width={18}
+                    height={18}
+                    className="mr-2"
+                  />
+                  API Access
+                </p>
+              </div>
             </div>
-            <div className="space-y-3">
-              <p className="flex items-center">
-                <Image
-                  src="/images/icons/check-circle-blue.svg"
-                  alt="HelpSite Logo"
-                  width={17.778}
-                  height={17.778}
-                  className="mr-1"
-                />
-                Prioritized Support
-              </p>
-              <p className="flex items-center">
-                <Image
-                  src="/images/icons/check-circle-blue.svg"
-                  alt="HelpSite Logo"
-                  width={17.778}
-                  height={17.778}
-                  className="mr-1"
-                />
-                Feature Requests
-              </p>
-              <p className="flex items-center">
-                <Image
-                  src="/images/icons/check-circle-blue.svg"
-                  alt="HelpSite Logo"
-                  width={17.778}
-                  height={17.778}
-                  className="mr-1"
-                />
-                Concierge Onboarding
-              </p>
-            </div>
-            <div className="space-y-3">
-              <p className="flex items-center">
-                <Image
-                  src="/images/icons/check-circle-blue.svg"
-                  alt="HelpSite Logo"
-                  width={17.778}
-                  height={17.778}
-                  className="mr-1"
-                />
-                Advanced Customizations
-              </p>
-              <p className="flex items-center">
-                <Image
-                  src="/images/icons/check-circle-blue.svg"
-                  alt="HelpSite Logo"
-                  width={17.778}
-                  height={17.778}
-                  className="mr-1"
-                />
-                Uptime/Reliability SLA
-              </p>
-              <p className="flex items-center">
-                <Image
-                  src="/images/icons/check-circle-blue.svg"
-                  alt="HelpSite Logo"
-                  width={17.778}
-                  height={17.778}
-                  className="mr-1"
-                />
-                API Access
-              </p>
-            </div>
-            <div className="flex items-center justify-center pr-4">
+
+            {/* CTA */}
+            <div className="mt-6">
               <a
                 href="mailto:info@helpsite.com?Subject=Enterprise%20Plan"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Contact us about the Enterprise Plan"
               >
-                <Button className="bg-[#F4F4F5] text-gray-900 flex items-center px-4 py-2 mt-4 md:mt-0">
+                <Button className="bg-[#F4F4F5] text-gray-900 flex items-center px-4 py-2">
                   <Mail className="w-4 h-4 mr-2" />
                   Contact Us
                 </Button>

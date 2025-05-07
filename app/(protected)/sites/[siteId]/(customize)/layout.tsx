@@ -58,19 +58,21 @@ export default function SettingsLayout({
         </Header>
       </div>
 
-      <div className="flex min-h-screen w-full p-[40px]">
+      <div className="flex min-h-screen w-full p-4 md:p-10">
         <Tabs defaultValue={activeTab} className="w-full">
-          <TabsList>
-            {tabs.map((tab) => (
-              <Link key={tab.value} href={tab.path} passHref>
-                <TabsTrigger key={tab.value} value={tab.value}>
-                  {tab.name}
-                </TabsTrigger>
-              </Link>
-            ))}
-          </TabsList>
+          <div className="overflow-x-auto whitespace-nowrap">
+            <TabsList className="inline-flex gap-2">
+              {tabs.map((tab) => (
+                <Link key={tab.value} href={tab.path} passHref>
+                  <TabsTrigger value={tab.value} className="whitespace-nowrap">
+                    {tab.name}
+                  </TabsTrigger>
+                </Link>
+              ))}
+            </TabsList>
+          </div>
 
-          <div className="w-full pt-[24px]">
+          <div className="w-full pt-6">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="w-full">
                 {children}

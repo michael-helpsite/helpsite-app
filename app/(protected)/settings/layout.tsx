@@ -69,30 +69,38 @@ export default function SettingsLayout({
         </Header>
       </div>
 
-      <div className="flex min-h-screen w-full p-[40px]">
+      <div className="flex min-h-screen w-full p-4 md:p-10">
         <Tabs defaultValue={activeTab} className="w-full">
-          <div className="flex justify-between items-end">
-            <TabsList>
-              {tabs.map((tab) => (
-                <Link key={tab.value} href={tab.path} passHref>
-                  <TabsTrigger key={tab.value} value={tab.value}>
-                    {tab.name}
-                  </TabsTrigger>
-                </Link>
-              ))}
-            </TabsList>
-            {activeTab == "billing" && (
-              <LoadingButton
-                className="bg-[#3B82F6] text-white mt-4 hover:bg-blue-700"
-                onClick={onUpdatePaymentDetailsClick}
-                loading={isPending}
-              >
-                Update Payment Details
-              </LoadingButton>
+          <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-end">
+            <div className="overflow-x-auto whitespace-nowrap">
+              <TabsList className="inline-flex gap-2">
+                {tabs.map((tab) => (
+                  <Link key={tab.value} href={tab.path} passHref>
+                    <TabsTrigger
+                      value={tab.value}
+                      className="whitespace-nowrap flex-shrink-0 min-w-fit"
+                    >
+                      {tab.name}
+                    </TabsTrigger>
+                  </Link>
+                ))}
+              </TabsList>
+            </div>
+
+            {activeTab === "billing" && (
+              <div className="self-start md:self-auto">
+                <LoadingButton
+                  className="bg-[#3B82F6] text-white hover:bg-blue-700"
+                  onClick={onUpdatePaymentDetailsClick}
+                  loading={isPending}
+                >
+                  Update Payment Details
+                </LoadingButton>
+              </div>
             )}
           </div>
 
-          <div className="w-full pt-[24px]">
+          <div className="w-full pt-6">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="w-full">
                 {children}

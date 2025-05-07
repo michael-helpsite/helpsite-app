@@ -74,9 +74,9 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-4 max-w-2xl mt-6"
+      className="flex flex-col gap-4 max-w-2xl mt-6 w-full"
     >
-      <div className="flex gap-4 w-full">
+      <div className="flex flex-col md:flex-row gap-4 w-full">
         <div className="flex-1 space-y-1">
           <Label
             htmlFor="redirect_from"
@@ -91,7 +91,7 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
               <Input
                 id="redirect_from"
                 placeholder="/old-path"
-                className="w-[300px]"
+                className="w-full"
                 {...field}
               />
             )}
@@ -110,7 +110,7 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
           >
             Redirect To
           </Label>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <Controller
               control={control}
               name="redirect_to"
@@ -118,7 +118,7 @@ export default function RedirectForm({ siteId }: RedirectFormProps) {
                 <Input
                   id="redirect_to"
                   placeholder="/articles/1234-new-path"
-                  className="w-[300px]"
+                  className="w-full"
                   {...field}
                 />
               )}
