@@ -155,7 +155,7 @@ export default function MyProfile() {
             {/* Update Button */}
             <LoadingButton
               type="submit"
-              className="bg-[#3B82F6] text-white mt-4"
+              className="bg-[#3B82F6] text-white mt-4 hover:bg-blue-600 transition-colors"
               loading={isPending}
             >
               Update

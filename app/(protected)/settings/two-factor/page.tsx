@@ -153,7 +153,7 @@ export default function TwoFactorAuthPage() {
 
           <LoadingButton
             type="submit"
-            className="w-full bg-[#3B82F6] text-[#FAFAFA] rounded-md"
+            className="w-full bg-[#3B82F6] text-[#FAFAFA] rounded-md hover:bg-blue-600 transition-colors"
             loading={isEnabling}
           >
             Enable Two-Factor Authentication

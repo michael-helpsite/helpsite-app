@@ -116,7 +116,7 @@ export default function RolesPage() {
         </div>
       </div>
 
-      <Button asChild className="bg-[#3B82F6] text-white">
+      <Button asChild className="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors">
         <Link href="/settings/roles/new">
           <Plus className="w-4 h-4" /> New Role
         </Link>

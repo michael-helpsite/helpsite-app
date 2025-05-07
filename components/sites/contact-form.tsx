@@ -5,13 +5,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useUpdateContactForm } from "@/hooks/contact-forms/useUpdateContactForm";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useQueryClient } from "@tanstack/react-query";
+import { LoadingButton } from "@/components/loading-button";
 
 const formSchema = z.object({
   contact_form_enabled: z.boolean().default(false),
@@ -124,8 +124,8 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
               </Label>
               <p className="text-sm text-[#71717A]">
                 If checked, the contact form submission email will include the
-                visitor's IP & user agent which can be helpful. Or, uncheck it
-                to give users more privacy.
+                visitor&#39;s IP & user agent which can be helpful. Or, uncheck
+                it to give users more privacy.
               </p>
             </div>
           </div>
@@ -156,13 +156,13 @@ export default function ContactForm({ siteId, initialData }: ContactFormProps) {
         </p>
       </div>
 
-      <Button
+      <LoadingButton
         type="submit"
-        className="bg-[#3B82F6] text-white"
-        disabled={isLoading}
+        className="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
+        loading={isLoading}
       >
         {isLoading ? "Saving..." : "Save"}
-      </Button>
+      </LoadingButton>
     </form>
   );
 }

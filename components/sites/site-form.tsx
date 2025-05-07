@@ -167,7 +167,7 @@ export default function SiteForm() {
 
       <LoadingButton
         type="submit"
-        className="bg-[#3B82F6] text-white rounded-md w-full"
+        className="bg-[#3B82F6] text-white rounded-md w-full hover:bg-blue-600 transition-colors"
         loading={isCreating}
       >
         Create Site

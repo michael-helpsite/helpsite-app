@@ -104,7 +104,7 @@ export default function CustomizeLayoutPage() {
             />
           </div>
           <LoadingButton
-            className="flex items-center bg-[#2563EB] text-white h-10 px-4 py-2 rounded-md"
+            className="flex items-center bg-[#2563EB] text-white h-10 px-4 py-2 rounded-md hover:bg-blue-600 transition-colors"
             type="submit"
             loading={isPending}
           >

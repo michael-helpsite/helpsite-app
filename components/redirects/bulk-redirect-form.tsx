@@ -108,7 +108,7 @@ export default function BulkRedirectForm({ siteId }: RedirectFormProps) {
 
       <LoadingButton
         type="submit"
-        className="bg-[#3B82F6] text-white rounded-md w-fit"
+        className="bg-[#3B82F6] text-white rounded-md w-fit hover:bg-blue-600 transition-colors"
         loading={isPending}
       >
         Bulk Add

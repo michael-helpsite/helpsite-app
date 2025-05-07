@@ -255,7 +255,7 @@ const LoginPage = () => {
 
               <LoadingButton
                 type="submit"
-                className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
+                className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-md flex justify-center items-center transition-colors"
                 loading={loading || isPending}
               >
                 Sign in

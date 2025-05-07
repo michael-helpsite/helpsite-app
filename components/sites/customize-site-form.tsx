@@ -84,7 +84,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
           const { errors } = error?.response?.data;
           toast({
             title: "Something went wrong",
-              description: renderErrorList(errors),
+            description: renderErrorList(errors),
             variant: "destructive",
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });
@@ -234,7 +234,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
 
       <LoadingButton
         type="submit"
-        className="bg-[#3B82F6] text-white py-2 rounded-md flex justify-center items-center"
+        className="bg-[#3B82F6] text-white py-2 rounded-md flex justify-center items-center hover:bg-blue-600 transition-colors"
         loading={isPending}
       >
         Update Site

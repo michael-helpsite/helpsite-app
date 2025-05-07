@@ -146,7 +146,7 @@ export default function SitesPage() {
       </div>
 
       <Button
-        className="bg-[#3B82F6] text-white rounded-md text-sm px-4 py-2"
+        className="bg-[#3B82F6] text-white rounded-md text-sm px-4 py-2 hover:bg-blue-600 transition-colors"
         onClick={() => router.push("/settings/sites/new")}
       >
         <Plus /> New Site

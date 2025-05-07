@@ -183,7 +183,7 @@ export function RoleForm({
       <LoadingButton
         type="submit"
         disabled={isLoading}
-        className="bg-[#3B82F6] text-white"
+        className="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
       >
         {defaultValues?.name ? (
           "Update Role"

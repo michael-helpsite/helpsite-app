@@ -173,7 +173,7 @@ export default function InviteForm({ roles }: InviteFormProps) {
             <LoadingButton
               type="submit"
               loading={isPending}
-              className="bg-[#3B82F6] text-[#FAFAFA] rounded-md"
+              className="bg-[#3B82F6] text-[#FAFAFA] rounded-md hover:bg-blue-600 transition-colors"
             >
               Invite <Send className="w-4 h-4 mr-2" />
             </LoadingButton>

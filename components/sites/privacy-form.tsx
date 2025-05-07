@@ -265,7 +265,7 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
 
       <LoadingButton
         type="submit"
-        className="bg-[#3B82F6] text-white"
+        className="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
         disabled={isPending}
       >
         Save

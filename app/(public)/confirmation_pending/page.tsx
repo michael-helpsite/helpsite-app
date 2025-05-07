@@ -31,7 +31,7 @@ const LoginPage = () => {
           <p className="text-sm mt-6">
             <Link
               href="/"
-              className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center"
+              className="w-full bg-blue-500 text-white py-2 rounded-md flex justify-center items-center hover:bg-blue-600 transition-colors"
             >
               Return to Home Page
             </Link>
