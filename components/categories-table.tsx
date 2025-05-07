@@ -293,80 +293,86 @@ export function CategoriesTable({
 
   return (
     <div className="w-full border rounded-md overflow-hidden">
-      <DragDropContext onDragEnd={handleDragEnd}>
-        <Droppable droppableId="categories">
-          {(provided) => (
-            <Table className="table-fixed">
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <TableHead
-                        key={header.id}
-                        className="text-left"
-                        style={{ width: header.getSize() || 0 }}
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                {table.getRowModel().rows.map((row, index) =>
-                  row.original?.id && row.depth === 0 ? (
-                    <Draggable
-                      key={row.id}
-                      draggableId={row.original.id.toString()}
-                      index={index}
-                    >
-                      {(provided) => (
-                        <TableRow
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className="cursor-default"
+      <div className="w-full overflow-x-auto">
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId="categories">
+            {(provided) => (
+              <Table className="table-fixed min-w-[700px]">
+                <TableHeader>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <TableHead
+                          key={header.id}
+                          className="text-left whitespace-nowrap text-sm text-muted-foreground"
+                          style={{ width: header.getSize() || "auto" }}
                         >
-                          {row.getVisibleCells().map((cell) => (
-                            <TableCell
-                              key={cell.id}
-                              className="p-2"
-                              {...(cell.column.id === "drag"
-                                ? provided.dragHandleProps
-                                : {})}
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext(),
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext(),
                               )}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                      )}
-                    </Draggable>
-                  ) : (
-                    <TableRow key={row.id} className="cursor-default">
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="p-2">
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </TableCell>
+                        </TableHead>
                       ))}
                     </TableRow>
-                  ),
-                )}
-                {provided.placeholder}
-              </TableBody>
-            </Table>
-          )}
-        </Droppable>
-      </DragDropContext>
+                  ))}
+                </TableHeader>
+
+                <TableBody ref={provided.innerRef} {...provided.droppableProps}>
+                  {table.getRowModel().rows.map((row, index) =>
+                    row.original?.id && row.depth === 0 ? (
+                      <Draggable
+                        key={row.id}
+                        draggableId={row.original.id.toString()}
+                        index={index}
+                      >
+                        {(provided) => (
+                          <TableRow
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className="cursor-default"
+                          >
+                            {row.getVisibleCells().map((cell) => (
+                              <TableCell
+                                key={cell.id}
+                                className="p-2 whitespace-nowrap"
+                                {...(cell.column.id === "drag"
+                                  ? provided.dragHandleProps
+                                  : {})}
+                              >
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext(),
+                                )}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        )}
+                      </Draggable>
+                    ) : (
+                      <TableRow key={row.id} className="cursor-default">
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell
+                            key={cell.id}
+                            className="p-2 whitespace-nowrap"
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ),
+                  )}
+                  {provided.placeholder}
+                </TableBody>
+              </Table>
+            )}
+          </Droppable>
+        </DragDropContext>
+      </div>
     </div>
   );
 }

@@ -255,9 +255,9 @@ export default function ArticlesTable({
             <div
               ref={provided.innerRef}
               {...provided.droppableProps}
-              className="w-full border rounded-lg shadow-sm bg-white"
+              className="w-full border rounded-lg shadow-sm bg-white overflow-x-auto"
             >
-              <Table>
+              <Table className="min-w-[600px]">
                 <TableBody>
                   {table.getRowModel().rows.map((row, index) => (
                     <Draggable
@@ -268,13 +268,13 @@ export default function ArticlesTable({
                       {(provided) => (
                         <TableRow
                           ref={provided.innerRef}
-                          {...provided.draggableProps} // Attach only to row
-                          className="cursor-default" // Prevent entire row from being draggable
+                          {...provided.draggableProps}
+                          className="cursor-default"
                         >
                           {row.getVisibleCells().map((cell) => (
                             <TableCell
                               key={cell.id}
-                              className={`p-4 ${
+                              className={`p-4 whitespace-nowrap ${
                                 cell.column.id === "drag" ||
                                 cell.column.id === "global"
                                   ? "w-[52px] text-center"
@@ -282,7 +282,7 @@ export default function ArticlesTable({
                               }`}
                               {...(cell.column.id === "drag"
                                 ? provided.dragHandleProps
-                                : {})} // Attach drag handle only to icon
+                                : {})}
                             >
                               {flexRender(
                                 cell.column.columnDef.cell,
