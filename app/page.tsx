@@ -77,9 +77,9 @@ const LoginPage = () => {
       setLoading(false);
 
       // @ts-ignore
-      if (session?.site_id) {
+      if (session?.site_id || session?.is_invited) {
         // @ts-ignore
-        router.push(`/sites/${session.site_id}/articles`);
+        router.push(session.site_id ? `/sites/${session.site_id}/articles` : "/onboarding");
       } else {
         router.push("/onboarding");
       }

@@ -8,6 +8,8 @@ export const useTeamMembers = () => {
       const { data } = await api.get("/api/v2/team");
       return data;
     },
-    staleTime: 60 * 1000, // 1 min
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 };
