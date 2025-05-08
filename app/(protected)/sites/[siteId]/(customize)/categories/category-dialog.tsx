@@ -30,7 +30,7 @@ export function NewCategoryDialog({
 }: NewCategoryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-[488px]">
+      <DialogContent className="w-[90vw] max-w-md sm:max-w-lg md:max-w-xl max-h-[90vh] overflow-y-auto p-6">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold leading-none text-foreground">
             {isEdit ? "Edit Category" : "New Category"}
