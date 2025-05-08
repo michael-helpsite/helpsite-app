@@ -54,12 +54,17 @@ export default function SidebarCard({
       <CardHeader>
         <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none flex justify-between">
           Categories
-          <Image
-            src="/images/icons/external-link.svg"
-            alt="HelpSite Logo"
-            width={20}
-            height={20}
-          />
+          <Link
+            href={`/sites/${siteId}/categories`}
+            className="flex items-center justify-between gap-2 hover:underline"
+          >
+            <Image
+              src="/images/icons/external-link.svg"
+              alt="HelpSite Logo"
+              width={20}
+              height={20}
+            />
+          </Link>
         </CardTitle>
       </CardHeader>
       <CardContent>
