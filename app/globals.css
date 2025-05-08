@@ -93,39 +93,120 @@
   }
 }
 
-/* Froala heading styles */
+/* Headings */
 .froala-view h1,
 .fr-view h1 {
-  font-size: 2em;
-  font-weight: bold;
+  font-size: 36px;
+  font-weight: 500;
+  margin: 20px 0 10px;
 }
-
 .froala-view h2,
 .fr-view h2 {
-  font-size: 1.5em;
-  font-weight: bold;
+  font-size: 30px;
+  font-weight: 500;
+  margin: 20px 0 10px;
 }
-
 .froala-view h3,
 .fr-view h3 {
-  font-size: 1.17em;
-  font-weight: bold;
+  font-size: 24px;
+  font-weight: 500;
+  margin: 20px 0 10px;
 }
-
 .froala-view h4,
 .fr-view h4 {
-  font-size: 1em;
-  font-weight: bold;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 20px 0 10px;
 }
 
-.froala-view h5,
-.fr-view h5 {
-  font-size: 0.83em;
-  font-weight: bold;
+/* Paragraphs */
+.froala-view p,
+.fr-view p {
+  margin: 0 0 10px;
+  text-align: left;
 }
 
-.froala-view h6,
-.fr-view h6 {
-  font-size: 0.75em;
-  font-weight: bold;
+/* Preserve blank lines */
+.froala-view p:empty::before,
+.fr-view p:empty::before {
+  content: "\00a0";
+  display: inline-block;
+}
+
+/* Ordered/Unordered Lists */
+.froala-view ul,
+.fr-view ul,
+.froala-view ol,
+.fr-view ol {
+  padding-left: 20px;
+  margin-bottom: 10px;
+  list-style-position: outside;
+}
+
+.froala-view ul {
+  list-style-type: disc;
+}
+.froala-view ul ul {
+  list-style-type: circle;
+}
+.froala-view ul ul ul {
+  list-style-type: square;
+}
+
+.froala-view ol {
+  list-style-type: decimal;
+}
+.froala-view ol ol {
+  list-style-type: lower-alpha;
+}
+.froala-view ol ol ol {
+  list-style-type: lower-roman;
+}
+
+.froala-view li,
+.fr-view li {
+  margin-bottom: 5px;
+}
+
+/* Blockquotes */
+.froala-view blockquote,
+.fr-view blockquote {
+  padding: 10px 20px;
+  margin: 0 0 20px;
+  font-size: 17.5px;
+  border-left: 5px solid #eee;
+  color: #777;
+}
+
+/* Code blocks */
+.froala-view pre,
+.fr-view pre {
+  display: block;
+  padding: 9.5px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.42857143;
+  color: #333;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+
+/* Alignments (from alignLeft/Center/Right/Justify) */
+.froala-view .fr-text-left,
+.fr-view .fr-text-left {
+  text-align: left;
+}
+.froala-view .fr-text-center,
+.fr-view .fr-text-center {
+  text-align: center;
+}
+.froala-view .fr-text-right,
+.fr-view .fr-text-right {
+  text-align: right;
+}
+.froala-view .fr-text-justify,
+.fr-view .fr-text-justify {
+  text-align: justify;
 }
