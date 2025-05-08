@@ -19,7 +19,8 @@ import { Loader2 } from "lucide-react";
 import { renderErrorList } from "@/lib/formatter";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
-import {LoadingButton} from "@/components/loading-button";
+import { LoadingButton } from "@/components/loading-button";
+import { useRouter } from "next/navigation";
 
 const deleteSchema = z.object({
   confirmText: z.string().refine((val) => val === "delete", {
@@ -32,6 +33,7 @@ type DeleteForm = z.infer<typeof deleteSchema>;
 export default function DeleteAccountModal() {
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
+  const router = useRouter();
   const { mutate: deleteUser, isPending } = useDeleteUser();
 
   const {
@@ -47,7 +49,14 @@ export default function DeleteAccountModal() {
 
   const onDelete = () => {
     deleteUser(undefined, {
-      onSuccess: () => setIsOpen(false),
+      onSuccess: () => {
+        toast({
+          title: "Account Deleted",
+          description: "Account was successfully deleted.",
+        });
+        setIsOpen(false);
+        router.push(`/`);
+      },
       onError: (error) => {
         // @ts-ignore
         const { errors } = error?.response?.data;
