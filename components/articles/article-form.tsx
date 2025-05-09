@@ -34,7 +34,14 @@ import "froala-editor/js/plugins/paragraph_style.min.js";
 import "froala-editor/js/plugins/table.min.js";
 import "froala-editor/js/plugins/video.min.js";
 import "froala-editor/js/plugins/word_paste.min.js";
-import "froala-editor/js/plugins/paragraph_format.min.js";
+import "froala-editor/js/plugins/draggable.min.js";
+import "froala-editor/js/plugins/entities.min.js";
+import "froala-editor/js/plugins/inline_style.min.js";
+import "froala-editor/js/plugins/line_breaker.min.js";
+import "froala-editor/js/plugins/print.min.js";
+import "froala-editor/js/plugins/quote.min.js";
+import "froala-editor/js/plugins/url.min.js";
+import "froala-editor/js/plugins/align.min.js";
 import FroalaEditor from "react-froala-wysiwyg";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
@@ -113,6 +120,7 @@ export default function ArticleForm({
           "textColor",
           "backgroundColor",
           "clearFormatting",
+          'alignLeft', 'alignCenter', 'formatOLSimple', 'alignRight', 'alignJustify'
         ],
         buttonsVisible: 3,
       },
@@ -380,7 +388,7 @@ export default function ArticleForm({
         </div>
       </div>
 
-      <Card className="w-80 bg-[#FAFAFA] border border-[#E4E4E7] rounded-md p-[16px] shadow-none">
+      <Card className="w-80 bg-[#FAFAFA] border border-[#E4E4E7] rounded-md shadow-none py-[16px]">
         <CardContent className="space-y-4">
           <LoadingButton
             type="submit"
@@ -507,17 +515,17 @@ export default function ArticleForm({
           {article && (
             <div className="space-y-4 pt-4">
               {/* Metadata */}
-              <div className="text-[12px] leading-[16px] font-medium text-[#71717A] space-y-2">
+              <div className="text-[12px] leading-[16px] text-[#71717A] space-y-2">
                 <p>
-                  Created: {new Date(article.created_at).toLocaleDateString()}{" "}
-                  by{" "}
+                  <span className="font-medium">Created:</span>{" "}
+                  {article.created_at_human} by{" "}
                   <span className="text-[#71717A] font-medium">
                     {article.created_by?.full_name}
                   </span>
                 </p>
                 <p>
-                  Updated: {new Date(article.updated_at).toLocaleDateString()}{" "}
-                  by{" "}
+                  <span className="font-medium">Updated:</span>{" "}
+                  {article.updated_at_human} by{" "}
                   <span className="text-[#71717A] font-medium">
                     {article.updated_by?.full_name}
                   </span>
