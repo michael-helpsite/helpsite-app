@@ -7,14 +7,13 @@ import RedirectBulkForm from "@/components/redirects/bulk-redirect-form";
 import RedirectsTable from "@/components/redirects/redirects-table";
 import { useParams } from "next/navigation";
 import { Loader2Icon } from "lucide-react";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function RedirectsPage() {
   const { siteId } = useParams();
   const { data: redirects, isLoading, error } = useRedirects(siteId);
 
-  if (error) {
-    return <div>Error loading redirects: {error.message}</div>;
-  }
+  if (error) return <ErrorMessage error={error} resource="redirects" />;
 
   return (
     <div className="max-w-4xl space-y-6">

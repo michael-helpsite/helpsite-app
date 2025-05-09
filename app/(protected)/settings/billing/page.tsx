@@ -24,10 +24,11 @@ import { useCreateStripeCheckoutSession } from "@/hooks/accounts/useCreateStripe
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Info } from "lucide-react";
 import getStripe from "@/lib/get-stripe";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function BillingPage() {
   const { toast } = useToast();
-  const { data, isLoading } = useGetAccountPlan();
+  const { data, isLoading, error } = useGetAccountPlan();
 
   const [htmlContent, setHtmlContent] = useState("");
   const [open, setOpen] = useState(false);
@@ -165,6 +166,8 @@ export default function BillingPage() {
       </LoadingButton>
     );
   };
+
+  if (error) return <ErrorMessage error={error} resource="plans" />;
 
   return (
     <div className="max-w-full space-y-8">

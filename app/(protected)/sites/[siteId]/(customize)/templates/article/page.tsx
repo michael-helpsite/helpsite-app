@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2Icon } from "lucide-react";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function CustomizeLayoutPage() {
   const { toast } = useToast();
@@ -75,7 +76,8 @@ export default function CustomizeLayoutPage() {
   };
 
   if (isLoading) return <Loader2Icon className="animate-spin" />;
-  if (error) return <p>Error loading template: {error.message}</p>;
+
+  if (error) return <ErrorMessage error={error} resource="template" />;
 
   return (
     <div className="max-w-full space-y-6">

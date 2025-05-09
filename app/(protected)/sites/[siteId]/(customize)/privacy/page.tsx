@@ -3,12 +3,14 @@
 import { useParams } from "next/navigation";
 import { PrivacyForm } from "@/components/sites/privacy-form";
 import { useGetPrivacy } from "@/hooks/privacy/useGetPrivacy";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2Icon } from "lucide-react";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function PrivacySettingsPage() {
   const { siteId } = useParams();
-  const { data, isLoading } = useGetPrivacy(Number(siteId));
+  const { data, isLoading, error } = useGetPrivacy(Number(siteId));
+
+  if (error) return <ErrorMessage error={error} resource="site" />;
 
   return (
     <div className="max-w-4xl space-y-6">

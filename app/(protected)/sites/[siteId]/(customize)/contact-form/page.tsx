@@ -7,10 +7,13 @@ import { Separator } from "@/components/ui/separator";
 import { useEditContactForm } from "@/hooks/contact-forms/useEditContactForm";
 import { useParams } from "next/navigation";
 import { Loader2Icon } from "lucide-react";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function ContactPage() {
   const { siteId } = useParams();
-  const { data, isLoading } = useEditContactForm(siteId);
+  const { data, isLoading, error } = useEditContactForm(siteId);
+
+  if (error) return <ErrorMessage error={error} resource="contact form" />;
 
   return (
     <div className="max-w-3xl space-y-6">

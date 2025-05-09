@@ -16,14 +16,14 @@ import ConfirmDialog from "@/components/confirm-dialog";
 import { useDeleteRole } from "@/hooks/roles/useDeleteRole";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function RolesPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { data = [], isLoading } = useRoles();
+  const { data = [], isLoading, error } = useRoles();
   const { mutate: deleteRole } = useDeleteRole();
 
   const handleDeleteUserRole = (id: any) => {
@@ -98,6 +98,8 @@ export default function RolesPage() {
     getCoreRowModel: getCoreRowModel(),
   });
 
+  if (error) return <ErrorMessage error={error} resource="roles" />;
+
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center justify-between">
@@ -116,7 +118,10 @@ export default function RolesPage() {
         </div>
       </div>
 
-      <Button asChild className="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors">
+      <Button
+        asChild
+        className="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
+      >
         <Link href="/settings/roles/new">
           <Plus className="w-4 h-4" /> New Role
         </Link>
