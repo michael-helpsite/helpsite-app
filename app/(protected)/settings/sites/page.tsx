@@ -43,6 +43,7 @@ import {
 import { useExportSites } from "@/hooks/sites/useExportSites";
 import { Separator } from "@/components/ui/separator";
 import { Loader2Icon } from "lucide-react";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function SitesPage() {
   const router = useRouter();
@@ -133,6 +134,8 @@ export default function SitesPage() {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  if (error) return <ErrorMessage error={error} resource="sites" />;
 
   return (
     <div className="max-w-5xl space-y-6">

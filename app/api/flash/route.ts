@@ -9,7 +9,6 @@ export async function GET(req: NextRequest) {
   const flashMessage = session.flashMessage;
   const flashType = session.flashType;
 
-  // After reading flash, clear it
   session.flashMessage = null;
   session.flashType = null;
   await session.save();

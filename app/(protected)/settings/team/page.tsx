@@ -47,6 +47,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useRouter } from "next/navigation";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function TeamPage() {
   const { toast } = useToast();
@@ -56,7 +57,11 @@ export default function TeamPage() {
   const [selectedRoleId, setSelectedRoleId] = useState<{
     [userId: number]: string;
   }>({});
-  const { data: { users = [], roles = [] } = {}, isLoading } = useTeamMembers();
+  const {
+    data: { users = [], roles = [] } = {},
+    isLoading,
+    error,
+  } = useTeamMembers();
   const { mutate: resendInvitation } = useSendInvitation();
   const { mutate: updateUserRole } = useUpdateUserRole();
   const { mutate: deleteUerRole } = useRemoveUser();
@@ -344,6 +349,8 @@ export default function TeamPage() {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
+  if (error) return <ErrorMessage error={error} resource="teams" />;
 
   return (
     <div className="max-w-5xl space-y-10">

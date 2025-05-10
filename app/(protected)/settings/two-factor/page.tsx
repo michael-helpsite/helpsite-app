@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { ErrorMessage } from "@/components/error-message";
 
 const twoFactorSchema = z.object({
   otp_attempt: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit code"),
@@ -66,6 +67,8 @@ export default function TwoFactorAuthPage() {
       },
     });
   };
+
+  if (error) return <ErrorMessage error={error} resource="account" />;
 
   return (
     <div className="space-y-6 max-w-2xl">

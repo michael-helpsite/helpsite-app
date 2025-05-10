@@ -8,13 +8,14 @@ import { NewCategoryDialog } from "./category-dialog";
 import { CategoriesTable } from "@/components/categories-table";
 import { Button } from "@/components/ui/button";
 import { useGetCategory } from "@/hooks/categories/useGetCategory";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function CategoriesPage() {
   const { siteId } = useParams();
   const {
     data: categories,
     isLoading,
-    isError,
+    error,
   } = useCategories(siteId as string);
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -34,9 +35,7 @@ export default function CategoriesPage() {
     );
   }
 
-  if (isError) {
-    return <div>Error loading categories</div>;
-  }
+  if (error) return <ErrorMessage error={error} resource="categories" />;
 
   const handleAddSubcategory = (parentId: number) => {
     setEditCategoryId(null);

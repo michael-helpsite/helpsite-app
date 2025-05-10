@@ -4,10 +4,13 @@ import { useParams } from "next/navigation";
 import { useSite } from "@/hooks/sites/useSite";
 import CustomizeSiteForm from "@/components/sites/customize-site-form";
 import { Loader2Icon } from "lucide-react";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function SiteEditPage() {
   const { siteId } = useParams();
   const { data: site, isLoading, error } = useSite(siteId as string);
+
+  if (error) return <ErrorMessage error={error} resource="site" />;
 
   if (error) return <p className="text-red-500">Failed to load site data</p>;
 

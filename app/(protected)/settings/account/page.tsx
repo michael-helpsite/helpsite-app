@@ -17,6 +17,7 @@ import { Loader2Icon } from "lucide-react";
 import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { ErrorMessage } from "@/components/error-message";
 
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
@@ -27,7 +28,7 @@ const profileSchema = z.object({
 
 export default function MyProfile() {
   const { toast } = useToast();
-  const { data: user, isLoading } = useUser();
+  const { data: user, isLoading, error } = useUser();
   const { mutate: updateUser, isPending } = useUpdateUser();
 
   const {
@@ -72,6 +73,8 @@ export default function MyProfile() {
       },
     });
   };
+
+  if (error) return <ErrorMessage error={error} resource="account" />;
 
   return (
     <div className="bg-white max-w-xl">

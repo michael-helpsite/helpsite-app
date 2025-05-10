@@ -20,6 +20,7 @@ import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function Page() {
   const { siteId } = useParams();
@@ -40,7 +41,7 @@ export default function Page() {
   const { data: siteCategories, isLoading: isCategoriesLoading } =
     useSiteCategories(siteId);
 
-  if (error) return <p className="text-red-500">Error loading articles</p>;
+  if (error) return <ErrorMessage error={error} resource="articles" />;
 
   return (
     <>
@@ -62,19 +63,21 @@ export default function Page() {
               <Skeleton className="h-96 w-full rounded-lg" />
             </div>
           ) : (
-            <SidebarCard
-              // @ts-ignore
-              categories={siteCategories.categories}
-              // @ts-ignore
-              site_articles_count={siteCategories.site_articles_count}
-              status={status}
-              visibility={visibility}
-              setStatus={setStatus} // Pass status handler to Sidebar
-              setVisibility={setVisibility}
-              // @ts-ignore
-              setCategoryId={setCategoryId}
-              siteId={siteId}
-            />
+            siteCategories && (
+              <SidebarCard
+                // @ts-ignore
+                categories={siteCategories.categories}
+                // @ts-ignore
+                site_articles_count={siteCategories.site_articles_count}
+                status={status}
+                visibility={visibility}
+                setStatus={setStatus} // Pass status handler to Sidebar
+                setVisibility={setVisibility}
+                // @ts-ignore
+                setCategoryId={setCategoryId}
+                siteId={siteId}
+              />
+            )
           )}
         </div>
         <div className="flex flex-1 flex-col">

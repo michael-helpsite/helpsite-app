@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 interface SearchBoxProps {
   algoliaCredentials?: any;
@@ -21,6 +22,12 @@ export default function SearchBox({ algoliaCredentials }: SearchBoxProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [results, setResults] = useState<any[]>([]);
   const [showResults, setShowResults] = useState(false);
+
+  const formatHighlight = (html: string) => {
+    return html
+      .replace(/<em>/g, '<span class="bg-yellow-200 font-medium not-italic">')
+      .replace(/<\/em>/g, "</span>");
+  };
 
   // Fetch results from Algolia when query changes
   useEffect(() => {
@@ -82,13 +89,31 @@ export default function SearchBox({ algoliaCredentials }: SearchBoxProps) {
         <div className="absolute left-0 mt-2 w-full bg-white shadow-md rounded-lg border z-10 overflow-hidden">
           {results.length > 0 ? (
             <ul className="divide-y divide-gray-200">
-              {results.map((hit, index) => (
-                <li
-                  key={index}
-                  className="p-2 cursor-pointer hover:bg-gray-100 truncate text-sm font-sans font-normal leading-[1.42857] text-[#18181B]"
-                  onMouseDown={() => setQuery(hit.title)}
-                >
-                  {hit.title}
+              {results.map((hit: any, index: number) => (
+                <li key={index} className="hover:bg-gray-100">
+                  <Link
+                    href={hit.admin_edit_path}
+                    className="block p-2 text-sm font-sans font-normal leading-[1.42857] text-[#18181B]"
+                  >
+                    <div
+                      className="font-semibold text-[#18181B]"
+                      dangerouslySetInnerHTML={{
+                        __html: formatHighlight(
+                          hit._highlightResult?.title?.value || hit.title,
+                        ),
+                      }}
+                    />
+                    {hit._highlightResult?.text?.value && (
+                      <div
+                        className="text-[#71717A] mt-1 line-clamp-2 text-xs"
+                        dangerouslySetInnerHTML={{
+                          __html: formatHighlight(
+                            hit._highlightResult.text.value,
+                          ),
+                        }}
+                      />
+                    )}
+                  </Link>
                 </li>
               ))}
             </ul>

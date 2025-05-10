@@ -13,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { renderErrorList } from "@/lib/formatter";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
+import { ErrorMessage } from "@/components/error-message";
 
 export default function ApiKeysPage() {
   const { siteId } = useParams();
@@ -55,9 +56,7 @@ export default function ApiKeysPage() {
     }
   };
 
-  if (error) {
-    return <div>Error loading API keys: {error.message}</div>;
-  }
+  if (error) return <ErrorMessage error={error} resource="api keys" />;
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -66,7 +65,7 @@ export default function ApiKeysPage() {
           Manage API Keys
         </h1>
         <p className="text-sm leading-[20px] text-[#71717A]">
-          HelpSite API can be used to access your site's HelpSite content
+          HelpSite API can be used to access your site&#39;s HelpSite content
           programmatically from other systems.
         </p>
         <p className="text-sm leading-[20px] text-[#71717A] pb-3">
