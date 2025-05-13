@@ -120,7 +120,11 @@ export default function ArticleForm({
           "textColor",
           "backgroundColor",
           "clearFormatting",
-          'alignLeft', 'alignCenter', 'formatOLSimple', 'alignRight', 'alignJustify'
+          "alignLeft",
+          "alignCenter",
+          "formatOLSimple",
+          "alignRight",
+          "alignJustify",
         ],
         buttonsVisible: 3,
       },
@@ -392,7 +396,7 @@ export default function ArticleForm({
         <CardContent className="space-y-4">
           <LoadingButton
             type="submit"
-            className="w-full bg-white text-[#18181B] rounded-md"
+            className="w-full bg-white text-[#18181B] rounded-md hover:bg-gray-100 hover:text-black transition-colors"
             onClick={() => setSubmitType("continue")}
             loading={isPending || isPendingUpdate}
           >
@@ -401,7 +405,7 @@ export default function ArticleForm({
 
           <LoadingButton
             type="submit"
-            className="w-full bg-[#3B82F6] text-white rounded-md"
+            className="w-full bg-[#3B82F6] text-white rounded-md hover:bg-[#2563EB] transition-colors"
             onClick={() => setSubmitType("done")}
             loading={isPending || isPendingUpdate}
           >

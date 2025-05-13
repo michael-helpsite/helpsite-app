@@ -69,7 +69,7 @@ export default function CategoriesPage() {
 
         <Button
           onClick={handleCreateCategory}
-          className="bg-[#3B82F6] text-white"
+          className="bg-[#3B82F6] text-white hover:bg-[#2563EB] transition-colors focus:outline-none focus:ring-2 focus:ring-blue-300"
         >
           <Plus className="w-4 h-4 mr-2" /> New Category
         </Button>
@@ -84,7 +84,7 @@ export default function CategoriesPage() {
           </p>
           <Button
             onClick={handleCreateCategory}
-            className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 mx-auto"
+            className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 focus:ring-2 focus:ring-blue-300 transition-colors mx-auto"
           >
             <Plus className="h-4 w-4" />
             New Category

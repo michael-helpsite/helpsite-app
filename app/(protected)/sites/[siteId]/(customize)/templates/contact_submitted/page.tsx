@@ -105,11 +105,11 @@ export default function CustomizeLayoutPage() {
             />
           </div>
           <LoadingButton
-            className="flex items-center bg-[#2563EB] text-white h-10 px-4 py-2 rounded-md hover:bg-blue-600 transition-colors"
             type="submit"
             loading={isPending}
+            className="group flex items-center h-10 px-4 py-2 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-300 bg-[#2563EB] text-white hover:bg-blue-700"
           >
-            <Save className="mr-2 h-4 w-4" /> {/* Save icon */}
+            <Save className="mr-2 h-4 w-4 transition-colors group-hover:text-white" />
             Save Template
           </LoadingButton>
         </div>

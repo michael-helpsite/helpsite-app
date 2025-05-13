@@ -605,7 +605,7 @@ export default function BillingPage() {
                 rel="noopener noreferrer"
                 aria-label="Contact us about the Enterprise Plan"
               >
-                <Button className="bg-[#F4F4F5] text-gray-900 flex items-center px-4 py-2">
+                <Button className="bg-[#F4F4F5] text-gray-900 hover:bg-[#E4E4E7] transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-300 flex items-center px-4 py-2 rounded-md">
                   <Mail className="w-4 h-4 mr-2" />
                   Contact Us
                 </Button>

@@ -176,7 +176,7 @@ export default function MyProfile() {
               Two-factor authentication adds an additional layer of protection.
             </p>
             <Link href="/settings/two-factor" passHref>
-              <Button className=" bg-[#F4F4F5] text-[#18181B] mt-4">
+              <Button className="bg-[#F4F4F5] text-[#18181B] mt-4 hover:bg-[#E4E4E7] transition-colors">
                 Enable...
               </Button>
             </Link>

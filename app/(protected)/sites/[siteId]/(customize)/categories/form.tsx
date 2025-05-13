@@ -193,7 +193,7 @@ export function CategoryForm({
           </Button>
           <LoadingButton
             type="submit"
-            className="bg-[#3B82F6] text-white rounded-md"
+            className="bg-[#3B82F6] text-white rounded-md hover:bg-[#2563EB] transition-colors focus:outline-none focus:ring-2 focus:ring-blue-300"
             loading={isCreating || isUpdating}
           >
             Save changes

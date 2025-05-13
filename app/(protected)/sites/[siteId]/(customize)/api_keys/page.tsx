@@ -92,7 +92,7 @@ export default function ApiKeysPage() {
 
       <LoadingButton
         onClick={handleCreateApiKey}
-        className="bg-[#3B82F6] text-white"
+        className="bg-[#3B82F6] text-white hover:bg-[#2563EB] transition-colors focus:outline-none focus:ring-2 focus:ring-blue-300 rounded-md"
         loading={isLoading}
       >
         Create API Key
