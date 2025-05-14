@@ -48,6 +48,12 @@ import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useRouter } from "next/navigation";
 import { ErrorMessage } from "@/components/error-message";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export default function TeamPage() {
   const { toast } = useToast();
@@ -208,10 +214,24 @@ export default function TeamPage() {
       // @ts-ignore
       cell: ({ row }) => {
         const enabled = row.original.otp_required_for_login;
-        return enabled ? (
-          <LockKeyhole className="text-[#71717A] w-4 h-4" />
-        ) : (
-          <LockKeyholeOpen className="text-[#71717A] w-4 h-4" />
+        const Icon = enabled ? LockKeyhole : LockKeyholeOpen;
+        const tooltipText = enabled
+          ? "Two Factor Authentication is enabled"
+          : "Two Factor Authentication is not enabled";
+
+        return (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="cursor-default">
+                  <Icon className="text-[#71717A] w-4 h-4" />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent className="text-xs max-w-xs">
+                {tooltipText}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         );
       },
     },
