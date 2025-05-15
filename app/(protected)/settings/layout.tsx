@@ -16,6 +16,8 @@ import { LoadingButton } from "@/components/loading-button";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { getSession } from "next-auth/react";
+import { useEffect, useState } from "react";
 
 const tabs = [
   { name: "My Account", value: "home", path: "/settings/account" },
@@ -34,8 +36,19 @@ export default function SettingsLayout({
   const pathname = usePathname();
   const activeTab =
     tabs.find((tab) => pathname.startsWith(tab.path))?.value || tabs[0].value;
+  const [hasStripeCustomer, setHasStripeCustomer] = useState(false);
 
   const { mutate: manageBilling, isPending } = useCreateStripeBillingPortal();
+
+  useEffect(() => {
+    const checkCustomerId = async () => {
+      const session = await getSession();
+      // @ts-ignore
+      setHasStripeCustomer(!!session?.stripe_customer_id);
+    };
+
+    checkCustomerId();
+  }, []);
 
   const onUpdatePaymentDetailsClick = () => {
     manageBilling(undefined, {
@@ -87,7 +100,7 @@ export default function SettingsLayout({
               </TabsList>
             </div>
 
-            {activeTab === "billing" && (
+            {activeTab === "billing" && hasStripeCustomer && (
               <div className="self-start md:self-auto">
                 <LoadingButton
                   className="bg-[#3B82F6] text-white hover:bg-blue-700"
