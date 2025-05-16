@@ -140,7 +140,6 @@
 .fr-view ol {
   padding-left: 20px;
   margin-bottom: 10px;
-  list-style-position: outside;
 }
 
 .froala-view ul {
@@ -167,6 +166,17 @@
 .fr-view li {
   margin-bottom: 5px;
 }
+
+.froala-view ol,
+.fr-view ol {
+  list-style-type: disc;
+}
+
+.froala-view ul,
+.fr-view ul {
+  list-style-type: decimal;
+}
+
 
 /* Blockquotes */
 .froala-view blockquote,

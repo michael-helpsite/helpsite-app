@@ -125,6 +125,7 @@ export default function ArticleForm({
           "formatOLSimple",
           "alignRight",
           "alignJustify",
+          "quote",
         ],
         buttonsVisible: 3,
       },
