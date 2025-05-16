@@ -16,7 +16,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       const rollbar = new Rollbar(clientConfig);
       rollbar.error(error);
     } else {
-      console.error("Captured error:", error); // fallback for non-production
+      console.error("Captured error:", error);
     }
   }, [error]);
 
