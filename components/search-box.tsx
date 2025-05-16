@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { searchClient } from "@algolia/client-search";
+import { algoliasearch } from 'algoliasearch';
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { ToastAction } from "@/components/ui/toast";
@@ -13,7 +13,7 @@ interface SearchBoxProps {
 }
 
 export default function SearchBox({ algoliaCredentials }: SearchBoxProps) {
-  const client = searchClient(
+  const client = algoliasearch(
     algoliaCredentials?.application_id,
     algoliaCredentials?.search_api_key,
   );
