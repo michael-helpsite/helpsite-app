@@ -4,13 +4,13 @@ import { AxiosError } from "axios";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 
-export function ErrorMessage({
-  error,
-  reset,
-}: {
+type FullPageErrorProps = {
   error: unknown;
-  reset: () => void;
-}) {
+  resource?: string;
+  onRetry?: () => void;
+};
+
+export function ErrorMessage({ error, onRetry }: FullPageErrorProps) {
   let status: number | undefined;
 
   if (
@@ -51,7 +51,7 @@ export function ErrorMessage({
         <p className="text-base leading-none font-normal text-[color:var(--HelpSite-foreground,#18181B)] pb-6">
           Error {code}
         </p>
-        <Button onClick={reset} className="mt-4">
+        <Button onClick={onRetry} className="mt-4">
           Try Again
         </Button>
       </div>
