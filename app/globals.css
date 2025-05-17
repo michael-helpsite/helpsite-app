@@ -169,12 +169,12 @@
 
 .froala-view ol,
 .fr-view ol {
-  list-style-type: disc;
+  list-style-type: decimal;
 }
 
 .froala-view ul,
 .fr-view ul {
-  list-style-type: decimal;
+  list-style-type: disc;
 }
 
 
