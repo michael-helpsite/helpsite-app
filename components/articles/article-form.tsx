@@ -293,34 +293,40 @@ export default function ArticleForm({
 
   // @ts-ignore
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex gap-6 p-6">
-      <div className="flex-1 space-y-6">
-        <div>
-          <Label className="text-[#18181B] text-sm font-medium leading-none">
-            Article Title
-          </Label>
-          <Controller
-            name="title"
-            control={control}
-            render={({ field }) => (
-              <Input
-                placeholder="E.g., 'How do I get started?' or 'Getting Started'"
-                {...field}
-                className="mt-2 border border-[#E4E4E7] bg-white rounded-md"
-              />
-            )}
-          />
-          {errors.title && (
-            <p className="text-red-500 text-xs">{errors.title.message}</p>
-          )}
-        </div>
-
-        <div>
-          <div className="flex justify-between">
+    <>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col lg:flex-row gap-6 px-4 sm:px-6 py-6 w-full max-w-full"
+      >
+        {/* Main Form Column */}
+        <div className="flex-1 space-y-6">
+          {/* Title Field */}
+          <div>
             <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Answer / Text
+              Article Title
             </Label>
-            <div className="ml-4">
+            <Controller
+              name="title"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  placeholder="E.g., 'How do I get started?' or 'Getting Started'"
+                  {...field}
+                  className="mt-2 border border-[#E4E4E7] bg-white rounded-md"
+                />
+              )}
+            />
+            {errors.title && (
+              <p className="text-red-500 text-xs">{errors.title.message}</p>
+            )}
+          </div>
+
+          {/* Answer Field with Auto-Write */}
+          <div>
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Answer / Text
+              </Label>
               <Button
                 variant="outline"
                 type="button"
@@ -329,239 +335,225 @@ export default function ArticleForm({
               >
                 <Image
                   src="/images/icons/ai-generate-text.svg"
-                  alt="HelpSite Logo"
+                  alt="AI Icon"
                   width={16}
                   height={16}
                 />
                 Auto-Write Article (Beta)
               </Button>
             </div>
-          </div>
-          <Controller
-            name="text"
-            control={control}
-            render={({ field }) => (
-              <FroalaEditor
-                tag="textarea"
-                config={{
-                  ...froalaConfig,
-                  events: {
-                    initialized: function (this: any) {
-                      editorRef.current = this;
-
-                      if (
-                        pendingInsertRef.current &&
-                        this.html &&
-                        typeof this.html.insert === "function"
-                      ) {
-                        this.html.insert(pendingInsertRef.current);
-                        pendingInsertRef.current = null;
-                      }
-
-                      if (
-                        article?.text &&
-                        typeof this.html?.set === "function" &&
-                        this.html.get() !== article.text
-                      ) {
-                        this.html.set(article.text);
-                      }
+            <Controller
+              name="text"
+              control={control}
+              render={({ field }) => (
+                <FroalaEditor
+                  tag="textarea"
+                  config={{
+                    ...froalaConfig,
+                    events: {
+                      initialized(this: any) {
+                        editorRef.current = this;
+                        if (
+                          pendingInsertRef.current &&
+                          this.html &&
+                          typeof this.html.insert === "function"
+                        ) {
+                          this.html.insert(pendingInsertRef.current);
+                          pendingInsertRef.current = null;
+                        }
+                        if (
+                          article?.text &&
+                          typeof this.html?.set === "function" &&
+                          this.html.get() !== article.text
+                        ) {
+                          this.html.set(article.text);
+                        }
+                      },
+                      contentChanged(this: any) {
+                        if (this?.html?.get) {
+                          const html = this.html.get();
+                          setValue("text", html);
+                          setHasUnsavedChanges(true);
+                        }
+                      },
                     },
-
-                    contentChanged: function (this: any) {
-                      if (
-                        this &&
-                        this.html &&
-                        typeof this.html.get === "function"
-                      ) {
-                        const html = this.html.get();
-                        setValue("text", html);
-                        setHasUnsavedChanges(true);
-                      }
-                    },
-                  },
-                }}
-                onModelChange={(newContent: string) => {
-                  field.onChange(newContent);
-                  setHasUnsavedChanges(true);
-                }}
-              />
+                  }}
+                  onModelChange={(newContent: string) => {
+                    field.onChange(newContent);
+                    setHasUnsavedChanges(true);
+                  }}
+                />
+              )}
+            />
+            {errors.text && (
+              <p className="text-red-500 text-xs">{errors.text.message}</p>
             )}
-          />
-          {errors.text && (
-            <p className="text-red-500 text-xs">{errors.text.message}</p>
-          )}
+          </div>
         </div>
-      </div>
 
-      <Card className="w-80 bg-[#FAFAFA] border border-[#E4E4E7] rounded-md shadow-none py-[16px]">
-        <CardContent className="space-y-4">
-          <LoadingButton
-            type="submit"
-            className="w-full bg-white text-[#18181B] rounded-md hover:bg-gray-100 hover:text-black transition-colors"
-            onClick={() => setSubmitType("continue")}
-            loading={isPending || isPendingUpdate}
-          >
-            Save & continue editing
-          </LoadingButton>
+        {/* Sidebar Card - Responsive */}
+        <Card className="w-full lg:w-80 bg-[#FAFAFA] border border-[#E4E4E7] rounded-md shadow-none py-4">
+          <CardContent className="space-y-4">
+            <LoadingButton
+              type="submit"
+              className="w-full bg-white text-[#18181B] rounded-md hover:bg-gray-100 hover:text-black transition-colors"
+              onClick={() => setSubmitType("continue")}
+              loading={isPending || isPendingUpdate}
+            >
+              Save & continue editing
+            </LoadingButton>
 
-          <LoadingButton
-            type="submit"
-            className="w-full bg-[#3B82F6] text-white rounded-md hover:bg-[#2563EB] transition-colors"
-            onClick={() => setSubmitType("done")}
-            loading={isPending || isPendingUpdate}
-          >
-            Save & Done
-          </LoadingButton>
+            <LoadingButton
+              type="submit"
+              className="w-full bg-[#3B82F6] text-white rounded-md hover:bg-[#2563EB] transition-colors"
+              onClick={() => setSubmitType("done")}
+              loading={isPending || isPendingUpdate}
+            >
+              Save & Done
+            </LoadingButton>
 
-          <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Status
-            </Label>
-            <Controller
-              name="status"
-              control={control}
-              render={({ field }) => (
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  value={field.value}
-                  className="mt-2 gap-4 flex justify-between"
-                >
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem
-                      id="status-draft"
-                      value="draft"
-                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-                    />
-                    <Label htmlFor="status-draft">Draft</Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem
-                      id="status-published"
-                      value="published"
-                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-                    />
-                    <Label htmlFor="status-published">Published</Label>
-                  </div>
-                </RadioGroup>
-              )}
-            />
-          </div>
-
-          <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Visibility
-            </Label>
-            <Controller
-              name="visibility"
-              control={control}
-              render={({ field }) => (
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  value={field.value}
-                  className="mt-2 gap-4 flex justify-between"
-                >
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem
-                      id="visibility-public"
-                      value="public_visibility"
-                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-                    />
-                    <Label htmlFor="visibility-public">Standard</Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem
-                      id="visibility-internal"
-                      value="internal_visibility"
-                      className="text-indigo-500 border-indigo-500 [&_svg]:fill-indigo-500"
-                    />
-                    <Label htmlFor="visibility-internal">Internal</Label>
-                  </div>
-                </RadioGroup>
-              )}
-            />
-          </div>
-
-          <div className="mt-2">
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Category
-            </Label>
-            <Controller
-              name="category_id"
-              control={control}
-              render={({ field: { value, onChange } }) => (
-                <CategorySelect
-                  siteId={siteId}
-                  value={value}
-                  onChange={onChange}
-                />
-              )}
-            />
-          </div>
-
-          {/* Keywords */}
-          <div className="mt-2">
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
-              Search Keywords (comma-separated)
-            </Label>
-            <Controller
-              name="keywords"
-              control={control}
-              render={({ field }) => (
-                <Textarea
-                  {...field}
-                  rows={3}
-                  className="mt-2 border border-[#E4E4E7] bg-white rounded-md"
-                  placeholder="keyword 1, keyword 2, ..."
-                />
-              )}
-            />
-          </div>
-
-          {article && (
-            <div className="space-y-4 pt-4">
-              {/* Metadata */}
-              <div className="text-[12px] leading-[16px] text-[#71717A] space-y-2">
-                <p>
-                  <span className="font-medium">Created:</span>{" "}
-                  {article.created_at_human} by{" "}
-                  <span className="text-[#71717A] font-medium">
-                    {article.created_by?.full_name}
-                  </span>
-                </p>
-                <p>
-                  <span className="font-medium">Updated:</span>{" "}
-                  {article.updated_at_human} by{" "}
-                  <span className="text-[#71717A] font-medium">
-                    {article.updated_by?.full_name}
-                  </span>
-                </p>
-              </div>
-
-              {/* Delete Button */}
-              <div className="pb-4">
-                <ConfirmDialog
-                  title="Delete Article?"
-                  description={`Are you sure you want to delete "${article.title}"? This action cannot be undone.`}
-                  confirmText="Delete"
-                  cancelText="Cancel"
-                  // @ts-ignore
-                  onConfirm={() => handleDelete(article.id)}
-                  // @ts-ignore
-                  triggerText={
-                    <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4">
-                      <Trash2 className="h-4" /> Delete Article
-                    </Button>
-                  }
-                />
-              </div>
+            {/* Status Field */}
+            <div>
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Status
+              </Label>
+              <Controller
+                name="status"
+                control={control}
+                render={({ field }) => (
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    className="mt-2 gap-4 flex justify-between"
+                  >
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem id="status-draft" value="draft" />
+                      <Label htmlFor="status-draft">Draft</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem id="status-published" value="published" />
+                      <Label htmlFor="status-published">Published</Label>
+                    </div>
+                  </RadioGroup>
+                )}
+              />
             </div>
-          )}
-        </CardContent>
-      </Card>
 
+            {/* Visibility Field */}
+            <div>
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Visibility
+              </Label>
+              <Controller
+                name="visibility"
+                control={control}
+                render={({ field }) => (
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    className="mt-2 gap-4 flex justify-between"
+                  >
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem
+                        id="visibility-public"
+                        value="public_visibility"
+                      />
+                      <Label htmlFor="visibility-public">Standard</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem
+                        id="visibility-internal"
+                        value="internal_visibility"
+                      />
+                      <Label htmlFor="visibility-internal">Internal</Label>
+                    </div>
+                  </RadioGroup>
+                )}
+              />
+            </div>
+
+            {/* Category Field */}
+            <div className="mt-2">
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Category
+              </Label>
+              <Controller
+                name="category_id"
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <CategorySelect
+                    siteId={siteId}
+                    value={value}
+                    onChange={onChange}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Keywords Field */}
+            <div className="mt-2">
+              <Label className="text-[#18181B] text-sm font-medium leading-none">
+                Search Keywords (comma-separated)
+              </Label>
+              <Controller
+                name="keywords"
+                control={control}
+                render={({ field }) => (
+                  <Textarea
+                    {...field}
+                    rows={3}
+                    className="mt-2 border border-[#E4E4E7] bg-white rounded-md"
+                    placeholder="keyword 1, keyword 2, ..."
+                  />
+                )}
+              />
+            </div>
+
+            {/* Metadata + Delete */}
+            {article && (
+              <div className="space-y-4 pt-4">
+                <div className="text-[12px] leading-[16px] text-[#71717A] space-y-2">
+                  <p>
+                    <span className="font-medium">Created:</span>{" "}
+                    {article.created_at_human} by
+                    <span className="text-[#71717A] font-medium">
+                      {" "}
+                      {article.created_by?.full_name}
+                    </span>
+                  </p>
+                  <p>
+                    <span className="font-medium">Updated:</span>{" "}
+                    {article.updated_at_human} by
+                    <span className="text-[#71717A] font-medium">
+                      {" "}
+                      {article.updated_by?.full_name}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="pb-4">
+                  <ConfirmDialog
+                    title="Delete Article?"
+                    description={`Are you sure you want to delete "${article.title}"? This action cannot be undone.`}
+                    confirmText="Delete"
+                    cancelText="Cancel"
+                    onConfirm={() => handleDelete(article.id)}
+                    triggerText={
+                      <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4">
+                        <Trash2 className="h-4" /> Delete Article
+                      </Button>
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </form>
+
+      {/* AutoWriter Modal */}
       {isAutoWriterOpen && (
         <AutoWriterModal
-          // @ts-ignore
           siteId={siteId}
           isOpen={isAutoWriterOpen}
           onClose={() => setIsAutoWriterOpen(false)}
@@ -571,6 +563,6 @@ export default function ArticleForm({
           }}
         />
       )}
-    </form>
+    </>
   );
 }

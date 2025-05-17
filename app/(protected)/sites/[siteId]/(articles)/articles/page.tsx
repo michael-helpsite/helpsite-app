@@ -110,12 +110,15 @@ export default function Page() {
                           <div className="overflow-y-auto max-h-[60vh] p-4 flex-1">
                             {siteCategories && (
                               <SidebarCard
+                                // @ts-ignore
                                 categories={siteCategories.categories}
+                                // @ts-ignore
                                 site_articles_count={siteCategories.site_articles_count}
                                 status={status}
                                 visibility={visibility}
-                                setStatus={setStatus}
+                                setStatus={setStatus} // Pass status handler to Sidebar
                                 setVisibility={setVisibility}
+                                // @ts-ignore
                                 setCategoryId={setCategoryId}
                                 siteId={siteId}
                               />
