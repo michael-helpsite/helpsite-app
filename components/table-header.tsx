@@ -16,7 +16,7 @@ const sortingOptions = [
   { id: "created_at", label: "Oldest First" },
   { id: "-created_at", label: "Newest First" },
   { id: "-updated_at", label: "Updated Recently" },
-  { id: "updated_least", label: "Updated Least Recently" },
+  { id: "updated_at", label: "Updated Least Recently" },
 ];
 
 interface TableHeaderProps {
