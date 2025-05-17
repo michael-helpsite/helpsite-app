@@ -257,7 +257,7 @@ export default function ArticlesTable({
               {...provided.droppableProps}
               className="w-full border rounded-lg shadow-sm bg-white overflow-x-auto"
             >
-              <Table className="min-w-[600px]">
+              <Table>
                 <TableBody>
                   {table.getRowModel().rows.map((row, index) => (
                     <Draggable

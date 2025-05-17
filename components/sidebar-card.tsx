@@ -49,7 +49,7 @@ export default function SidebarCard({
   siteId,
 }: SidebarCardProps) {
   return (
-    <Card className="w-72 rounded-md border border-[#E4E4E7] bg-white shadow-none h-[752px]">
+    <Card className="w-full rounded-md border border-[#E4E4E7] bg-white shadow-none h-[752px]">
       {/* Categories */}
       <CardHeader>
         <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none flex justify-between">
