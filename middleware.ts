@@ -2,7 +2,7 @@ import { withAuth } from "next-auth/middleware";
 
 export default withAuth({
   pages: {
-    signIn: "/login", // Redirects unauthorized users to login page
+    signIn: "/", // Redirects unauthorized users to login page
   },
 });
 
