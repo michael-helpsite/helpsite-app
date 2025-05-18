@@ -198,7 +198,14 @@ export function CategoriesTable({
         cell: ({ row }) => (
           <div
             className="cursor-grab"
-            style={{ marginLeft: `${row.depth * 2}rem` }}
+            style={{
+              marginLeft: `${row.depth * 2}rem`,
+              width: "40px",
+              height: "32px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <GripVertical className="w-4 h-4 text-[#18181B] ml-5" />
           </div>
