@@ -54,6 +54,7 @@ interface CategoriesTableProps {
   onAddSubcategory?: (parentId: any) => void;
   onEditCategory?: (categoryId: any) => void;
   siteId: any;
+  refetch?: any;
 }
 
 function setParentIds(categories: Category[], parentId?: string): Category[] {
@@ -71,10 +72,11 @@ export function CategoriesTable({
   onAddSubcategory,
   onEditCategory,
   siteId,
+  refetch,
 }: CategoriesTableProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [expanded, setExpanded] = useState<ExpandedState>({});
+  const [expanded, setExpanded] = useState<ExpandedState>(true);
   const [tableData, setTableData] = useState<Category[]>([]);
   const { mutate: deleteCategory } = useDeleteCategory(siteId);
   const { mutate: mutateUpdateOrder } = useUpdateCategoryOrder(siteId);
@@ -91,7 +93,7 @@ export function CategoriesTable({
             title: "Category deleted",
             description: "Category was successfully deleted.",
           });
-          queryClient.refetchQueries({ queryKey: ["categories"] });
+          refetch();
         },
         onError: (error) => {
           const { errors } = (error as any)?.response?.data || {};
@@ -174,7 +176,7 @@ export function CategoriesTable({
             title: "Reordered",
             description: "Category order updated.",
           });
-          queryClient.refetchQueries({ queryKey: ["categories"] });
+          refetch();
         },
         onError: (error) => {
           const { errors } = (error as any)?.response?.data || {};
@@ -196,7 +198,7 @@ export function CategoriesTable({
         cell: ({ row }) => (
           <div
             className="cursor-grab"
-            style={{ paddingLeft: `${row.depth * 2}rem` }}
+            style={{ marginLeft: `${row.depth * 2}rem` }}
           >
             <GripVertical className="w-4 h-4 text-[#18181B] ml-5" />
           </div>
