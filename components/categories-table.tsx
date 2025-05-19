@@ -221,7 +221,7 @@ export function CategoriesTable({
           const canExpand = row.getCanExpand();
           return (
             <div
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-2 w-full"
               style={{ paddingLeft: `${row.depth * 1.5}rem` }}
             >
               {canExpand ? (
@@ -345,36 +345,39 @@ export function CategoriesTable({
                 </TableHeader>
 
                 <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                  {table.getRowModel().rows.map((row, index) => (
-                    <Draggable
-                      key={row.id}
-                      draggableId={row.original.id.toString()}
-                      index={index}
-                    >
-                      {(provided) => (
-                        <TableRow
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className="cursor-default"
-                        >
-                          {row.getVisibleCells().map((cell) => (
-                            <TableCell
-                              key={cell.id}
-                              className="p-2 whitespace-nowrap"
-                              {...(cell.column.id === "drag"
-                                ? provided.dragHandleProps
-                                : {})}
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext(),
-                              )}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                      )}
-                    </Draggable>
-                  ))}
+                  {table.getRowModel().rows.map((row, index) => {
+                    const id = row?.original?.id;
+                    if (!id) return null;
+                    return (
+                      <Draggable
+                        draggableId={id.toString()}
+                        index={index}
+                        key={row.id}
+                      >
+                        {(provided) => (
+                          <TableRow
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className="cursor-default"
+                          >
+                            {row.getVisibleCells().map((cell) => (
+                              <TableCell
+                                key={cell.id}
+                                {...(cell.column.id === "drag"
+                                  ? provided.dragHandleProps
+                                  : {})}
+                              >
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext(),
+                                )}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        )}
+                      </Draggable>
+                    );
+                  })}
                   {provided.placeholder}
                 </TableBody>
               </Table>
