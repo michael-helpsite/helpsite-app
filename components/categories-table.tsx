@@ -238,7 +238,7 @@ export function CategoriesTable({
               ) : (
                 <div className="h-6 w-6" />
               )}
-              <span className="truncate">{getValue() as string}</span>
+              <span className="truncate flex-1">{getValue() as string}</span>
             </div>
           );
         },
