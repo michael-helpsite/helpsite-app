@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
-import { Trash2 } from "lucide-react";
+import { Trash2, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { CategorySelect } from "@/components/category-select";
 
@@ -47,6 +47,7 @@ import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
 import React from "react";
 import { useUpdateArticle } from "@/hooks/useUpdateArticle";
+import { useDuplicateArticle } from "@/hooks/useDuplicateArticle";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
@@ -198,6 +199,7 @@ export default function ArticleForm({
     siteId,
     articleId,
   );
+  const { mutate: mutateDuplicate } = useDuplicateArticle(siteId);
   const { mutate: mutateDelete } = useDeleteArticle(siteId);
 
   const handleDelete = (articleId: any) => {
@@ -212,6 +214,29 @@ export default function ArticleForm({
           queryKey: ["articles", siteId],
         });
         router.push(`/sites/${siteId}/articles`);
+      },
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description: renderErrorList(errors),
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+      },
+    });
+  };
+
+  const handleDuplicateArticle = (articleId: any) => {
+    mutateDuplicate(articleId, {
+      onSuccess: (result: any) => {
+        toast({
+          title: "Article duplicated",
+          description: "A copy has been created. You can now edit it freely.",
+        });
+
+        router.push(`/sites/${siteId}/articles/${result.id}/edit`);
       },
       onError: (error) => {
         // @ts-ignore
@@ -531,6 +556,22 @@ export default function ArticleForm({
                   </p>
                 </div>
 
+                <div>
+                  <ConfirmDialog
+                    title="Duplicate this article?"
+                    description={`We’ll create a copy of this article in the same category. You can rename it and make edits without affecting the original.`}
+                    confirmText="Duplicate Article"
+                    confirmButtonClassName="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
+                    cancelText="Cancel"
+                    onConfirm={() => handleDuplicateArticle(article.id)}
+                    triggerText={
+                      <Button variant="ghost" className="mt-2">
+                        <Copy className="h-4" /> Duplicate Article
+                      </Button>
+                    }
+                  />
+                </div>
+
                 <div className="pb-4">
                   <ConfirmDialog
                     title="Delete Article?"
@@ -539,7 +580,7 @@ export default function ArticleForm({
                     cancelText="Cancel"
                     onConfirm={() => handleDelete(article.id)}
                     triggerText={
-                      <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4">
+                      <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-1">
                         <Trash2 className="h-4" /> Delete Article
                       </Button>
                     }

@@ -17,6 +17,7 @@ interface ConfirmDialogProps {
   cancelText?: string;
   onConfirm: () => void;
   triggerText?: any;
+  confirmButtonClassName?: string;
 }
 
 export default function ConfirmDialog({
@@ -26,6 +27,7 @@ export default function ConfirmDialog({
   cancelText = "Cancel",
   onConfirm,
   triggerText = "Show Dialog",
+  confirmButtonClassName,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog>
@@ -39,7 +41,10 @@ export default function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelText}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>
+          <AlertDialogAction
+            onClick={onConfirm}
+            className={confirmButtonClassName}
+          >
             {confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>
