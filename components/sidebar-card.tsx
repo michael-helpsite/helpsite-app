@@ -6,7 +6,6 @@ import { Plus, ChevronRight } from "lucide-react";
 import {
   SidebarMenuButton,
   SidebarMenuSub,
-  SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarMenu,
 } from "@/components/ui/sidebar";
@@ -44,9 +43,10 @@ const SidebarCategoryItem = ({
   depth = 0,
 }: {
   category: Category;
-  setCategoryId: (id: string | number | null) => void;
+  setCategoryId: (id: number | null) => void;
   depth?: number;
 }) => {
+  // @ts-ignore
   const hasSubcategories = category.subcategories?.length > 0;
   const [isOpen, setIsOpen] = useState(false);
 
@@ -83,7 +83,7 @@ const SidebarCategoryItem = ({
       {hasSubcategories && (
         <CollapsibleContent>
           <SidebarMenuSub className="pl-2 border-l border-muted w-full">
-            {category.subcategories.map((sub) => (
+            {category.subcategories?.map((sub) => (
               <SidebarMenuSubItem key={sub.id} className="w-full">
                 <SidebarCategoryItem
                   category={sub}
