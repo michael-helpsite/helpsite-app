@@ -43,7 +43,7 @@ const LoginPage = () => {
   const [error, setError] = useState("");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [showOtp, setShowOtp] = useState(true);
+  const [showOtp, setShowOtp] = useState(false);
   const [otpCheck, setOtpCheck] = useState(false);
   const { data: flashData } = useFlashMessage();
 
