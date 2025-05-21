@@ -43,7 +43,7 @@ const LoginPage = () => {
   const [error, setError] = useState("");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [showOtp, setShowOtp] = useState(false);
+  const [showOtp, setShowOtp] = useState(true);
   const [otpCheck, setOtpCheck] = useState(false);
   const { data: flashData } = useFlashMessage();
 
@@ -171,7 +171,7 @@ const LoginPage = () => {
                         </p>
 
                         <FormControl>
-                          <InputOTP maxLength={6} {...field}>
+                          <InputOTP maxLength={6} autoFocus {...field}>
                             <InputOTPGroup>
                               <InputOTPSlot index={0} />
                               <InputOTPSlot index={1} />
