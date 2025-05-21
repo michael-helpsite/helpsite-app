@@ -8,20 +8,9 @@ export default function NotFound() {
   const router = useRouter();
 
   const code = 404;
-  const status = 404;
-  const title =
-    status === 403
-      ? "You do not have permission to view this page"
-      : status === 404
-        ? "Page not found"
-        : "Something went wrong";
+  const title = "Page not found";
 
-  const subtitle =
-    status === 403
-      ? "It looks like the page you’re trying to access is missing."
-      : status === 404
-        ? "We couldn’t find the page you were looking for."
-        : "We're sorry for the inconvenience.";
+  const subtitle = "We couldn’t find the page you were looking for.";
 
   const onRetry = () => {
     router.back();
