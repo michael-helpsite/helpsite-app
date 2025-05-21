@@ -174,12 +174,12 @@ export default function ArticleForm({
     videoUploadToS3: froalaS3,
     fileUploadToS3: froalaS3,
     videoResponsive: true,
-    videoAllowedProviders: [
-      'youtube',
-      'vimeo',
-      'yahoo',
-      'dailymotion',
-    ]
+    videoAllowedProviders: ["youtube", "vimeo", "yahoo", "dailymotion"],
+    videoEditButtons: [
+      "videoRemove",
+      "videoSize",
+    ],
+    videoResize: true,
   };
 
   const {
