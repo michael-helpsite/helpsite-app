@@ -60,7 +60,7 @@ const SidebarCategoryItem = ({
         <SidebarMenuButton
           tooltip={category.title}
           className="w-full flex items-center gap-2 hover:bg-transparent hover:text-inherit"
-          style={{ paddingLeft: `${depth * 16}px` }}
+          style={{ paddingLeft: `${depth * 16}px`, paddingRight: `${depth * 4}px` }}
           onClick={(e) => {
             e.stopPropagation();
             if (hasSubcategories) setIsOpen(!isOpen);
@@ -141,7 +141,7 @@ export default function SidebarCard({
           </span>
         </div>
         <div className="max-h-[320px] overflow-x-auto overflow-y-auto pr-2">
-          <div className="min-w-[400px] inline-block">
+          <div className="min-w-[200px] max-w-[230px] inline-block">
             <SidebarMenu>
               {categories.map((category) => (
                 <SidebarCategoryItem
