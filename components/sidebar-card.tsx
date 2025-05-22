@@ -141,7 +141,7 @@ export default function SidebarCard({
           </span>
         </div>
         <div className="max-h-[320px] overflow-x-auto overflow-y-auto pr-2">
-          <div className="min-w-[200px] inline-block">
+          <div className="min-w-[230px] inline-block">
             <SidebarMenu>
               {categories.map((category) => (
                 <SidebarCategoryItem
