@@ -194,6 +194,7 @@ export default function ArticlesTable({
                 <a
                   href={`${row.public_url}`}
                   className="flex items-center gap-2 px-2 text-sm rounded-full bg-white border"
+                  target="_blank"
                 >
                   View <ExternalLink className="w-4 h-4" />
                 </a>
