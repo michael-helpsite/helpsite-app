@@ -309,12 +309,20 @@ export default function ArticlesTable({
                   }
                 />
                 {row.status === "published" && (
-                  <DropdownMenuItem
-                    onClick={() => handleUnpublish(row.id, row.title)}
-                  >
-                    <FileMinus className="mr-2 h-4 w-4" />
-                    Unpublish
-                  </DropdownMenuItem>
+                  <ConfirmDialog
+                    title="Unpublish Article?"
+                    description={`Unpublishing this article will immediately remove it from your live site and change its status to Draft. Are you sure you want to go ahead?`}
+                    confirmText="Unpublish"
+                    cancelText="Cancel"
+                    onConfirm={() => handleUnpublish(row.id, row.title)}
+                    confirmButtonClassName="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
+                    triggerText={
+                      <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <FileMinus className="mr-2 h-4 w-4" />
+                        Unpublish
+                      </DropdownMenuItem>
+                    }
+                  />
                 )}
                 <DropdownMenuSeparator />
                 <ConfirmDialog
