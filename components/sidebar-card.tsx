@@ -136,7 +136,7 @@ export default function SidebarCard({
           >
             All Articles
           </span>
-          <span className="text-[12px] leading-[16px] font-medium text-[#3F3F46]">
+          <span className="text-[12px] leading-[16px] font-medium text-[#3F3F46] mr-2">
             {site_articles_count}
           </span>
         </div>
