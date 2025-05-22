@@ -17,32 +17,14 @@ import { Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { CategorySelect } from "@/components/category-select";
 
-import "froala-editor/css/froala_style.min.css";
-import "froala-editor/css/froala_editor.pkgd.min.css";
-import "froala-editor/js/plugins/align.min.js";
-import "froala-editor/js/plugins/code_view.min.js";
-import "froala-editor/js/plugins/colors.min.js";
-import "froala-editor/js/plugins/file.min.js";
-import "froala-editor/js/plugins/font_family.min.js";
-import "froala-editor/js/plugins/font_size.min.js";
-import "froala-editor/js/plugins/fullscreen.min.js";
-import "froala-editor/js/plugins/image.min.js";
-import "froala-editor/js/plugins/link.min.js";
-import "froala-editor/js/plugins/lists.min.js";
-import "froala-editor/js/plugins/paragraph_format.min.js";
-import "froala-editor/js/plugins/paragraph_style.min.js";
-import "froala-editor/js/plugins/table.min.js";
-import "froala-editor/js/plugins/video.min.js";
-import "froala-editor/js/plugins/word_paste.min.js";
-import "froala-editor/js/plugins/draggable.min.js";
-import "froala-editor/js/plugins/entities.min.js";
-import "froala-editor/js/plugins/inline_style.min.js";
-import "froala-editor/js/plugins/line_breaker.min.js";
-import "froala-editor/js/plugins/print.min.js";
-import "froala-editor/js/plugins/quote.min.js";
-import "froala-editor/js/plugins/url.min.js";
-import "froala-editor/js/plugins/align.min.js";
-import FroalaEditor from "react-froala-wysiwyg";
+import dynamic from "next/dynamic";
+
+const TextEditor = dynamic(
+  () => import("@/components/articles/froala-editor"),
+  {
+    ssr: false,
+  },
+);
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
 import React from "react";
@@ -89,98 +71,6 @@ export default function ArticleForm({
 
   useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
-
-  const froalaS3 = {
-    region: "s3",
-    bucket: s3UploadSignature.bucket,
-    keyStart: s3UploadSignature.key_start,
-    params: {
-      acl: s3UploadSignature.acl,
-      AWSAccessKeyId: s3UploadSignature.access_key,
-      policy: s3UploadSignature.policy,
-      signature: s3UploadSignature.signature,
-    },
-  };
-
-  const froalaConfig = {
-    key: froala_key,
-    attribution: false,
-    placeholderText: "Your answer or article text goes here...",
-    heightMin: 380,
-    charCounterMax: 5000,
-    toolbarButtons: {
-      moreText: {
-        buttons: [
-          "paragraphFormat", // enables heading dropdown
-          "bold",
-          "italic",
-          "strikeThrough",
-          "subscript",
-          "superscript",
-          "textColor",
-          "backgroundColor",
-          "clearFormatting",
-          "alignLeft",
-          "alignCenter",
-          "formatOLSimple",
-          "alignRight",
-          "alignJustify",
-          "quote",
-        ],
-        buttonsVisible: 3,
-      },
-      moreParagraph: {
-        buttons: [
-          "formatOL",
-          "formatUL",
-          "quote",
-          "alignLeft",
-          "alignCenter",
-          "alignRight",
-          "alignJustify",
-          "outdent",
-          "indent",
-        ],
-        buttonsVisible: 3,
-      },
-      moreRich: {
-        buttons: [
-          "insertLink",
-          "insertImage",
-          "insertVideo",
-          "insertTable",
-          "insertFile",
-          "insertHR",
-        ],
-        buttonsVisible: 6,
-      },
-      moreMisc: {
-        buttons: ["fullscreen", "print", "html"],
-        align: "right",
-        buttonsVisible: 3,
-      },
-    },
-    // ✅ This part is critical to enable headings
-    paragraphFormat: {
-      N: "Normal",
-      H1: "Heading 1",
-      H2: "Heading 2",
-      H3: "Heading 3",
-      H4: "Heading 4",
-      BLOCKQUOTE: "Quote",
-      PRE: "Code",
-    },
-    imageUploadToS3: froalaS3,
-    videoUploadToS3: froalaS3,
-    fileUploadToS3: froalaS3,
-    videoResponsive: true,
-    videoAllowedProviders: ["youtube", "vimeo", "yahoo", "dailymotion"],
-    videoEditButtons: [
-      "videoRemove",
-      "videoSize",
-    ],
-    videoResize: true,
-  };
 
   const {
     control,
@@ -297,6 +187,100 @@ export default function ArticleForm({
     }
   };
 
+  if (!s3UploadSignature) {
+    console.error("Missing s3UploadSignature");
+    return null; // or show a loading spinner or fallback UI
+  }
+
+  const froalaS3 = {
+    region: "s3",
+    bucket: s3UploadSignature.bucket,
+    keyStart: s3UploadSignature.key_start,
+    params: {
+      acl: s3UploadSignature.acl,
+      AWSAccessKeyId: s3UploadSignature.access_key,
+      policy: s3UploadSignature.policy,
+      signature: s3UploadSignature.signature,
+    },
+  };
+
+  const froalaConfig = {
+    key: froala_key,
+    attribution: false,
+    placeholderText: "Your answer or article text goes here...",
+    heightMin: 380,
+    charCounterMax: 5000,
+    toolbarButtons: {
+      moreText: {
+        buttons: [
+          "paragraphFormat", // enables heading dropdown
+          "bold",
+          "italic",
+          "strikeThrough",
+          "subscript",
+          "superscript",
+          "textColor",
+          "backgroundColor",
+          "clearFormatting",
+          "alignLeft",
+          "alignCenter",
+          "formatOLSimple",
+          "alignRight",
+          "alignJustify",
+          "quote",
+        ],
+        buttonsVisible: 3,
+      },
+      moreParagraph: {
+        buttons: [
+          "formatOL",
+          "formatUL",
+          "quote",
+          "alignLeft",
+          "alignCenter",
+          "alignRight",
+          "alignJustify",
+          "outdent",
+          "indent",
+        ],
+        buttonsVisible: 3,
+      },
+      moreRich: {
+        buttons: [
+          "insertLink",
+          "insertImage",
+          "insertVideo",
+          "insertTable",
+          "insertFile",
+          "insertHR",
+        ],
+        buttonsVisible: 6,
+      },
+      moreMisc: {
+        buttons: ["fullscreen", "print", "html"],
+        align: "right",
+        buttonsVisible: 3,
+      },
+    },
+    // ✅ This part is critical to enable headings
+    paragraphFormat: {
+      N: "Normal",
+      H1: "Heading 1",
+      H2: "Heading 2",
+      H3: "Heading 3",
+      H4: "Heading 4",
+      BLOCKQUOTE: "Quote",
+      PRE: "Code",
+    },
+    imageUploadToS3: froalaS3,
+    videoUploadToS3: froalaS3,
+    fileUploadToS3: froalaS3,
+    videoResponsive: true,
+    videoAllowedProviders: ["youtube", "vimeo", "yahoo", "dailymotion"],
+    videoEditButtons: ["videoRemove", "videoSize"],
+    videoResize: true,
+  };
+
   // @ts-ignore
   return (
     <>
@@ -352,43 +336,44 @@ export default function ArticleForm({
               name="text"
               control={control}
               render={({ field }) => (
-                <FroalaEditor
-                  tag="textarea"
-                  config={{
-                    ...froalaConfig,
-                    events: {
-                      initialized(this: any) {
-                        editorRef.current = this;
-                        if (
-                          pendingInsertRef.current &&
-                          this.html &&
-                          typeof this.html.insert === "function"
-                        ) {
-                          this.html.insert(pendingInsertRef.current);
-                          pendingInsertRef.current = null;
-                        }
-                        if (
-                          article?.text &&
-                          typeof this.html?.set === "function" &&
-                          this.html.get() !== article.text
-                        ) {
-                          this.html.set(article.text);
-                        }
+                <>
+                  <TextEditor
+                    config={{
+                      ...froalaConfig,
+                      events: {
+                        initialized(this: any) {
+                          editorRef.current = this;
+                          if (
+                            pendingInsertRef.current &&
+                            this.html &&
+                            typeof this.html.insert === "function"
+                          ) {
+                            this.html.insert(pendingInsertRef.current);
+                            pendingInsertRef.current = null;
+                          }
+                          if (
+                            article?.text &&
+                            typeof this.html?.set === "function" &&
+                            this.html.get() !== article.text
+                          ) {
+                            this.html.set(article.text);
+                          }
+                        },
+                        contentChanged(this: any) {
+                          if (this?.html?.get) {
+                            const html = this.html.get();
+                            setValue("text", html);
+                            setHasUnsavedChanges(true);
+                          }
+                        },
                       },
-                      contentChanged(this: any) {
-                        if (this?.html?.get) {
-                          const html = this.html.get();
-                          setValue("text", html);
-                          setHasUnsavedChanges(true);
-                        }
-                      },
-                    },
-                  }}
-                  onModelChange={(newContent: string) => {
-                    field.onChange(newContent);
-                    setHasUnsavedChanges(true);
-                  }}
-                />
+                    }}
+                    onModelChange={(newContent: string) => {
+                      field.onChange(newContent);
+                      setHasUnsavedChanges(true);
+                    }}
+                  />
+                </>
               )}
             />
             {errors.text && (
