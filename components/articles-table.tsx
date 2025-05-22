@@ -16,7 +16,18 @@ import {
   Pencil,
   Earth,
   Lock,
+  MoreVertical,
+  Share2,
+  Copy,
+  FileMinus,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ConfirmDialog from "@/components/confirm-dialog";
@@ -32,6 +43,9 @@ import { renderErrorList } from "@/lib/formatter";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useUpdateArticleOrder } from "@/hooks/articles/useUpdateArticleOrder";
+import { useDuplicateArticle } from "@/hooks/useDuplicateArticle";
+import { useUnpublishArticle } from "@/hooks/useUnpublishArticle";
+import { useRouter } from "next/navigation";
 
 interface Article {
   id: number;
@@ -53,10 +67,13 @@ export default function ArticlesTable({
   siteId,
 }: ArticlesTableProps) {
   const { toast } = useToast();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [tableData, setTableData] = useState(articles);
   const { mutate: mutateDelete } = useDeleteArticle(siteId);
   const { mutate: mutateUpdateOrder } = useUpdateArticleOrder(siteId);
+  const { mutate: mutateDuplicate } = useDuplicateArticle(siteId);
+  const { mutate: mutateUnpublish } = useUnpublishArticle(siteId);
 
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
@@ -111,6 +128,58 @@ export default function ArticlesTable({
         queryClient.refetchQueries({
           queryKey: ["articles"],
         });
+      },
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description: renderErrorList(errors),
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+      },
+    });
+  };
+
+  const handleEdit = (articleId: number) => {
+    router.push(`/sites/${siteId}/articles/${articleId}/edit`);
+  };
+
+  const handleUnpublish = (articleId: any, title: string) => {
+    mutateUnpublish(articleId, {
+      onSuccess: () => {
+        toast({
+          title: "Article unpublished",
+          description: `${title} is now in draft status`,
+        });
+
+        queryClient.refetchQueries({
+          queryKey: ["articles"],
+        });
+      },
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description: renderErrorList(errors),
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+      },
+    });
+  };
+
+  const handleDuplicateArticle = (articleId: number) => {
+    mutateDuplicate(articleId, {
+      onSuccess: (result: any) => {
+        toast({
+          title: "Article duplicated",
+          description: "A copy has been created. You can now edit it freely.",
+        });
+
+        router.push(`/sites/${siteId}/articles/${result.id}/edit`);
       },
       onError: (error) => {
         // @ts-ignore
@@ -214,22 +283,58 @@ export default function ArticlesTable({
         const row = info.row.original;
         return (
           <div className="text-right">
-            <ConfirmDialog
-              title="Delete Article?"
-              description={`Are you sure you want to delete "${row.title}"? This action cannot be undone.`}
-              confirmText="Delete"
-              cancelText="Cancel"
-              onConfirm={() => handleDelete(row.id)}
-              // @ts-ignore
-              triggerText={
-                <Button
-                  size="icon"
-                  className="bg-[#DC2626] text-white hover:bg-red-700 shadow-none drop-shadow-none"
-                >
-                  <Trash2 className="h-4" />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                  <MoreVertical className="h-4 w-4" />
                 </Button>
-              }
-            />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => handleEdit(row.id)}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Edit
+                </DropdownMenuItem>
+                <ConfirmDialog
+                  title="Duplicate this article?"
+                  description={`We’ll create a copy of this article in the same category. You can rename it and make edits without affecting the original.`}
+                  confirmText="Duplicate Article"
+                  confirmButtonClassName="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
+                  cancelText="Cancel"
+                  onConfirm={() => handleDuplicateArticle(row.id)}
+                  triggerText={
+                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                      <Copy className="mr-2 h-4 w-4" />
+                      Duplicate
+                    </DropdownMenuItem>
+                  }
+                />
+                {row.status === "published" && (
+                  <DropdownMenuItem
+                    onClick={() => handleUnpublish(row.id, row.title)}
+                  >
+                    <FileMinus className="mr-2 h-4 w-4" />
+                    Unpublish
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <ConfirmDialog
+                  title="Delete Article?"
+                  description={`Are you sure you want to delete "${row.title}"? This action cannot be undone.`}
+                  confirmText="Delete"
+                  cancelText="Cancel"
+                  onConfirm={() => handleDelete(row.id)}
+                  triggerText={
+                    <DropdownMenuItem
+                      className="text-red-600 focus:text-red-600"
+                      onSelect={(e) => e.preventDefault()}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Delete
+                    </DropdownMenuItem>
+                  }
+                />
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         );
       },
