@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
-import { Trash2 } from "lucide-react";
+import { ExternalLink, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { CategorySelect } from "@/components/category-select";
 
@@ -292,8 +292,17 @@ export default function ArticleForm({
         <div className="flex-1 space-y-6">
           {/* Title Field */}
           <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
+            <Label className="text-[#18181B] text-sm font-medium leading-none flex items-center gap-4">
               Article Title
+              {article?.status === "published" && (
+                <a
+                  href={`${article?.public_url}`}
+                  className="flex items-center gap-2 px-2 text-sm"
+                  target="_blank"
+                >
+                  View <ExternalLink className="w-4 h-4" />
+                </a>
+              )}
             </Label>
             <Controller
               name="title"
