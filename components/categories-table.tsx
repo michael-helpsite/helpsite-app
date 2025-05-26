@@ -45,6 +45,7 @@ interface Category {
   title: string;
   articles_count: number;
   subcategories_count: number;
+  parentId?: string;
   subcategories?: Category[];
 }
 
@@ -53,6 +54,17 @@ interface CategoriesTableProps {
   onAddSubcategory?: (parentId: any) => void;
   onEditCategory?: (categoryId: any) => void;
   siteId: any;
+  refetch?: any;
+}
+
+function setParentIds(categories: Category[], parentId?: string): Category[] {
+  return categories.map((category) => ({
+    ...category,
+    parentId,
+    subcategories: category.subcategories
+      ? setParentIds(category.subcategories, category.id)
+      : [],
+  }));
 }
 
 export function CategoriesTable({
@@ -60,13 +72,18 @@ export function CategoriesTable({
   onAddSubcategory,
   onEditCategory,
   siteId,
+  refetch,
 }: CategoriesTableProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [expanded, setExpanded] = useState<ExpandedState>({});
-  const [tableData, setTableData] = useState(categories);
+  const [expanded, setExpanded] = useState<ExpandedState>(true);
+  const [tableData, setTableData] = useState<Category[]>([]);
   const { mutate: deleteCategory } = useDeleteCategory(siteId);
   const { mutate: mutateUpdateOrder } = useUpdateCategoryOrder(siteId);
+
+  useEffect(() => {
+    setTableData(setParentIds(categories));
+  }, [categories]);
 
   const handleDeleteCategory = useCallback(
     (id: string) => {
@@ -76,11 +93,10 @@ export function CategoriesTable({
             title: "Category deleted",
             description: "Category was successfully deleted.",
           });
-          queryClient.refetchQueries({ queryKey: ["categories"] });
+          refetch();
         },
         onError: (error) => {
-          // @ts-ignore
-          const { errors } = error?.response?.data;
+          const { errors } = (error as any)?.response?.data || {};
           toast({
             title: "Something went wrong",
             description: renderErrorList(errors),
@@ -97,11 +113,9 @@ export function CategoriesTable({
     if (!result.destination) return;
 
     const flatRows = table.getRowModel().rows;
-
     const fromRow = flatRows[result.source.index];
     const toRow = flatRows[result.destination.index];
 
-    // ✅ Prevent dragging between different depth levels (e.g. top-level to subcategory)
     if (fromRow.depth !== toRow.depth) {
       toast({
         title: "Invalid move",
@@ -111,36 +125,65 @@ export function CategoriesTable({
       return;
     }
 
-    const newTableData = [...tableData];
-    //const topLevelOnly = newTableData.filter((cat) => !cat.subcategories); // top-level only
+    const parentId = fromRow.original.parentId || null;
 
-    // 📦 Reorder logic only for top-level categories
-    const [movedItem] = newTableData.splice(result.source.index, 1);
-    newTableData.splice(result.destination.index, 0, movedItem);
+    const getSiblings = (data: Category[], pid: string | null): Category[] => {
+      if (!pid) return [...data];
+      const parent = data.find((cat) => cat.id === pid);
+      return parent?.subcategories ? [...parent.subcategories] : [];
+    };
 
-    setTableData(newTableData);
+    const updateSiblings = (
+      data: Category[],
+      pid: string | null,
+      updated: Category[],
+    ): Category[] => {
+      if (!pid) return updated;
+      return data.map((cat) =>
+        cat.id === pid
+          ? { ...cat, subcategories: updated }
+          : {
+              ...cat,
+              subcategories: updateSiblings(
+                cat.subcategories || [],
+                pid,
+                updated,
+              ),
+            },
+      );
+    };
+
+    const siblings = getSiblings(tableData, parentId);
+    const fromIndex = siblings.findIndex(
+      (cat) => cat.id === fromRow.original.id,
+    );
+    const toIndex = siblings.findIndex((cat) => cat.id === toRow.original.id);
+
+    const [moved] = siblings.splice(fromIndex, 1);
+    siblings.splice(toIndex, 0, moved);
+
+    const updated = updateSiblings(tableData, parentId, siblings);
+    setTableData(updated);
 
     mutateUpdateOrder(
       {
         categoryId: result.draggableId,
-        row_order_position: result.destination.index,
+        row_order_position: toIndex,
       },
       {
         onSuccess: () => {
           toast({
-            title: "Category reordered",
-            description: "The category order has been updated.",
+            title: "Reordered",
+            description: "Category order updated.",
           });
-          queryClient.refetchQueries({ queryKey: ["categories"] });
+          refetch();
         },
         onError: (error) => {
-          // @ts-ignore
-          const { errors } = error?.response?.data;
+          const { errors } = (error as any)?.response?.data || {};
           toast({
             title: "Something went wrong",
             description: renderErrorList(errors),
             variant: "destructive",
-            action: <ToastAction altText="Try again">Try again</ToastAction>,
           });
         },
       },
@@ -156,11 +199,12 @@ export function CategoriesTable({
           <div
             className="cursor-grab"
             style={{
-              // Since rows are flattened by default,
-              // we can use the row.depth property
-              // and paddingLeft to visually indicate the depth
-              // of the row
-              paddingLeft: `${row.depth * 2}rem`,
+              marginLeft: `${row.depth * 2}rem`,
+              width: "40px",
+              height: "32px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
             <GripVertical className="w-4 h-4 text-[#18181B] ml-5" />
@@ -175,41 +219,26 @@ export function CategoriesTable({
         cell: ({ row, getValue }) => {
           const isExpanded = row.getIsExpanded();
           const canExpand = row.getCanExpand();
-
           return (
             <div
-              className="flex items-center space-x-2"
-              style={{
-                // Since rows are flattened by default,
-                // we can use the row.depth property
-                // and paddingLeft to visually indicate the depth
-                // of the row
-                paddingLeft: `${row.depth * 1}rem`,
-              }}
+              className="flex items-center space-x-2 w-full"
+              style={{ paddingLeft: `${row.depth * 1.5}rem` }}
             >
-              <div
-                className="flex items-center justify-center"
-                style={{
-                  paddingLeft: `${row.depth * 1.5}rem`,
-                  width: "1.5rem",
-                }}
-              >
-                {canExpand ? (
-                  <button
-                    onClick={row.getToggleExpandedHandler()}
-                    className="h-6 w-6 flex items-center justify-center"
-                  >
-                    {isExpanded ? (
-                      <ChevronDown className="h-4 w-4" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4" />
-                    )}
-                  </button>
-                ) : (
-                  <div className="h-6 w-6" />
-                )}
-              </div>
-              <span className="truncate">{getValue() as string}</span>
+              {canExpand ? (
+                <button
+                  onClick={row.getToggleExpandedHandler()}
+                  className="h-6 w-6 flex items-center justify-center"
+                >
+                  {isExpanded ? (
+                    <ChevronDown className="h-4 w-4" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4" />
+                  )}
+                </button>
+              ) : (
+                <div className="h-6 w-6" />
+              )}
+              <span className="truncate flex-1">{getValue() as string}</span>
             </div>
           );
         },
@@ -287,10 +316,6 @@ export function CategoriesTable({
     getExpandedRowModel: getExpandedRowModel(),
   });
 
-  useEffect(() => {
-    setTableData(categories);
-  }, [categories]);
-
   return (
     <div className="w-full border rounded-md overflow-hidden">
       <div className="w-full overflow-x-auto">
@@ -320,12 +345,14 @@ export function CategoriesTable({
                 </TableHeader>
 
                 <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                  {table.getRowModel().rows.map((row, index) =>
-                    row.original?.id && row.depth === 0 ? (
+                  {table.getRowModel().rows.map((row, index) => {
+                    const id = row?.original?.id;
+                    if (!id) return null;
+                    return (
                       <Draggable
-                        key={row.id}
-                        draggableId={row.original.id.toString()}
+                        draggableId={id.toString()}
                         index={index}
+                        key={row.id}
                       >
                         {(provided) => (
                           <TableRow
@@ -336,7 +363,6 @@ export function CategoriesTable({
                             {row.getVisibleCells().map((cell) => (
                               <TableCell
                                 key={cell.id}
-                                className="p-2 whitespace-nowrap"
                                 {...(cell.column.id === "drag"
                                   ? provided.dragHandleProps
                                   : {})}
@@ -350,22 +376,8 @@ export function CategoriesTable({
                           </TableRow>
                         )}
                       </Draggable>
-                    ) : (
-                      <TableRow key={row.id} className="cursor-default">
-                        {row.getVisibleCells().map((cell) => (
-                          <TableCell
-                            key={cell.id}
-                            className="p-2 whitespace-nowrap"
-                          >
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext(),
-                            )}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ),
-                  )}
+                    );
+                  })}
                   {provided.placeholder}
                 </TableBody>
               </Table>

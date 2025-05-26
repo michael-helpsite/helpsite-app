@@ -4,10 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, ChevronRight } from "lucide-react";
 import {
-  SidebarMenuItem,
   SidebarMenuButton,
   SidebarMenuSub,
-  SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarMenu,
 } from "@/components/ui/sidebar";
@@ -19,6 +17,7 @@ import {
 } from "@/components/ui/collapsible";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 interface Category {
   id: number;
@@ -38,6 +37,68 @@ interface SidebarCardProps {
   siteId: any;
 }
 
+const SidebarCategoryItem = ({
+  category,
+  setCategoryId,
+  depth = 0,
+}: {
+  category: Category;
+  setCategoryId: (id: number | null) => void;
+  depth?: number;
+}) => {
+  // @ts-ignore
+  const hasSubcategories = category.subcategories?.length > 0;
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Collapsible
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      className="group/collapsible w-full"
+    >
+      <CollapsibleTrigger asChild className="w-full">
+        <SidebarMenuButton
+          tooltip={category.title}
+          className="w-full flex items-center gap-2 hover:bg-transparent hover:text-inherit"
+          style={{ paddingLeft: `${depth * 16}px`, paddingRight: `${depth * 4}px` }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (hasSubcategories) setIsOpen(!isOpen);
+            setCategoryId(category.id);
+          }}
+        >
+          {hasSubcategories && (
+            <ChevronRight
+              className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+              style={{ transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}
+            />
+          )}
+          <span className="truncate">{category.title}</span>
+          <span className="ml-auto text-[12px] leading-[16px] font-medium text-[#3F3F46]">
+            {category.articles_count}
+          </span>
+        </SidebarMenuButton>
+      </CollapsibleTrigger>
+
+      {hasSubcategories && (
+        <CollapsibleContent>
+          <SidebarMenuSub className="pl-2 border-l border-muted w-full">
+            {category.subcategories?.map((sub) => (
+              <SidebarMenuSubItem key={sub.id} className="w-full">
+                <SidebarCategoryItem
+                  category={sub}
+                  setCategoryId={setCategoryId}
+                  depth={depth + 1}
+                />
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      )}
+    </Collapsible>
+  );
+};
+
 export default function SidebarCard({
   categories = [],
   site_articles_count = 0,
@@ -49,7 +110,7 @@ export default function SidebarCard({
   siteId,
 }: SidebarCardProps) {
   return (
-    <Card className="w-72 rounded-md border border-[#E4E4E7] bg-white shadow-none h-[752px]">
+    <Card className="w-full rounded-md border border-[#E4E4E7] bg-white shadow-none h-[752px]">
       {/* Categories */}
       <CardHeader>
         <CardTitle className="overflow-hidden text-[#18181B] text-sm font-medium leading-none flex justify-between">
@@ -75,66 +136,22 @@ export default function SidebarCard({
           >
             All Articles
           </span>
-          <span className="text-[12px] leading-[16px] font-medium text-[#3F3F46]">
+          <span className="text-[12px] leading-[16px] font-medium text-[#3F3F46] mr-2">
             {site_articles_count}
           </span>
         </div>
-        <div className="max-h-[320px] overflow-y-auto pr-2">
-          <SidebarMenu>
-            {categories.map((category: Category) => (
-              <SidebarMenuItem key={category.id}>
-                {category.subcategories && category.subcategories.length > 0 ? (
-                  <Collapsible className="group/collapsible">
-                    <CollapsibleTrigger asChild>
-                      <SidebarMenuButton
-                        tooltip={category.title}
-                        className="p-0 hover:bg-transparent hover:text-inherit"
-                        onClick={() => setCategoryId(category.id)}
-                      >
-                        <ChevronRight className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                        <span>{category.title}</span>
-                        <span className="ml-auto text-[12px] leading-[16px] font-medium text-[#3F3F46]">
-                          {category.articles_count}
-                        </span>
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        {category.subcategories.map((subcategory) => (
-                          <SidebarMenuSubItem key={subcategory.id}>
-                            <SidebarMenuSubButton
-                              asChild
-                              onClick={() => setCategoryId(subcategory.id)}
-                              className="hover:bg-transparent hover:text-inherit"
-                            >
-                              <a href="#">
-                                <span>{subcategory.title}</span>
-                                <span className="ml-auto text-[12px] leading-[16px] font-medium text-[#3F3F46]">
-                                  {subcategory.articles_count}
-                                </span>
-                              </a>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        ))}
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </Collapsible>
-                ) : (
-                  <SidebarMenuButton
-                    tooltip={category.title}
-                    className="p-0 hover:bg-transparent hover:text-inherit"
-                    onClick={() => setCategoryId(category.id)}
-                  >
-                    <span>{category.title}</span>
-                    <span className="ml-auto text-[12px] leading-[16px] font-medium text-[#3F3F46]">
-                      {category.articles_count}
-                    </span>
-                  </SidebarMenuButton>
-                )}
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
+        <div className="max-h-[320px] overflow-x-auto overflow-y-auto pr-2">
+          <div className="min-w-[230px] inline-block">
+            <SidebarMenu>
+              {categories.map((category) => (
+                <SidebarCategoryItem
+                  key={category.id}
+                  category={category}
+                  setCategoryId={setCategoryId}
+                />
+              ))}
+            </SidebarMenu>
+          </div>
         </div>
 
         <Link href={`/sites/${siteId}/categories`} passHref>

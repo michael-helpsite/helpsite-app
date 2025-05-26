@@ -16,6 +16,8 @@ export default function CategoriesPage() {
     data: categories,
     isLoading,
     error,
+    refetch,
+    isFetching
   } = useCategories(siteId as string);
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -27,7 +29,7 @@ export default function CategoriesPage() {
   const { data: editCategoryData, isLoading: isLoadingCategory } =
     useGetCategory(siteId, editCategoryId);
 
-  if (isLoading) {
+  if (isLoading || isFetching) {
     return (
       <div className="flex items-center justify-center">
         <Loader2 className="animate-spin h-6 w-6 text-muted-foreground" />
@@ -97,6 +99,7 @@ export default function CategoriesPage() {
             siteId={siteId}
             onAddSubcategory={handleAddSubcategory}
             onEditCategory={handleEditCategory}
+            refetch={refetch}
           />
         </div>
       )}

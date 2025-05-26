@@ -8,5 +8,8 @@ export function useCategories(siteId: string | string[]) {
       const { data } = await api.get(`/api/v2/sites/${siteId}/categories`);
       return data;
     },
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 }

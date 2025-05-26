@@ -194,6 +194,7 @@ export default function ArticlesTable({
                 <a
                   href={`${row.public_url}`}
                   className="flex items-center gap-2 px-2 text-sm rounded-full bg-white border"
+                  target="_blank"
                 >
                   View <ExternalLink className="w-4 h-4" />
                 </a>
@@ -257,7 +258,7 @@ export default function ArticlesTable({
               {...provided.droppableProps}
               className="w-full border rounded-lg shadow-sm bg-white overflow-x-auto"
             >
-              <Table className="min-w-[600px]">
+              <Table>
                 <TableBody>
                   {table.getRowModel().rows.map((row, index) => (
                     <Draggable

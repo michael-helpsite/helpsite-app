@@ -10,7 +10,9 @@ export function useEditorCredentials(siteId: unknown, enabled: boolean) {
   return useQuery({
     queryKey: ["editor-credentials", siteId],
     queryFn: () => fetchEditorCredentials(siteId),
-    staleTime: 86_400_000, // Cache for 1 day
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
     enabled: enabled,
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
 import { AxiosError } from "axios";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 
 type FullPageErrorProps = {
@@ -10,12 +10,8 @@ type FullPageErrorProps = {
   onRetry?: () => void;
 };
 
-export function ErrorMessage({
-  error,
-  resource = "data",
-  onRetry,
-}: FullPageErrorProps) {
-  let message = `Something went wrong while loading ${resource}.`;
+export function ErrorMessage({ error, onRetry }: FullPageErrorProps) {
+  let status: number | undefined;
 
   if (
     error &&
@@ -24,31 +20,52 @@ export function ErrorMessage({
     error.name === "AxiosError"
   ) {
     const axiosError = error as AxiosError;
-    const status = axiosError.response?.status;
-
-    if (status === 404) {
-      message = `No ${resource} found.`;
-    } else if (status === 401 || status === 403) {
-      message = `You're not authorized to access this ${resource}.`;
-    } else if (status === 500) {
-      message = `Server error occurred while loading ${resource}.`;
-    }
+    status = axiosError?.response?.status;
   }
 
-  if (process.env.NODE_ENV === "development") {
-    console.error(`Error loading ${resource}:`, error);
-  }
+  const title =
+    status === 403
+      ? "You do not have permission to view this page"
+      : status === 404
+        ? "Page not found"
+        : "Something went wrong";
+
+  const subtitle =
+    status === 403
+      ? "It looks like the page you’re trying to access is missing."
+      : status === 404
+        ? "We couldn’t find the page you were looking for."
+        : "We're sorry for the inconvenience.";
+
+  const code = status ?? "Unknown";
 
   return (
-    <div className="flex h-screen w-full flex-col items-center justify-center bg-muted px-6 text-center">
-      <AlertTriangle className="mb-4 h-12 w-12 text-destructive" />
-      <h1 className="mb-2 text-2xl font-bold">Oops! Something went wrong</h1>
-      <p className="mb-6 text-muted-foreground">{message}</p>
-      {onRetry && (
-        <Button variant="default" onClick={onRetry}>
-          Retry
+    <main className="min-h-screen container mx-auto px-8 flex flex-1 flex-col lg:flex-row items-center justify-between py-12 gap-8">
+      <div className="flex flex-col items-start text-left max-w-xl space-y-4">
+        <h1 className="text-[48px] leading-[48px] font-medium text-[color:var(--HelpSite-foreground,#18181B)] mb-3">
+          {title}
+        </h1>
+        <p className="text-[24px] leading-[32px] font-normal text-[color:var(--HelpSite-foreground,#18181B)] mb-3">
+          {subtitle}
+        </p>
+        <p className="text-base leading-none font-normal text-[color:var(--HelpSite-foreground,#18181B)] pb-6">
+          Error {code}
+        </p>
+        <Button onClick={onRetry} className="mt-4">
+          Try Again
         </Button>
-      )}
-    </div>
+      </div>
+
+      <div className="flex justify-center items-center">
+        <Image
+          src="/images/sections/error-cat.png"
+          alt="Cat"
+          width={480}
+          height={480}
+          className="max-w-full h-auto aspect-square object-contain"
+          priority
+        />
+      </div>
+    </main>
   );
 }
