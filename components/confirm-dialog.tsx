@@ -35,9 +35,10 @@ export default function ConfirmDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-[15px]">
-            {description}
-          </AlertDialogDescription>
+          <AlertDialogDescription
+            className="text-[15px]"
+            dangerouslySetInnerHTML={{ __html: description }}
+          />
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelText}</AlertDialogCancel>
