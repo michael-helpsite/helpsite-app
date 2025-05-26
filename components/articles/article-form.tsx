@@ -13,41 +13,22 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
-import { Trash2, Copy } from "lucide-react";
+import { ExternalLink, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { CategorySelect } from "@/components/category-select";
 
-import "froala-editor/css/froala_style.min.css";
-import "froala-editor/css/froala_editor.pkgd.min.css";
-import "froala-editor/js/plugins/align.min.js";
-import "froala-editor/js/plugins/code_view.min.js";
-import "froala-editor/js/plugins/colors.min.js";
-import "froala-editor/js/plugins/file.min.js";
-import "froala-editor/js/plugins/font_family.min.js";
-import "froala-editor/js/plugins/font_size.min.js";
-import "froala-editor/js/plugins/fullscreen.min.js";
-import "froala-editor/js/plugins/image.min.js";
-import "froala-editor/js/plugins/link.min.js";
-import "froala-editor/js/plugins/lists.min.js";
-import "froala-editor/js/plugins/paragraph_format.min.js";
-import "froala-editor/js/plugins/paragraph_style.min.js";
-import "froala-editor/js/plugins/table.min.js";
-import "froala-editor/js/plugins/video.min.js";
-import "froala-editor/js/plugins/word_paste.min.js";
-import "froala-editor/js/plugins/draggable.min.js";
-import "froala-editor/js/plugins/entities.min.js";
-import "froala-editor/js/plugins/inline_style.min.js";
-import "froala-editor/js/plugins/line_breaker.min.js";
-import "froala-editor/js/plugins/print.min.js";
-import "froala-editor/js/plugins/quote.min.js";
-import "froala-editor/js/plugins/url.min.js";
-import "froala-editor/js/plugins/align.min.js";
-import FroalaEditor from "react-froala-wysiwyg";
+import dynamic from "next/dynamic";
+
+const TextEditor = dynamic(
+  () => import("@/components/articles/froala-editor"),
+  {
+    ssr: false,
+  },
+);
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
 import React from "react";
 import { useUpdateArticle } from "@/hooks/useUpdateArticle";
-import { useDuplicateArticle } from "@/hooks/useDuplicateArticle";
 import ConfirmDialog from "@/components/confirm-dialog";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
@@ -90,6 +71,126 @@ export default function ArticleForm({
 
   useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(articleSchema),
+    defaultValues: {
+      title: article?.title || "",
+      text: article?.text || "",
+      status: article?.status || "draft",
+      visibility: article?.visibility || "public_visibility",
+      category_id: article?.category_id?.toString() || "",
+      keywords: article?.keywords || "",
+    },
+  });
+
+  const { mutate, isPending } = useSaveArticle(siteId);
+  const { mutate: mutateUpdate, isPending: isPendingUpdate } = useUpdateArticle(
+    siteId,
+    articleId,
+  );
+  const { mutate: mutateDelete } = useDeleteArticle(siteId);
+
+  const handleDelete = (articleId: any) => {
+    mutateDelete(articleId, {
+      onSuccess: () => {
+        toast({
+          title: "Article deleted successfully",
+          description: "Article was successfully deleted.",
+        });
+
+        queryClient.refetchQueries({
+          queryKey: ["articles", siteId],
+        });
+        router.push(`/sites/${siteId}/articles`);
+      },
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description: renderErrorList(errors),
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+      },
+    });
+  };
+
+  const onSubmit = (data: any) => {
+    if (articleId) {
+      mutateUpdate(data, {
+        onSuccess: () => {
+          toast({
+            title: "Article updated",
+            description: "Article was successfully updated.",
+          });
+
+          queryClient.refetchQueries({
+            queryKey: ["articles", siteId],
+          });
+          queryClient.refetchQueries({
+            queryKey: ["article", siteId, articleId],
+          });
+
+          if (submitType == "done") {
+            setDisableWarning(true);
+            router.push(`/sites/${siteId}/articles`);
+          }
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      });
+    } else {
+      mutate(data, {
+        onSuccess: (result: any) => {
+          toast({
+            title: "Article created",
+            description: "Article was successfully created.",
+          });
+
+          queryClient.refetchQueries({
+            queryKey: ["articles", siteId],
+          });
+
+          setDisableWarning(true);
+          const basePath = `/sites/${siteId}/articles`;
+          const targetPath =
+            submitType === "done" ? basePath : `${basePath}/${result.id}/edit`;
+
+          router.push(targetPath);
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data;
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      });
+    }
+  };
+
+  if (!s3UploadSignature) {
+    console.error("Missing s3UploadSignature");
+    return null; // or show a loading spinner or fallback UI
+  }
 
   const froalaS3 = {
     region: "s3",
@@ -175,145 +276,9 @@ export default function ArticleForm({
     videoUploadToS3: froalaS3,
     fileUploadToS3: froalaS3,
     videoResponsive: true,
-  };
-
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(articleSchema),
-    defaultValues: {
-      title: article?.title || "",
-      text: article?.text || "",
-      status: article?.status || "draft",
-      visibility: article?.visibility || "public_visibility",
-      category_id: article?.category_id?.toString() || "",
-      keywords: article?.keywords || "",
-    },
-  });
-
-  const { mutate, isPending } = useSaveArticle(siteId);
-  const { mutate: mutateUpdate, isPending: isPendingUpdate } = useUpdateArticle(
-    siteId,
-    articleId,
-  );
-  const { mutate: mutateDuplicate } = useDuplicateArticle(siteId);
-  const { mutate: mutateDelete } = useDeleteArticle(siteId);
-
-  const handleDelete = (articleId: any) => {
-    mutateDelete(articleId, {
-      onSuccess: () => {
-        toast({
-          title: "Article deleted successfully",
-          description: "Article was successfully deleted.",
-        });
-
-        queryClient.refetchQueries({
-          queryKey: ["articles", siteId],
-        });
-        router.push(`/sites/${siteId}/articles`);
-      },
-      onError: (error) => {
-        // @ts-ignore
-        const { errors } = error?.response?.data;
-        toast({
-          title: "Something went wrong",
-          description: renderErrorList(errors),
-          variant: "destructive",
-          action: <ToastAction altText="Try again">Try again</ToastAction>,
-        });
-      },
-    });
-  };
-
-  const handleDuplicateArticle = (articleId: any) => {
-    mutateDuplicate(articleId, {
-      onSuccess: (result: any) => {
-        toast({
-          title: "Article duplicated",
-          description: "A copy has been created. You can now edit it freely.",
-        });
-
-        router.push(`/sites/${siteId}/articles/${result.id}/edit`);
-      },
-      onError: (error) => {
-        // @ts-ignore
-        const { errors } = error?.response?.data;
-        toast({
-          title: "Something went wrong",
-          description: renderErrorList(errors),
-          variant: "destructive",
-          action: <ToastAction altText="Try again">Try again</ToastAction>,
-        });
-      },
-    });
-  };
-
-  const onSubmit = (data: any) => {
-    if (articleId) {
-      mutateUpdate(data, {
-        onSuccess: () => {
-          toast({
-            title: "Article updated",
-            description: "Article was successfully updated.",
-          });
-
-          queryClient.refetchQueries({
-            queryKey: ["articles", siteId],
-          });
-          queryClient.refetchQueries({
-            queryKey: ["article", siteId, articleId],
-          });
-
-          if (submitType == "done") {
-            setDisableWarning(true);
-            router.push(`/sites/${siteId}/articles`);
-          }
-        },
-        onError: (error) => {
-          // @ts-ignore
-          const { errors } = error?.response?.data;
-          toast({
-            title: "Something went wrong",
-            description: renderErrorList(errors),
-            variant: "destructive",
-            action: <ToastAction altText="Try again">Try again</ToastAction>,
-          });
-        },
-      });
-    } else {
-      mutate(data, {
-        onSuccess: (result: any) => {
-          toast({
-            title: "Article created",
-            description: "Article was successfully created.",
-          });
-
-          queryClient.refetchQueries({
-            queryKey: ["articles", siteId],
-          });
-
-          setDisableWarning(true);
-          const basePath = `/sites/${siteId}/articles`;
-          const targetPath =
-            submitType === "done" ? basePath : `${basePath}/${result.id}/edit`;
-
-          router.push(targetPath);
-        },
-        onError: (error) => {
-          // @ts-ignore
-          const { errors } = error?.response?.data;
-          toast({
-            title: "Something went wrong",
-            description: renderErrorList(errors),
-            variant: "destructive",
-            action: <ToastAction altText="Try again">Try again</ToastAction>,
-          });
-        },
-      });
-    }
+    videoAllowedProviders: ["youtube", "vimeo", "yahoo", "dailymotion"],
+    videoEditButtons: ["videoRemove", "videoSize"],
+    videoResize: true,
   };
 
   // @ts-ignore
@@ -327,8 +292,17 @@ export default function ArticleForm({
         <div className="flex-1 space-y-6">
           {/* Title Field */}
           <div>
-            <Label className="text-[#18181B] text-sm font-medium leading-none">
+            <Label className="text-[#18181B] text-sm font-medium leading-none flex items-center gap-4">
               Article Title
+              {article?.status === "published" && (
+                <a
+                  href={`${article?.public_url}`}
+                  className="flex items-center gap-2 px-2 text-sm"
+                  target="_blank"
+                >
+                  View <ExternalLink className="w-4 h-4" />
+                </a>
+              )}
             </Label>
             <Controller
               name="title"
@@ -371,43 +345,44 @@ export default function ArticleForm({
               name="text"
               control={control}
               render={({ field }) => (
-                <FroalaEditor
-                  tag="textarea"
-                  config={{
-                    ...froalaConfig,
-                    events: {
-                      initialized(this: any) {
-                        editorRef.current = this;
-                        if (
-                          pendingInsertRef.current &&
-                          this.html &&
-                          typeof this.html.insert === "function"
-                        ) {
-                          this.html.insert(pendingInsertRef.current);
-                          pendingInsertRef.current = null;
-                        }
-                        if (
-                          article?.text &&
-                          typeof this.html?.set === "function" &&
-                          this.html.get() !== article.text
-                        ) {
-                          this.html.set(article.text);
-                        }
+                <>
+                  <TextEditor
+                    config={{
+                      ...froalaConfig,
+                      events: {
+                        initialized(this: any) {
+                          editorRef.current = this;
+                          if (
+                            pendingInsertRef.current &&
+                            this.html &&
+                            typeof this.html.insert === "function"
+                          ) {
+                            this.html.insert(pendingInsertRef.current);
+                            pendingInsertRef.current = null;
+                          }
+                          if (
+                            article?.text &&
+                            typeof this.html?.set === "function" &&
+                            this.html.get() !== article.text
+                          ) {
+                            this.html.set(article.text);
+                          }
+                        },
+                        contentChanged(this: any) {
+                          if (this?.html?.get) {
+                            const html = this.html.get();
+                            setValue("text", html);
+                            setHasUnsavedChanges(true);
+                          }
+                        },
                       },
-                      contentChanged(this: any) {
-                        if (this?.html?.get) {
-                          const html = this.html.get();
-                          setValue("text", html);
-                          setHasUnsavedChanges(true);
-                        }
-                      },
-                    },
-                  }}
-                  onModelChange={(newContent: string) => {
-                    field.onChange(newContent);
-                    setHasUnsavedChanges(true);
-                  }}
-                />
+                    }}
+                    onModelChange={(newContent: string) => {
+                      field.onChange(newContent);
+                      setHasUnsavedChanges(true);
+                    }}
+                  />
+                </>
               )}
             />
             {errors.text && (
@@ -556,22 +531,6 @@ export default function ArticleForm({
                   </p>
                 </div>
 
-                <div>
-                  <ConfirmDialog
-                    title="Duplicate this article?"
-                    description={`We’ll create a copy of this article in the same category. You can rename it and make edits without affecting the original.`}
-                    confirmText="Duplicate Article"
-                    confirmButtonClassName="bg-[#3B82F6] text-white hover:bg-blue-600 transition-colors"
-                    cancelText="Cancel"
-                    onConfirm={() => handleDuplicateArticle(article.id)}
-                    triggerText={
-                      <Button variant="ghost" className="mt-2">
-                        <Copy className="h-4" /> Duplicate Article
-                      </Button>
-                    }
-                  />
-                </div>
-
                 <div className="pb-4">
                   <ConfirmDialog
                     title="Delete Article?"
@@ -580,7 +539,7 @@ export default function ArticleForm({
                     cancelText="Cancel"
                     onConfirm={() => handleDelete(article.id)}
                     triggerText={
-                      <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-1">
+                      <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4">
                         <Trash2 className="h-4" /> Delete Article
                       </Button>
                     }
