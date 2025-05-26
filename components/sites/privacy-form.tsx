@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useUpdatePrivacy } from "@/hooks/privacy/useUpdatePrivacy";
 import { useParams } from "next/navigation";
@@ -13,6 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
+import { Copy } from "lucide-react";
+import { useState } from "react";
 
 const schema = z.object({
   mode: z.enum([
@@ -37,6 +40,8 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
   const { toast } = useToast();
   const { siteId } = useParams();
   const { mutate: updatePrivacy, isPending } = useUpdatePrivacy(Number(siteId));
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [copiedField, setCopiedField] = useState<"jwt" | "link" | null>(null);
 
   const { control, handleSubmit, register, watch } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -70,6 +75,14 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
           action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       },
+    });
+  };
+
+  const copyToClipboard = (value: string, label: "jwt" | "link") => {
+    navigator.clipboard.writeText(value).then(() => {
+      setCopiedField(label);
+      toast({ title: "Copied to clipboard!" });
+      setTimeout(() => setCopiedField(null), 1500);
     });
   };
 
@@ -186,16 +199,34 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                 </p>
 
                 {mode === "shared_password" && (
-                  <div className="mt-3">
+                  <div className="mt-2 space-y-3">
                     <Input
                       {...register("shared_password")}
-                      placeholder="Shared Password"
+                      placeholder="Enter shared password"
                     />
-                    <p className="text-sm text-muted-foreground mt-2">
-                      Or share a secret link: <br />
-                      https://yoursite.helpsite.com?pw=
-                      {sharedPassword || "SharedPassword"}
-                    </p>
+                    <div className="relative">
+                      <Label htmlFor="shared_link">Secret Link</Label>
+                      <Input
+                        id="shared_link"
+                        readOnly
+                        className="pr-10 mt-1"
+                        value={`https://yoursite.helpsite.com?pw=${sharedPassword || "SharedPassword"}`}
+                      />
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() =>
+                          copyToClipboard(
+                            `https://yoursite.helpsite.com?pw=${sharedPassword || "SharedPassword"}`,
+                            "link",
+                          )
+                        }
+                        className="absolute right-1 top-1/3 mt-2"
+                      >
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -219,28 +250,33 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                   user.
                 </p>
 
-                {jwtSecret && (
+                {mode === "use_jwt" && (
                   <div className="mt-3 space-y-4">
-                    <div>
-                      <Label
-                        htmlFor="secretKey"
-                        className="text-sm text-[#18181B] font-medium"
+                    <div className="relative">
+                      <Label htmlFor="jwt_secret">Secret Key</Label>
+                      <Input
+                        {...register("jwt_secret")}
+                        id="jwt_secret"
+                        className="pr-10"
+                        placeholder="Enter JWT secret"
+                      />
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => copyToClipboard(jwtSecret || "", "jwt")}
+                        className="absolute right-1 top-1/3 mt-1"
                       >
-                        Secret Key
-                      </Label>
-                      <Input {...register("jwt_secret")} id="jwt_secret" />
+                        <Copy className="w-4 h-4" />
+                      </Button>
                     </div>
+
                     <div>
-                      <Label
-                        htmlFor="loginUrl"
-                        className="text-sm text-[#18181B] font-medium"
-                      >
-                        Login URL (Optional)
-                      </Label>
+                      <Label htmlFor="login_url">Login URL (optional)</Label>
                       <Input
                         {...register("login_url")}
-                        id="loginUrl"
-                        placeholder="https://yoursite.com/login/"
+                        id="login_url"
+                        placeholder="https://yoursite.com/login"
                       />
                     </div>
                     <p className="text-sm text-muted-foreground pb-3">
