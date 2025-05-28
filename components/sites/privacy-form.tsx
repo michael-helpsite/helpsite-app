@@ -33,7 +33,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 interface PrivacyFormProps {
-  initialData?: Partial<FormValues>;
+  initialData?: any;
 }
 
 export function PrivacyForm({ initialData }: PrivacyFormProps) {
@@ -42,6 +42,8 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
   const { mutate: updatePrivacy, isPending } = useUpdatePrivacy(Number(siteId));
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [copiedField, setCopiedField] = useState<"jwt" | "link" | null>(null);
+
+  console.log(initialData);
 
   const { control, handleSubmit, register, watch } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -210,7 +212,7 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                         id="shared_link"
                         readOnly
                         className="pr-10 mt-1"
-                        value={`https://yoursite.helpsite.com?pw=${sharedPassword || "SharedPassword"}`}
+                        value={`${initialData?.public_url}?pw=${sharedPassword || "SharedPassword"}`}
                       />
                       <Button
                         type="button"
@@ -218,7 +220,7 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
                         variant="ghost"
                         onClick={() =>
                           copyToClipboard(
-                            `https://yoursite.helpsite.com?pw=${sharedPassword || "SharedPassword"}`,
+                            `${initialData?.public_url}m?pw=${sharedPassword || "SharedPassword"}`,
                             "link",
                           )
                         }
