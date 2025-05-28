@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { GalleryVerticalEnd } from "lucide-react";
+import { GalleryVerticalEnd, Loader2Icon } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
@@ -83,7 +83,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           items={data.navMain}
           siteId={siteId}
         />
-        {siteId > 0 && (
+        {siteId == 0 ? (
+          <Loader2Icon className="animate-spin" />
+        ) : (
           <SidebarGroup>
             <SidebarGroupLabel>Company</SidebarGroupLabel>
             <SidebarMenu>
