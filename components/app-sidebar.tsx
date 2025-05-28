@@ -83,11 +83,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           items={data.navMain}
           siteId={siteId}
         />
-        {siteId == 0 ? (
-          <Loader2Icon className="animate-spin" />
-        ) : (
-          <SidebarGroup>
-            <SidebarGroupLabel>Company</SidebarGroupLabel>
+        <SidebarGroup>
+          <SidebarGroupLabel>Company</SidebarGroupLabel>
+          {siteId == 0 ? (
+            <Loader2Icon className="animate-spin" />
+          ) : (
             <SidebarMenu>
               <SidebarMenuItem key={"Settings"}>
                 <SidebarMenuButton asChild>
@@ -108,8 +108,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
-          </SidebarGroup>
-        )}
+          )}
+        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <NavProjects projects={data.projects} />
