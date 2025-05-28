@@ -85,30 +85,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         />
         <SidebarGroup>
           <SidebarGroupLabel>Company</SidebarGroupLabel>
-          {siteId == 0 ? (
-            <Loader2Icon className="animate-spin" />
-          ) : (
-            <SidebarMenu>
-              <SidebarMenuItem key={"Settings"}>
-                <SidebarMenuButton asChild>
-                  <Link
-                    href={`/sites/${siteId}/edit`}
-                    className="flex items-center"
-                  >
-                    <Image
-                      src={"/images/icons/gear.svg"}
-                      alt={"settings"}
-                      width={20} // Define width
-                      height={20} // Define height
-                      className="mr-2"
-                      priority // Load icons faster
-                    />
-                    <span>Settings</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          )}
+          <SidebarMenu>
+            <SidebarMenuItem key={"Settings"}>
+              <SidebarMenuButton asChild>
+                <Link
+                  href={`/sites/${siteId}/edit`}
+                  className="flex items-center"
+                >
+                  <Image
+                    src={"/images/icons/gear.svg"}
+                    alt={"settings"}
+                    width={20} // Define width
+                    height={20} // Define height
+                    className="mr-2"
+                    priority // Load icons faster
+                  />
+                  <span>Settings</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
