@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
-import Link from 'next/link';
+import Link from "next/link";
 
 // Sample Data with Image Icons
 const data = {
@@ -83,26 +83,31 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           items={data.navMain}
           siteId={siteId}
         />
-        <SidebarGroup>
-          <SidebarGroupLabel>Company</SidebarGroupLabel>
-          <SidebarMenu>
-            <SidebarMenuItem key={"Settings"}>
-              <SidebarMenuButton asChild>
-                <Link href={`/sites/${siteId}/edit`} className="flex items-center">
-                  <Image
-                    src={"/images/icons/gear.svg"}
-                    alt={"settings"}
-                    width={20} // Define width
-                    height={20} // Define height
-                    className="mr-2"
-                    priority // Load icons faster
-                  />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+        {siteId > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Company</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem key={"Settings"}>
+                <SidebarMenuButton asChild>
+                  <Link
+                    href={`/sites/${siteId}/edit`}
+                    className="flex items-center"
+                  >
+                    <Image
+                      src={"/images/icons/gear.svg"}
+                      alt={"settings"}
+                      width={20} // Define width
+                      height={20} // Define height
+                      className="mr-2"
+                      priority // Load icons faster
+                    />
+                    <span>Settings</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <NavProjects projects={data.projects} />
