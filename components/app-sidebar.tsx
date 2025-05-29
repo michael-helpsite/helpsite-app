@@ -19,10 +19,9 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import Image from "next/image";
-import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 
-// Sample Data with Image Icons
 const data = {
   teams: [
     {
@@ -53,9 +52,7 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { data: session, status } = useSession();
-  // @ts-ignore
-  const siteId = status == "authenticated" ? session?.site_id : 0;
+  const { siteId } = useParams();
 
   return (
     <Sidebar collapsible="icon" {...props} className="w-[256px]">
@@ -83,9 +80,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           items={data.navMain}
           siteId={siteId}
         />
-        {siteId == 0 ? (
-          <Loader2Icon className="animate-spin" />
-        ) : (
+        {siteId && (
           <SidebarGroup>
             <SidebarGroupLabel>Company</SidebarGroupLabel>
             <SidebarMenu>
