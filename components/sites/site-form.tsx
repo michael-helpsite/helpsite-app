@@ -19,9 +19,15 @@ const siteSchema = z.object({
   website_url: z.string(),
   subdomain: z.string().min(3, "HelpSite URL must be at least 3 characters"),
   cname: z.string().optional(),
+  hear_about_us: z.string().optional(),
+  hear_about_us_other: z.string().optional(),
 });
 
-export default function SiteForm() {
+interface SiteFormProps {
+  onboarding?: boolean;
+}
+
+export default function SiteForm({ onboarding }: SiteFormProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { mutate: createSite, isPending: isCreating } = useCreateSite();
@@ -30,6 +36,7 @@ export default function SiteForm() {
   const {
     control,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(siteSchema),
@@ -38,10 +45,13 @@ export default function SiteForm() {
       website_url: "",
       subdomain: "",
       cname: "",
+      hear_about_us: "",
+      hear_about_us_other: "",
     },
   });
 
   const onSubmit = (data: any) => {
+    console.log(data);
     createSite(
       { site: data },
       {
@@ -170,6 +180,67 @@ export default function SiteForm() {
           )}
         />
       </div>
+
+      {onboarding && (
+        <>
+          <div>
+            <Label className="text-[#18181B] text-sm font-medium">
+              How did you hear about us?
+            </Label>
+            <Controller
+              name="hear_about_us"
+              control={control}
+              render={({ field }) => (
+                <select
+                  {...field}
+                  className="mt-2 block w-full border border-gray-300 rounded-md p-2 text-sm"
+                >
+                  <option value="">Select</option>
+                  <option value="Google Search">Google Search</option>
+                  <option value="Word of Mouth / Referral">
+                    Word of Mouth / Referral
+                  </option>
+                  <option value="Email Marketing">Email Marketing</option>
+                  <option value="HelpSite was used on another site">
+                    HelpSite was used on another site
+                  </option>
+                  <option value="Comparison / Review Site">
+                    Comparison / Review Site
+                  </option>
+                  <option value="Online Community or Forum">
+                    Online Community or Forum
+                  </option>
+                  <option value="Previous Customer / Returning User">
+                    Previous Customer / Returning User
+                  </option>
+                  <option value="Other">Other</option>
+                </select>
+              )}
+            />
+            {errors.hear_about_us && (
+              <p className="text-red-500 text-xs">
+                {errors.hear_about_us.message}
+              </p>
+            )}
+          </div>
+
+          {watch("hear_about_us") === "Other" && (
+            <div>
+              <Controller
+                name="hear_about_us_other"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    className="mt-2"
+                    placeholder="Please specify..."
+                  />
+                )}
+              />
+            </div>
+          )}
+        </>
+      )}
 
       <LoadingButton
         type="submit"

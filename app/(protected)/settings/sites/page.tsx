@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useSites } from "@/hooks/sites/useSites";
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -31,6 +31,7 @@ import {
   Table as TableIcon,
   Trash2,
   Plus,
+  Copy,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -44,12 +45,49 @@ import { useExportSites } from "@/hooks/sites/useExportSites";
 import { Separator } from "@/components/ui/separator";
 import { Loader2Icon } from "lucide-react";
 import { ErrorMessage } from "@/components/error-message";
+import { renderErrorList } from "@/lib/formatter";
+import { ToastAction } from "@/components/ui/toast";
+import { useDuplicateSite } from "@/hooks/sites/useDuplicateSite";
+import { useToast } from "@/hooks/use-toast";
+import { DuplicateSiteDialog } from "./duplicate-site-dialog";
 
 export default function SitesPage() {
   const router = useRouter();
   const { data: sites, isLoading, error } = useSites();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { exportCSV } = useExportSites();
+  const { toast } = useToast();
+  const { mutate: mutateDuplicate } = useDuplicateSite();
+
+  const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
+  const [siteToDuplicate, setSiteToDuplicate] = useState<any>(null);
+
+  const handleSubmitDuplicate = (formData: any) => {
+    if (!siteToDuplicate) return;
+    mutateDuplicate(
+      { siteId: siteToDuplicate.id, payload: formData },
+      {
+        onSuccess: (result: any) => {
+          toast({
+            title: "Site duplicated",
+            description: "A copy has been created. You can now edit it freely.",
+          });
+          setDuplicateDialogOpen(false);
+          router.push(`/sites/${result.id}/edit`);
+        },
+        onError: (error) => {
+          // @ts-ignore
+          const { errors } = error?.response?.data ?? {};
+          toast({
+            title: "Something went wrong",
+            description: renderErrorList(errors),
+            variant: "destructive",
+            action: <ToastAction altText="Try again">Try again</ToastAction>,
+          });
+        },
+      },
+    );
+  };
 
   const columns: ColumnDef<any>[] = [
     {
@@ -109,6 +147,16 @@ export default function SitesPage() {
             <DropdownMenuItem className="p-2">
               <Folder className="w-4 h-4 mr-2" />
               Categories ({row.original.articles_count || 0})
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={(e) => {
+                e.preventDefault();
+                setSiteToDuplicate(row.original);
+                setDuplicateDialogOpen(true);
+              }}
+            >
+              <Copy className="mr-2 h-4 w-4" />
+              Duplicate
             </DropdownMenuItem>
             <Separator />
             <DropdownMenuItem onClick={exportCSV} className="p-2">
@@ -178,15 +226,8 @@ export default function SitesPage() {
                   </TableRow>
                 ))}
               </TableHeader>
-
               <TableBody>
-                {error ? (
-                  <TableRow>
-                    <TableCell colSpan={4} className="text-center text-red-500">
-                      Failed to load sites.
-                    </TableCell>
-                  </TableRow>
-                ) : sites.length === 0 ? (
+                {sites.length === 0 ? (
                   <TableRow>
                     <TableCell
                       colSpan={4}
@@ -235,6 +276,15 @@ export default function SitesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {siteToDuplicate && (
+        <DuplicateSiteDialog
+          open={duplicateDialogOpen}
+          onClose={() => setDuplicateDialogOpen(false)}
+          onSubmit={handleSubmitDuplicate}
+          originalSubdomain={siteToDuplicate.subdomain}
+        />
+      )}
     </div>
   );
 }

@@ -31,7 +31,7 @@ export default function OnboardingPage() {
           </h2>
         </div>
 
-        <SiteForm />
+        <SiteForm onboarding={true} />
       </div>
     </div>
   );
