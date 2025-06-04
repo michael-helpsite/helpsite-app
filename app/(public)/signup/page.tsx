@@ -16,15 +16,16 @@ import { z } from "zod";
 import Image from "next/image";
 import { LoadingButton } from "@/components/loading-button";
 import { useSignup } from "@/hooks/auth/useSignup";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Turnstile } from "@marsidev/react-turnstile";
+import { useVerifyTurnstile } from "@/hooks/useVerifyTurnstile";
 
 const formSchema = z.object({
   full_name: z.string().min(2, "Required field"),
@@ -34,9 +35,11 @@ const formSchema = z.object({
 
 const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const [token, setToken] = useState("");
+  const ref = useRef(null);
 
   const { toast } = useToast();
-  const [error, setError] = useState("");
   const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
@@ -48,17 +51,51 @@ const SignupPage = () => {
   });
 
   const { mutate, isPending } = useSignup();
+  const { mutateAsync: verifyToken, isPending: isPendingVerify } =
+    useVerifyTurnstile();
 
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
-    setError("");
+  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    if (honeypot) {
+      toast({
+        title: "Something went wrong",
+        description: "Bot detected.",
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
+      return;
+    }
+
+    if (!token) {
+      toast({
+        title: "Something went wrong",
+        description: "Please complete the bot verification.",
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
+      return;
+    }
+
+    try {
+      await verifyToken(token);
+    } catch {
+      toast({
+        title: "Something went wrong",
+        description: "Bot verification failed.",
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
+      return;
+    }
+
     mutate(data, {
       onSuccess: () => {
         router.push(`/confirmation_pending`);
         form.reset();
+        setToken("");
       },
       onError: (error) => {
         // @ts-ignore
-        const { errors } = error?.response?.data;
+        const { errors } = error?.response?.data ?? {};
         toast({
           title: "Something went wrong",
           description: renderErrorList(errors),
@@ -85,9 +122,10 @@ const SignupPage = () => {
           </div>
         </div>
       </div>
+
       <div className="flex flex-col justify-center items-center relative w-full max-w-full">
         <div className="w-full flex justify-between items-center p-[40px] absolute top-0 left-0 right-0 max-[767px]:flex-col max-[767px]:items-center max-[767px]:gap-4">
-          <Link href="/" title="Helpsite">
+          <Link href="/" title="HelpSite">
             <Image
               src="/images/logos/helpsite-logo.svg"
               alt="HelpSite Logo"
@@ -111,16 +149,6 @@ const SignupPage = () => {
             Your customers and team members have questions. HelpSite helps them
             find answers—fast.
           </p>
-
-          {error && (
-            <Alert
-              variant="destructive"
-              className="flex items-center space-x-2 mb-4 mt-5 [&>svg]:top-3"
-            >
-              <AlertCircle className="h-4 w-4 flex-shrink-0 self-center" />
-              <AlertTitle className="flex-1 mb-0">{error}</AlertTitle>
-            </Alert>
-          )}
 
           <Form {...form}>
             <form
@@ -197,10 +225,30 @@ const SignupPage = () => {
                   </FormItem>
                 )}
               />
+
+              {/* Honeypot field (hidden from users) */}
+              <div style={{ display: "none" }} aria-hidden="true">
+                <label htmlFor="website">Website</label>
+                <input
+                  id="website"
+                  name="website"
+                  autoComplete="off"
+                  tabIndex={-1}
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
+              <Turnstile
+                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                onSuccess={(token) => setToken(token)}
+                ref={ref}
+              />
+
               <LoadingButton
                 type="submit"
                 className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition-colors"
-                loading={isPending}
+                loading={isPending || isPendingVerify}
               >
                 Create my help center - for free!
               </LoadingButton>
@@ -231,18 +279,6 @@ const SignupPage = () => {
             </Link>
           </p>
         </div>
-
-        <footer className="text-xs text-center text-[#71717A] px-4 absolute bottom-[40px] left-0 right-0">
-          This site is protected by reCAPTCHA and the Google{" "}
-          <Link href="#" className="text-[#71717A] underline">
-            Privacy Policy
-          </Link>{" "}
-          and{" "}
-          <Link href="#" className="text-[#71717A] underline">
-            Terms of Service
-          </Link>{" "}
-          apply.
-        </footer>
       </div>
     </div>
   );
