@@ -50,6 +50,8 @@ import { ToastAction } from "@/components/ui/toast";
 import { useDuplicateSite } from "@/hooks/sites/useDuplicateSite";
 import { useToast } from "@/hooks/use-toast";
 import { DuplicateSiteDialog } from "./duplicate-site-dialog";
+import { useDeleteSite } from "@/hooks/sites/useDeleteSite";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function SitesPage() {
   const router = useRouter();
@@ -58,9 +60,39 @@ export default function SitesPage() {
   const { exportCSV } = useExportSites();
   const { toast } = useToast();
   const { mutate: mutateDuplicate } = useDuplicateSite();
+  const { mutate: mutateDelete } = useDeleteSite();
+  const queryClient = useQueryClient();
 
   const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
   const [siteToDuplicate, setSiteToDuplicate] = useState<any>(null);
+  const [selectedSite, setSelectedSite] = useState<any>(null);
+
+  const handleDeleteSite = () => {
+    if (!selectedSite) return;
+    mutateDelete(selectedSite.id, {
+      onSuccess: () => {
+        setIsDialogOpen(false);
+        toast({
+          title: "Site deleted",
+          description: "Site deleted successful.",
+        });
+
+        queryClient.refetchQueries({
+          queryKey: ["sites"],
+        });
+      },
+      onError: (error) => {
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description: renderErrorList(errors),
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+      },
+    });
+  };
 
   const handleSubmitDuplicate = (formData: any) => {
     if (!siteToDuplicate) return;
@@ -166,7 +198,10 @@ export default function SitesPage() {
             <Separator />
             <DropdownMenuItem
               className="text-red-600 p-2"
-              onClick={() => setIsDialogOpen(true)}
+              onClick={() => {
+                setSelectedSite(row.original);
+                setIsDialogOpen(true);
+              }}
             >
               <Trash2 className="w-4 h-4 mr-2" />
               Delete
@@ -272,7 +307,12 @@ export default function SitesPage() {
             <Button onClick={() => setIsDialogOpen(false)} variant="outline">
               Cancel
             </Button>
-            <Button className="bg-[#DC2626] text-white">Delete</Button>
+            <Button
+              className="bg-[#DC2626] text-white"
+              onClick={() => handleDeleteSite()}
+            >
+              Delete
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -14,20 +14,35 @@ import { renderErrorList } from "@/lib/formatter";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
-const siteSchema = z.object({
-  title: z.string().min(3, "Company title must be at least 3 characters"),
-  website_url: z.string(),
-  subdomain: z.string().min(3, "HelpSite URL must be at least 3 characters"),
-  cname: z.string().optional(),
-  hear_about_us: z.string().optional(),
-  hear_about_us_other: z.string().optional(),
-});
-
 interface SiteFormProps {
   onboarding?: boolean;
 }
 
-export default function SiteForm({ onboarding }: SiteFormProps) {
+const getSiteSchema = (onboarding: boolean) =>
+  z
+    .object({
+      title: z.string().min(3, "Company title must be at least 3 characters"),
+      website_url: z.string(),
+      subdomain: z
+        .string()
+        .min(3, "HelpSite URL must be at least 3 characters"),
+      cname: z.string().optional(),
+      hear_about_us: onboarding
+        ? z.string().min(1, "Please select how you heard about us")
+        : z.string().optional(),
+      hear_about_us_other: z.string().optional(),
+    })
+    .refine(
+      (data) =>
+        !(onboarding && data.hear_about_us === "Other") ||
+        !!data.hear_about_us_other?.trim(),
+      {
+        message: "Please specify how you heard about us.",
+        path: ["hear_about_us_other"],
+      },
+    );
+
+export default function SiteForm({ onboarding = false }: SiteFormProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { mutate: createSite, isPending: isCreating } = useCreateSite();
@@ -39,7 +54,7 @@ export default function SiteForm({ onboarding }: SiteFormProps) {
     watch,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(siteSchema),
+    resolver: zodResolver(getSiteSchema(onboarding)),
     defaultValues: {
       title: "",
       website_url: "",
@@ -51,7 +66,6 @@ export default function SiteForm({ onboarding }: SiteFormProps) {
   });
 
   const onSubmit = (data: any) => {
-    console.log(data);
     createSite(
       { site: data },
       {
@@ -61,10 +75,7 @@ export default function SiteForm({ onboarding }: SiteFormProps) {
             description: "Site was successfully created.",
           });
 
-          queryClient.refetchQueries({
-            queryKey: ["sites"],
-          });
-
+          queryClient.refetchQueries({ queryKey: ["sites"] });
           const { id } = response;
           router.push(`/sites/${id}/articles`);
         },
@@ -226,6 +237,9 @@ export default function SiteForm({ onboarding }: SiteFormProps) {
 
           {watch("hear_about_us") === "Other" && (
             <div>
+              <Label className="text-[#18181B] text-sm font-medium mt-2">
+                Please specify
+              </Label>
               <Controller
                 name="hear_about_us_other"
                 control={control}
@@ -237,6 +251,11 @@ export default function SiteForm({ onboarding }: SiteFormProps) {
                   />
                 )}
               />
+              {errors.hear_about_us_other && (
+                <p className="text-red-500 text-xs">
+                  {errors.hear_about_us_other.message}
+                </p>
+              )}
             </div>
           )}
         </>
