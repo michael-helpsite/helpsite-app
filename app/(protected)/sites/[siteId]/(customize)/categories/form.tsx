@@ -70,6 +70,7 @@ export function CategoryForm({
 
   useEffect(() => {
     if (!defaultValues?.parent_id && parentId !== undefined) {
+      // @ts-ignore
       form.setValue("parent_id", parentId);
     }
   }, [parentId, form, defaultValues]);
