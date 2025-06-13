@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, forwardRef } from "react";
+import React, { useState, forwardRef, useEffect } from "react";
 import Image from "next/image";
 import { Label } from "@/components/ui/label";
-import { ImageIcon, XCircleIcon } from "lucide-react";
+import { XCircleIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Dropzone from "react-dropzone";
-import CropperModal from "@/components/cropper-modal";
 import { uploadToS3 } from "@/lib/s3-uploader";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
@@ -17,66 +16,70 @@ interface FaviconUploaderProps {
   s3UploadSignature?: any;
 }
 
-// ✅ Use React.forwardRef to allow react-hook-form to attach a ref
 const FaviconUploader = forwardRef<HTMLDivElement, FaviconUploaderProps>(
   ({ value, onChange, s3UploadSignature }, ref) => {
     const { toast } = useToast();
-    const [originalImage, setOriginalImage] = useState<string | null>(null);
-    const [cropOpen, setCropOpen] = useState(false);
+    const [preview, setPreview] = useState<string | null>(value || null);
 
-    const handleCropComplete = async (croppedDataUrl: string) => {
+    useEffect(() => {
+      setPreview(value || null);
+    }, [value]);
+
+    const handleUpload = async (file: File) => {
       if (!s3UploadSignature) return;
+
       try {
-        const file = await fetch(croppedDataUrl).then((res) => res.blob());
         const uploadedUrl = await uploadToS3(
           file,
-          "favicon.png",
+          file.name,
           s3UploadSignature,
         );
         onChange?.(uploadedUrl);
       } catch {
         toast({
-          title: "Something went wrong",
-          description: "Upload failed",
+          title: "Upload failed",
+          description: "Something went wrong while uploading the favicon.",
           variant: "destructive",
           action: <ToastAction altText="Try again">Try again</ToastAction>,
         });
       }
     };
 
+    const handleRemove = () => {
+      onChange?.("");
+      setPreview(null);
+    };
+
     return (
-      <div ref={ref} className="w-full">
+      <div ref={ref} className="w-full space-y-2">
         <Label htmlFor="favicon">Favicon</Label>
-        <div className="mt-1 w-full rounded border border-[#E5E5E5] bg-[#FBFCFE] p-4 flex items-center justify-center">
-          {value ? (
-            <div className="relative aspect-square max-w-24">
+        <div className="flex items-center justify-center">
+          {preview ? (
+            <div className="relative h-8 w-8">
               <button
-                className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 z-10"
-                onClick={() => onChange?.("")}
                 type="button"
+                onClick={handleRemove}
+                className="absolute -top-2 -right-2 z-10"
               >
-                <XCircleIcon className="h-5 w-5 fill-[#F56C6C] stroke-white" />
+                <XCircleIcon className="h-4 w-4 fill-[#F56C6C] stroke-white" />
               </button>
               <Image
-                src={value}
-                height={50}
-                width={50}
-                alt="Cropped favicon"
-                className="border border-border h-full w-full rounded-md object-cover"
+                src={preview}
+                height={32}
+                width={32}
+                alt="Favicon"
+                className="h-8 w-8 border border-border rounded object-contain"
               />
             </div>
           ) : (
             <Dropzone
               onDrop={(acceptedFiles) => {
                 const file = acceptedFiles[0];
-                if (file) {
-                  const url = URL.createObjectURL(file);
-                  setOriginalImage(url);
-                  setCropOpen(true);
-                }
+                if (file) handleUpload(file);
               }}
               accept={{
-                "image/*": [".ico", ".png"],
+                "image/png": [".png"],
+                "image/x-icon": [".ico"],
               }}
               maxFiles={1}
             >
@@ -90,7 +93,7 @@ const FaviconUploader = forwardRef<HTMLDivElement, FaviconUploaderProps>(
                 <div
                   {...getRootProps()}
                   className={cn(
-                    "mt-2 border border-dashed flex items-center justify-center aspect-square max-w-24 rounded-md cursor-pointer transition-all",
+                    "w-full px-4 py-6 text-center border rounded-md bg-[#FBFCFE] transition-all cursor-pointer",
                     {
                       "border-primary bg-secondary":
                         isDragActive && isDragAccept,
@@ -100,23 +103,34 @@ const FaviconUploader = forwardRef<HTMLDivElement, FaviconUploaderProps>(
                   )}
                 >
                   <input {...getInputProps()} id="favicon" />
-                  <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                  <div className="text-center space-y-1">
+                    <Image
+                      src="/images/icons/cloud-upload.svg"
+                      alt="Favicon"
+                      width={24}
+                      height={24}
+                      priority
+                      className="mx-auto"
+                    />
+                    <p className="text-sm font-medium text-[#18181B] pb-2">
+                      Upload a file
+                    </p>
+                    <p className="text-[12px] text-[#737373] text-center font-normal leading-none pb-2">
+                      click to browse, or drag & drop a file here.
+                    </p>
+                    <p className="text-[10px] text-[#A3A3A3] font-normal leading-[20px]">
+                      Any image too large will be scaled to fit a maximum size.
+                    </p>
+                  </div>
                 </div>
               )}
             </Dropzone>
           )}
         </div>
 
-        <p className="text-[#71717A] text-sm mt-1">
-          A 32x32px .ico or .png is recommended
+        <p className="text-sm text-muted-foreground">
+          A 32x32px .ico or .png is recommended.
         </p>
-
-        <CropperModal
-          image={originalImage}
-          open={cropOpen}
-          onClose={() => setCropOpen(false)}
-          onCropComplete={handleCropComplete}
-        />
       </div>
     );
   },
