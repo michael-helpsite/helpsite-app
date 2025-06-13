@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -27,12 +29,11 @@ import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useQueryClient } from "@tanstack/react-query";
-import * as React from "react";
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required." }),
   row_order_position: z.number().optional(),
-  parent_id: z.number().optional(),
+  parent_id: z.union([z.number(), z.string()]).optional(),
 });
 
 type CategoryFormData = z.infer<typeof formSchema>;
@@ -40,14 +41,14 @@ type CategoryFormData = z.infer<typeof formSchema>;
 interface CategoryFormProps {
   siteId: any;
   categories?: any;
-  parentId?: any;
+  parentId?: number | null;
   defaultValues?: { id: number; title: string; parent_id?: number | null };
   onSuccess?: () => void;
 }
 
 export function CategoryForm({
   siteId,
-  categories,
+  categories = [],
   parentId,
   defaultValues,
   onSuccess,
@@ -67,10 +68,24 @@ export function CategoryForm({
     },
   });
 
+  useEffect(() => {
+    if (!defaultValues?.parent_id && parentId !== undefined) {
+      form.setValue("parent_id", parentId);
+    }
+  }, [parentId, form, defaultValues]);
+
   const onSubmit = (data: CategoryFormData) => {
+    const payload = {
+      ...data,
+      parent_id:
+        data.parent_id === "null" || data.parent_id === null
+          ? undefined
+          : Number(data.parent_id),
+    };
+
     if (defaultValues?.id) {
       updateCategory(
-        { id: defaultValues.id, category: data },
+        { id: defaultValues.id, category: payload },
         {
           onSuccess: () => {
             toast({
@@ -97,7 +112,7 @@ export function CategoryForm({
       );
     } else {
       createCategory(
-        { category: data },
+        { category: payload },
         {
           onSuccess: () => {
             toast({
@@ -120,6 +135,26 @@ export function CategoryForm({
         },
       );
     }
+  };
+
+  // Recursively render categories with visual indentation
+  const renderCategoryOptions = (
+    categories: any[],
+    depth: number = 0,
+  ): React.ReactNode[] => {
+    return categories.flatMap((category) => {
+      const indent = "— ".repeat(depth);
+      const currentItem = (
+        <SelectItem key={category.id} value={category.id.toString()}>
+          {indent}
+          {category.title}
+        </SelectItem>
+      );
+      const children = category.subcategories?.length
+        ? renderCategoryOptions(category.subcategories, depth + 1)
+        : [];
+      return [currentItem, ...children];
+    });
   };
 
   return (
@@ -149,7 +184,7 @@ export function CategoryForm({
                 onValueChange={(val) =>
                   field.onChange(val === "null" ? undefined : val)
                 }
-                value={"29126"}
+                value={field.value?.toString() ?? "null"}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -158,22 +193,7 @@ export function CategoryForm({
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="null">None</SelectItem>
-                  {categories.map((category: any) => (
-                    <React.Fragment key={`parent-${category.id}`}>
-                      <SelectItem value={category.id.toString()}>
-                        {category.title}
-                      </SelectItem>
-
-                      {category.subcategories?.map((sub: any) => (
-                        <SelectItem
-                          key={`sub-${sub.id}`}
-                          value={sub.id.toString()}
-                        >
-                          - {sub.title}
-                        </SelectItem>
-                      ))}
-                    </React.Fragment>
-                  ))}
+                  {renderCategoryOptions(categories)}
                 </SelectContent>
               </Select>
               <FormMessage />
