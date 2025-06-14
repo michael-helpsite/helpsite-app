@@ -35,6 +35,7 @@ import { renderErrorList } from "@/lib/formatter";
 import { LoadingButton } from "@/components/loading-button";
 import { useDeleteArticle } from "@/hooks/useDeleteArticle";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRollbar } from "@rollbar/react";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -61,6 +62,7 @@ export default function ArticleForm({
   articleId,
 }: ArticleFormProps) {
   const { toast } = useToast();
+  const rollbar = useRollbar();
   const queryClient = useQueryClient();
   const router = useRouter();
   const [isAutoWriterOpen, setIsAutoWriterOpen] = useState(false);
@@ -374,6 +376,66 @@ export default function ArticleForm({
                             setValue("text", html);
                             setHasUnsavedChanges(true);
                           }
+                        },
+                        "file.error": function (error: any, response: any) {
+                          rollbar.error("Froala file upload error", {
+                            error,
+                            response,
+                          });
+                        },
+                        "filesManager.error": function (
+                          error: any,
+                          response: any,
+                        ) {
+                          rollbar.error("Froala files manager error", {
+                            error,
+                            response,
+                          });
+                        },
+                        "imageManager.error": function (
+                          error: any,
+                          response: any,
+                        ) {
+                          rollbar.error("Froala image manager error", {
+                            error,
+                            response,
+                          });
+                        },
+                        "save.error": function (error: any, response: any) {
+                          rollbar.error("Froala save error", {
+                            error,
+                            response,
+                          });
+                        },
+                        "video.codeError": function (
+                          error: any,
+                          response: any,
+                        ) {
+                          rollbar.error("Froala video code error", {
+                            error,
+                            response,
+                          });
+                        },
+                        "video.linkError": function (
+                          error: any,
+                          response: any,
+                        ) {
+                          rollbar.error("Froala video link error", {
+                            error,
+                            response,
+                          });
+                        },
+                        "video.error": function (error: any, response: any) {
+                          rollbar.error("Froala video upload error", {
+                            error,
+                            response,
+                          });
+                        },
+                        "image.error": function (error: any, response: any) {
+                          rollbar.error("Froala image upload error", {
+                            error,
+                            response,
+                          });
                         },
                       },
                     }}
