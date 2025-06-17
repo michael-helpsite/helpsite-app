@@ -36,6 +36,7 @@ import { LoadingButton } from "@/components/loading-button";
 import { useDeleteArticle } from "@/hooks/useDeleteArticle";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRollbar } from "@rollbar/react";
+import { VersionHistorySheet } from "@/components/articles/version-history-modal";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -70,6 +71,7 @@ export default function ArticleForm({
   const pendingInsertRef = useRef<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [disableWarning, setDisableWarning] = useState(false);
+  const [openViewHistoryModal, setOpenViewHistoryModal] = useState(false);
 
   useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
@@ -591,6 +593,26 @@ export default function ArticleForm({
                       {article.updated_by?.full_name}
                     </span>
                   </p>
+                </div>
+
+                <div>
+                  <Button
+                    variant="outline"
+                    className="rounded-lg border-gray-300"
+                    onClick={() => setOpenViewHistoryModal(true)}
+                    type="button"
+                  >
+                    View drafts & version history
+                  </Button>
+
+                  {openViewHistoryModal && (
+                    <VersionHistorySheet
+                      open={openViewHistoryModal}
+                      onClose={() => setOpenViewHistoryModal(false)}
+                      siteId={siteId}
+                      articleId={article.id}
+                    />
+                  )}
                 </div>
 
                 <div className="pb-4">
