@@ -16,6 +16,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useSiteCredentials } from "@/hooks/useSiteCredentials";
 import { useQueryClient } from "@tanstack/react-query";
+import { Loader2Icon } from "lucide-react";
 
 const siteSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -35,7 +36,7 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
   const { toast } = useToast();
 
   const { mutate: updateSite, isPending } = useUpdateSite();
-  const { siteCredentials } = useSiteCredentials(site.id);
+  const { siteCredentials, isLoading } = useSiteCredentials(site.id);
 
   const {
     control,
@@ -92,6 +93,10 @@ export default function CustomizeSiteForm({ site }: SiteFormProps) {
       },
     );
   };
+
+  if (isLoading) {
+    return <Loader2Icon className="animate-spin" />;
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
