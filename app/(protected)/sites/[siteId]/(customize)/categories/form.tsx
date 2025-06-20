@@ -78,10 +78,7 @@ export function CategoryForm({
   const onSubmit = (data: CategoryFormData) => {
     const payload = {
       ...data,
-      parent_id:
-        data.parent_id === "null" || data.parent_id === null
-          ? undefined
-          : Number(data.parent_id),
+      parent_id: data.parent_id === null ? undefined : data.parent_id,
     };
 
     if (defaultValues?.id) {
