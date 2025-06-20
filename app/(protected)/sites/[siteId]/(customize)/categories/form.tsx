@@ -33,7 +33,7 @@ import { useQueryClient } from "@tanstack/react-query";
 const formSchema = z.object({
   title: z.string().min(1, { message: "Title is required." }),
   row_order_position: z.number().optional(),
-  parent_id: z.union([z.number(), z.string()]).optional(),
+  parent_id: z.number().nullable().optional(),
 });
 
 type CategoryFormData = z.infer<typeof formSchema>;
