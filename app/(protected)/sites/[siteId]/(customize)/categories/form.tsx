@@ -182,10 +182,14 @@ export function CategoryForm({
             <FormItem>
               <FormLabel>Parent Category</FormLabel>
               <Select
-                onValueChange={(val) =>
-                  field.onChange(val === "null" ? undefined : val)
+                onValueChange={(val) => {
+                  field.onChange(val === "null" ? null : Number(val));
+                }}
+                value={
+                  field.value !== null && field.value !== undefined
+                    ? String(field.value)
+                    : "null"
                 }
-                value={field.value?.toString() ?? "null"}
               >
                 <FormControl>
                   <SelectTrigger>
