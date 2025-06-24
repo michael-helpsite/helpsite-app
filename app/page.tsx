@@ -78,10 +78,11 @@ const LoginPage = () => {
 
       // @ts-ignore
       if (session?.site_id || session?.is_invited) {
-        // @ts-ignore
         router.push(
+          // @ts-ignore
           session.site_id
-            ? `/sites/${session.site_id}/articles`
+            ? // @ts-ignore
+              `/sites/${session.site_id}/articles`
             : "/onboarding",
         );
       } else {
