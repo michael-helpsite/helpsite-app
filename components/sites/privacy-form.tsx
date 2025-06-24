@@ -43,8 +43,6 @@ export function PrivacyForm({ initialData }: PrivacyFormProps) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [copiedField, setCopiedField] = useState<"jwt" | "link" | null>(null);
 
-  console.log(initialData);
-
   const { control, handleSubmit, register, watch } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {

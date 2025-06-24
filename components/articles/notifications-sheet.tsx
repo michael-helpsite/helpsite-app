@@ -9,7 +9,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { FileText, CheckCircle, Trash2 } from "lucide-react";
+import { CheckCircle, Trash2 } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -17,25 +17,20 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
+import Image from "next/image";
 
 type NotificationsSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  siteId: string | number;
 };
 
 export function NotificationsSheet({
   open,
   onOpenChange,
-  siteId,
 }: NotificationsSheetProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const {
-    data: notifications = [],
-    isLoading,
-    error,
-  } = useNotifications(siteId);
+  const { data: notifications = [], isLoading, error } = useNotifications();
 
   const formatDate = (isoDate: string) => {
     const date = new Date(isoDate);
@@ -110,7 +105,12 @@ export function NotificationsSheet({
                                 variant="ghost"
                                 className="h-5 w-5"
                               >
-                                <CheckCircle className="h-4 w-4 text-gray-500" />
+                                <Image
+                                  src="/images/icons/check-circle-green.svg"
+                                  alt="Logo"
+                                  width={94}
+                                  height={24}
+                                />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Mark as read</TooltipContent>
@@ -124,7 +124,12 @@ export function NotificationsSheet({
                                 variant="ghost"
                                 className="h-5 w-5"
                               >
-                                <Trash2 className="h-4 w-4 text-gray-500" />
+                                <Image
+                                  src="/images/icons/box-green.svg"
+                                  alt="Logo"
+                                  width={94}
+                                  height={24}
+                                />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>Delete</TooltipContent>

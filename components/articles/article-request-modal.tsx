@@ -63,8 +63,6 @@ export function ArticleRequestModal({
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  console.log("article", article);
-
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {

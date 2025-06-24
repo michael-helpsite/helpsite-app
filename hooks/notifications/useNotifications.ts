@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-export const useNotifications = (siteId: string | number) => {
+export const useNotifications = () => {
   return useQuery({
-    queryKey: ["site", siteId, "notifications"],
+    queryKey: ["notifications"],
     queryFn: async () => {
-      const { data } = await api.get(`/api/v2/sites/${siteId}/notifications`);
+      const { data } = await api.get(`/api/v2/notifications`);
       return data;
     },
     staleTime: 0,
