@@ -377,6 +377,29 @@ export default function ArticleForm({
                             setHasUnsavedChanges(true);
                           }
                         },
+
+                        keyup(this: any, e: any) {
+                          const selection = this.selection?.element();
+                          const isInsideBold = selection?.closest("b, strong");
+                          const toolbarBoldActive = this.format.is("bold");
+
+                          if (!toolbarBoldActive && isInsideBold) {
+                            this.format.remove("bold");
+                          }
+                        },
+
+                        keydown(this: any, e: any) {
+                          if (e.key === "Enter") {
+                            const selection = this.selection?.element();
+                            const isInsideBold = selection?.closest("b, strong");
+                            const toolbarBoldActive = this.format.is("bold");
+
+                            if (!toolbarBoldActive && isInsideBold) {
+                              this.format.remove("bold");
+                            }
+                          }
+                        },
+
                         "file.error": function (error: any, response: any) {
                           rollbar.error("Froala file upload error", {
                             error,
