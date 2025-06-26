@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -21,12 +21,27 @@ import { useSites } from "@/hooks/sites/useSites";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
+import {
+  getActiveSiteCookie,
+  setActiveSiteCookie,
+} from "@/hooks/useActiveSiteCookie";
 
 export default function SiteSwitcher() {
-  const { siteId } = useParams();
+  const params = useParams();
   const router = useRouter();
   const { data: sites, isLoading, isError } = useSites();
   const [search, setSearch] = useState("");
+
+  const paramSiteId = params?.siteId;
+  const fallbackSiteId = useMemo(() => getActiveSiteCookie(), []);
+  const resolvedSiteId = paramSiteId ?? fallbackSiteId;
+
+  // Automatically set the cookie if `params.siteId` exists
+  useEffect(() => {
+    if (paramSiteId) {
+      setActiveSiteCookie(paramSiteId.toString());
+    }
+  }, [paramSiteId]);
 
   if (isLoading) {
     return (
@@ -40,7 +55,11 @@ export default function SiteSwitcher() {
     return <div>Error loading sites</div>;
   }
 
-  const selectedSite = sites.find((site: any) => site.id == siteId);
+  const selectedSite = sites.find((site: any) => site.id == resolvedSiteId);
+
+  const handleSiteSwitch = (site: any) => {
+    router.push(`/sites/${site.id}/articles`);
+  };
 
   const filteredSites = sites.filter((site: any) =>
     site.title.toLowerCase().includes(search.toLowerCase()),
@@ -53,7 +72,7 @@ export default function SiteSwitcher() {
           <Avatar className="rounded-lg h-8 w-8">
             {selectedSite?.favicon_url ? (
               <Image
-                src={selectedSite?.favicon_url}
+                src={selectedSite.favicon_url}
                 alt="Favicon"
                 width={32}
                 height={32}
@@ -90,7 +109,7 @@ export default function SiteSwitcher() {
               filteredSites.map((site: any) => (
                 <DropdownMenuItem
                   key={site.id}
-                  onClick={() => router.push(`/sites/${site.id}/articles`)}
+                  onClick={() => handleSiteSwitch(site)}
                 >
                   <div className="flex items-center gap-2">
                     <Avatar className="rounded-md h-8 w-8">
@@ -110,7 +129,7 @@ export default function SiteSwitcher() {
                       <span>{site.title}</span>
                     </div>
                   </div>
-                  {siteId == site.id && <Check className="ml-auto" />}
+                  {resolvedSiteId == site.id && <Check className="ml-auto" />}
                 </DropdownMenuItem>
               ))
             ) : (
@@ -122,7 +141,6 @@ export default function SiteSwitcher() {
 
           <DropdownMenuSeparator />
 
-          {/* Manage Sites */}
           <DropdownMenuItem
             onClick={() => router.push("/settings/sites")}
             className="flex items-center justify-between"
