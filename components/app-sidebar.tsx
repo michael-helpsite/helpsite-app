@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { GalleryVerticalEnd, Loader2Icon } from "lucide-react";
+import { GalleryVerticalEnd } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
@@ -21,6 +21,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { getActiveSiteCookie } from "@/hooks/useActiveSiteCookie";
 
 const data = {
   teams: [
@@ -52,7 +53,10 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { siteId } = useParams();
+  const params = useParams();
+  const paramSiteId = params?.siteId;
+  const cookieSiteId = React.useMemo(() => getActiveSiteCookie(), []);
+  const resolvedSiteId = paramSiteId ?? cookieSiteId;
 
   return (
     <Sidebar collapsible="icon" {...props} className="w-[256px]">
@@ -74,29 +78,31 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarHeader>
+
       <SidebarContent>
         <NavMain
           // @ts-ignore
           items={data.navMain}
-          siteId={siteId}
+          siteId={resolvedSiteId}
         />
-        {siteId && (
+
+        {resolvedSiteId && (
           <SidebarGroup>
             <SidebarGroupLabel>Company</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem key={"Settings"}>
                 <SidebarMenuButton asChild>
                   <Link
-                    href={`/sites/${siteId}/edit`}
+                    href={`/sites/${resolvedSiteId}/edit`}
                     className="flex items-center"
                   >
                     <Image
                       src={"/images/icons/gear.svg"}
                       alt={"settings"}
-                      width={20} // Define width
-                      height={20} // Define height
+                      width={20}
+                      height={20}
                       className="mr-2"
-                      priority // Load icons faster
+                      priority
                     />
                     <span>Settings</span>
                   </Link>
@@ -106,6 +112,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroup>
         )}
       </SidebarContent>
+
       <SidebarFooter>
         <NavProjects projects={data.projects} />
         <NavUser />
