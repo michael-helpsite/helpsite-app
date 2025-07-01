@@ -36,7 +36,7 @@ export default function TwoFactorAuthPage() {
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors },
     reset,
   } = useForm({
     resolver: zodResolver(twoFactorSchema),

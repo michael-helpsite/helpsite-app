@@ -18,6 +18,8 @@ import { LoadingButton } from "@/components/loading-button";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { ErrorMessage } from "@/components/error-message";
+import { useDisableTwoFactor } from "@/hooks/two-factors/useDisableTwoFactor";
+import { useQueryClient } from "@tanstack/react-query";
 
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
@@ -30,6 +32,11 @@ export default function MyProfile() {
   const { toast } = useToast();
   const { data: user, isLoading, error } = useUser();
   const { mutate: updateUser, isPending } = useUpdateUser();
+  const {
+    mutateAsync: disableTwoFactor,
+    isPending: isEnablingDisableTwoFactor,
+  } = useDisableTwoFactor();
+  const queryClient = useQueryClient();
 
   const {
     control,
@@ -72,6 +79,30 @@ export default function MyProfile() {
         });
       },
     });
+  };
+
+  const handleDisableOTP = async () => {
+    try {
+      await disableTwoFactor(user.id); // using mutateAsync, no arguments
+
+      toast({
+        title: "Profile Updated",
+        description: "You updated your account successfully.",
+      });
+
+      queryClient.refetchQueries({
+        queryKey: ["user"],
+      });
+    } catch (error: any) {
+      const errors = error?.response?.data?.errors;
+
+      toast({
+        title: "Something went wrong",
+        description: renderErrorList(errors),
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
+      });
+    }
   };
 
   if (error) return <ErrorMessage error={error} resource="account" />;
@@ -175,11 +206,25 @@ export default function MyProfile() {
             <p className="text-[#71717A] text-sm leading-[20px]">
               Two-factor authentication adds an additional layer of protection.
             </p>
-            <Link href="/settings/two-factor" passHref>
-              <Button className="bg-[#F4F4F5] text-[#18181B] mt-4 hover:bg-[#E4E4E7] transition-colors">
-                Enable...
-              </Button>
-            </Link>
+            {user.otp_required_for_login ? (
+              <LoadingButton
+                variant="outline"
+                className="text-[#DC2626] mt-4 transition-colors"
+                onClick={handleDisableOTP}
+                loading={isEnablingDisableTwoFactor}
+              >
+                Disable authentication
+              </LoadingButton>
+            ) : (
+              <Link href="/settings/two-factor" passHref>
+                <Button
+                  variant="outline"
+                  className="text-[#18181B] mt-4 transition-colors"
+                >
+                  Enable authentication
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Separator */}
