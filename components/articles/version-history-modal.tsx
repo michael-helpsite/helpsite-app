@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useArticleVersions } from "@/hooks/articles/useArticleVersions";
 import { useApplyArticleVersion } from "@/hooks/articles/useApplyArticleVersion";
-import { Loader2Icon, ArrowLeft } from "lucide-react";
+import { Loader2Icon, ArrowLeft, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { renderErrorList } from "@/lib/formatter";
@@ -35,7 +35,6 @@ export function VersionHistorySheet({
     siteId,
     articleId,
   );
-
   const { mutate: mutateApplyArticleVersion } = useApplyArticleVersion(
     siteId,
     articleId,
@@ -44,20 +43,13 @@ export function VersionHistorySheet({
   async function handleApplyVersion(versionId: string | number) {
     try {
       mutateApplyArticleVersion(versionId);
-
       toast({
         title: "Version applied",
         description: "The version was successfully applied to the article.",
       });
-
-      queryClient.refetchQueries({
-        queryKey: ["article", siteId, articleId],
-      });
-      queryClient.refetchQueries({
-        queryKey: ["articles", siteId],
-      });
-
-      onClose(); // Or any other action you want after success
+      queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
+      queryClient.refetchQueries({ queryKey: ["articles", siteId] });
+      onClose();
     } catch (error: any) {
       const errors = error?.response?.data?.errors;
       toast({
@@ -71,31 +63,48 @@ export function VersionHistorySheet({
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
-      <SheetContent side="right" className="w-full max-w-lg p-0 flex flex-col">
-        <SheetHeader className="p-4 border-b flex flex-row items-center">
-          {previewVersion && (
-            <div className="flex items-center space-x-2">
+      <SheetContent
+        side="right"
+        className="w-full h-full sm:max-w-[681px] p-0 pt-4 sm:pt-5 flex flex-col"
+      >
+        <SheetHeader className="sm:h-[80px] h-[70px] px-6 border-b flex items-center justify-between">
+          {previewVersion ? (
+            <div className="flex flex-col mr-auto">
+              <div className="flex items-center space-x-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setPreviewVersion(null)}
+                  className="p-0"
+                >
+                  <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
+                </Button>
+                <p className="text-[18px] font-semibold text-black">
+                  {previewVersion.created_at_human}
+                </p>
+              </div>
+              <p className="text-[13px] sm:text-[14px] text-gray-500 pl-8 sm:pl-[34px] ml-[-160px] sm:ml-[-20px]">
+                {/* 34px aligns with the arrow + gap visually */}
+                Saved by {previewVersion.saved_by}
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between w-full">
+              <SheetTitle className="text-base text-[18px]">
+                Drafts & Version History
+              </SheetTitle>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                onClick={() => setPreviewVersion(null)}
+                onClick={onClose}
+                aria-label="Close"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <X className="w-8 h-8 sm:w-5 sm:h-5 text-black hover:text-black transition-colors" />
               </Button>
-              <div>
-                <p className="text-sm font-medium text-black">
-                  {previewVersion.created_at_human}
-                </p>
-                <p className="text-xs text-gray-500">
-                  Saved by {previewVersion.saved_by}
-                </p>
-              </div>
             </div>
           )}
-          <SheetTitle className="text-base">
-            {previewVersion ? previewVersion.date : "Drafts & Version History"}
-          </SheetTitle>
         </SheetHeader>
 
         <div className="flex-1 overflow-auto">
@@ -104,10 +113,12 @@ export function VersionHistorySheet({
               <Loader2Icon className="animate-spin" />
             </div>
           ) : previewVersion ? (
-            <div className="p-6 border-t border-b border-gray-200">
-              <h2 className="text-xl font-bold mb-2">{previewVersion.title}</h2>
+            <div className="p-8">
+              <h2 className="text-[24px] font-bold mb-2">
+                {previewVersion.title}
+              </h2>
               <div
-                className="text-gray-600 whitespace-pre-wrap leading-relaxed text-sm"
+                className="text-gray-500 whitespace-pre-wrap leading-relaxed text-[14px] font-[400px]"
                 dangerouslySetInnerHTML={{ __html: previewVersion.text }}
               />
             </div>
@@ -134,7 +145,6 @@ export function VersionHistorySheet({
                       )}
                     </Avatar>
                   </div>
-
                   <div className="ml-4 flex-1">
                     <p className="text-sm font-medium">
                       {version.created_at_human}
@@ -146,7 +156,6 @@ export function VersionHistorySheet({
                       </span>
                     )}
                   </div>
-
                   {!version.isCurrent && (
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                       <Button
@@ -165,27 +174,24 @@ export function VersionHistorySheet({
           )}
         </div>
 
-        <div className="border-t bg-white p-4 flex items-center justify-between">
+        <div className="border-t bg-white p-6 flex items-center justify-between">
           <Button
             type="button"
             variant="ghost"
-            className="p-0 h-auto font-normal"
+            className="p-2 h-auto font-normal focus-visible:ring-0 focus:ring-0 focus:outline-none focus-visible:outline-none"
             onClick={onClose}
           >
             Close
           </Button>
-
-          {!previewVersion && (
-            <Button type="button" variant="ghost" className="rounded-md">
+          {!previewVersion ? (
+            <Button type="button" variant="outline" className="rounded-lg">
               + Add to version history
             </Button>
-          )}
-
-          {previewVersion && (
+          ) : (
             <Button
               type="button"
-              variant="ghost"
-              className="rounded-md"
+              variant="outline"
+              className="rounded-md text-[14px]"
               onClick={() => handleApplyVersion(previewVersion.id)}
             >
               Revert to this version
