@@ -43,7 +43,7 @@ interface CategoryFormProps {
   categories?: any;
   parentId?: number | null;
   defaultValues?: { id: number; title: string; parent_id?: number | null };
-  onSuccess?: (result: any) => void;
+  onSuccess?: (result?: any) => void;
 }
 
 export function CategoryForm({
@@ -85,7 +85,7 @@ export function CategoryForm({
       updateCategory(
         { id: defaultValues.id, category: payload },
         {
-          onSuccess: () => {
+          onSuccess: (result: any) => {
             toast({
               title: "Category Updated",
               description: "Category was successfully updated.",
@@ -211,7 +211,7 @@ export function CategoryForm({
             variant="outline"
             type="button"
             onClick={() => {
-              onSuccess?.(result);
+              onSuccess?.();
             }}
           >
             Close
