@@ -43,7 +43,7 @@ interface CategoryFormProps {
   categories?: any;
   parentId?: number | null;
   defaultValues?: { id: number; title: string; parent_id?: number | null };
-  onSuccess?: () => void;
+  onSuccess?: (result: any) => void;
 }
 
 export function CategoryForm({
@@ -94,7 +94,7 @@ export function CategoryForm({
             queryClient.refetchQueries({
               queryKey: ["category", defaultValues.id],
             });
-            onSuccess?.();
+            onSuccess?.(result);
           },
           onError: (error) => {
             // @ts-ignore
@@ -112,13 +112,16 @@ export function CategoryForm({
       createCategory(
         { category: payload },
         {
-          onSuccess: () => {
+          onSuccess: (result: any) => {
             toast({
               title: "Category Created",
               description: "Category was successfully created.",
             });
             queryClient.refetchQueries({ queryKey: ["categories", siteId] });
-            onSuccess?.();
+            queryClient.refetchQueries({
+              queryKey: ["ordered_categories", siteId],
+            });
+            onSuccess?.(result);
           },
           onError: (error) => {
             // @ts-ignore
@@ -208,7 +211,7 @@ export function CategoryForm({
             variant="outline"
             type="button"
             onClick={() => {
-              onSuccess?.();
+              onSuccess?.(result);
             }}
           >
             Close

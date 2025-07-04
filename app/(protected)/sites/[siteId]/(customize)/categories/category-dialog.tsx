@@ -17,6 +17,7 @@ interface NewCategoryDialogProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   isEdit?: boolean;
+  onSuccess?: (result: any) => void;
 }
 
 export function NewCategoryDialog({
@@ -27,7 +28,13 @@ export function NewCategoryDialog({
   open,
   setOpen,
   isEdit,
+  onSuccess
 }: NewCategoryDialogProps) {
+  const handleSuccess = (result: any) => {
+    onSuccess?.(result); // call parent onSuccess if provided
+    setOpen(false); // close modal
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="w-[90vw] max-w-md sm:max-w-lg md:max-w-xl max-h-[90vh] overflow-y-auto p-6">
@@ -46,8 +53,8 @@ export function NewCategoryDialog({
           siteId={siteId}
           categories={categories}
           parentId={defaultParentId}
-          onSuccess={() => setOpen(false)}
           defaultValues={editCategory}
+          onSuccess={handleSuccess}
         />
       </DialogContent>
     </Dialog>
