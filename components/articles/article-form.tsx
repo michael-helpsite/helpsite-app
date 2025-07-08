@@ -283,6 +283,9 @@ export default function ArticleForm({
     videoResize: true,
   };
 
+  const cdnHost = process.env.NEXT_PUBLIC_CDN_HOST;
+  const s3UploadHost = "https://s3.amazonaws.com/helpsite-uploads";
+
   // @ts-ignore
   return (
     <>
@@ -378,7 +381,7 @@ export default function ArticleForm({
                           }
                         },
 
-                        keyup(this: any, e: any) {
+                        keyup(this: any) {
                           const selection = this.selection?.element();
                           const isInsideBold = selection?.closest("b, strong");
                           const toolbarBoldActive = this.format.is("bold");
@@ -391,7 +394,8 @@ export default function ArticleForm({
                         keydown(this: any, e: any) {
                           if (e.key === "Enter") {
                             const selection = this.selection?.element();
-                            const isInsideBold = selection?.closest("b, strong");
+                            const isInsideBold =
+                              selection?.closest("b, strong");
                             const toolbarBoldActive = this.format.is("bold");
 
                             if (!toolbarBoldActive && isInsideBold) {
@@ -459,6 +463,72 @@ export default function ArticleForm({
                             error,
                             response,
                           });
+                        },
+
+                        // ✅ CDN URL replacement logic
+                        "image.uploaded": function (response: any) {
+                          try {
+                            const res = JSON.parse(response);
+                            if (res && res.link) {
+                              const cdnLink = res.link.replace(
+                                s3UploadHost,
+                                cdnHost,
+                              );
+                              // @ts-ignore
+                              this.image.insert(
+                                cdnLink,
+                                false,
+                                null,
+                                // @ts-ignore
+                                this.image.get(),
+                              );
+                              return false; // Prevent Froala from inserting the S3 URL
+                            }
+                          } catch (e) {
+                            console.error(
+                              "Error replacing Froala image URL with CDN",
+                              e,
+                            );
+                          }
+                        },
+                        "image.inserted": function ($img: any) {
+                          const src = $img.attr("src");
+                          if (src && src.startsWith(s3UploadHost)) {
+                            const cdnSrc = src.replace(s3UploadHost, cdnHost);
+                            $img.attr("src", cdnSrc);
+                          }
+                        },
+                        "file.uploaded": function (response: any) {
+                          try {
+                            const res = JSON.parse(response);
+                            if (res && res.link) {
+                              res.link = res.link.replace(
+                                s3UploadHost,
+                                cdnHost,
+                              );
+                            }
+                          } catch (e) {
+                            console.error(
+                              "Error replacing Froala file URL with CDN",
+                              e,
+                            );
+                          }
+                        },
+                        "video.uploaded": function (response: any) {
+                          try {
+                            const res = JSON.parse(response);
+                            if (res && res.link) {
+                              res.link = res.link.replace(
+                                s3UploadHost,
+                                cdnHost,
+                              );
+                            }
+                          } catch (e) {
+                            console.error(
+                              "Error replacing Froala video URL with CDN",
+                              e,
+                            );
+                          }
                         },
                       },
                     }}
