@@ -19,10 +19,7 @@ export default function ReactQueryProvider({
             },
           },
           mutations: {
-            retry: (failureCount, error: any) => {
-              const status = error?.response?.status;
-              return status === 422;
-            },
+            retry: false, // ✅ No retry on mutations
           },
         },
       }),
