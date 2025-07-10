@@ -21,7 +21,7 @@ interface SiteFormProps {
 const getSiteSchema = (onboarding: boolean) =>
   z
     .object({
-      title: z.string().min(3, "Company title must be at least 3 characters"),
+      title: z.string().min(5, "Company title must be at least 5 characters"),
       website_url: z.string(),
       subdomain: z
         .string()

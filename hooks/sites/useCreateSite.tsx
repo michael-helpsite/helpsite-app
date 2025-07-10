@@ -8,5 +8,6 @@ export const useCreateSite = () => {
       const { data } = await api.post(`/api/v2/sites`, siteData);
       return data;
     },
+    retry: false
   });
 };
