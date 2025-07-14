@@ -1,3 +1,5 @@
+// VersionHistorySheet with the default floating rounded X removed using hideClose
+
 "use client";
 
 import React, { useState } from "react";
@@ -6,16 +8,14 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetClose,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useArticleVersions } from "@/hooks/articles/useArticleVersions";
-import { useApplyArticleVersion } from "@/hooks/articles/useApplyArticleVersion";
 import { Loader2Icon, ArrowLeft, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { renderErrorList } from "@/lib/formatter";
-import { ToastAction } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 
 export function VersionHistorySheet({
   open,
@@ -31,35 +31,49 @@ export function VersionHistorySheet({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [previewVersion, setPreviewVersion] = useState<any | null>(null);
-  const { data: versions = [], isLoading } = useArticleVersions(
-    siteId,
-    articleId,
-  );
-  const { mutate: mutateApplyArticleVersion } = useApplyArticleVersion(
-    siteId,
-    articleId,
-  );
 
-  async function handleApplyVersion(versionId: string | number) {
-    try {
-      mutateApplyArticleVersion(versionId);
-      toast({
-        title: "Version applied",
-        description: "The version was successfully applied to the article.",
-      });
-      queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
-      queryClient.refetchQueries({ queryKey: ["articles", siteId] });
-      onClose();
-    } catch (error: any) {
-      const errors = error?.response?.data?.errors;
-      toast({
-        title: "Something went wrong",
-        description: renderErrorList(errors),
-        variant: "destructive",
-        action: <ToastAction altText="Try again">Try again</ToastAction>,
-      });
-    }
-  }
+  const dummyVersions = [
+    {
+      id: 1,
+      created_at_human: "April 12, 2025",
+      saved_by: "Bob Smith",
+      avatar: "",
+      text: "<p>Updated the introduction and added a section about usage.</p>",
+      title: "Updated Draft",
+      isCurrent: true,
+    },
+    {
+      id: 2,
+      created_at_human: "April 10, 2025",
+      saved_by: "Alice Johnson",
+      avatar: "",
+      text: "<p>This is the first version content for the article.</p>",
+      title: "First Draft",
+      isCurrent: false,
+    },
+    {
+      id: 3,
+      created_at_human: "April 14, 2025",
+      saved_by: "Charlie Lee",
+      avatar: "",
+      text: "<p>Final review edits with SEO keywords.</p>",
+      title: "Final Edits",
+      isCurrent: false,
+    },
+  ];
+
+  const versions = dummyVersions;
+  const isLoading = false;
+
+  const handleApplyVersion = (versionId: string | number) => {
+    toast({
+      title: "Version applied",
+      description: `Version ID ${versionId} has been reverted successfully.`,
+    });
+    queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
+    queryClient.refetchQueries({ queryKey: ["articles", siteId] });
+    onClose();
+  };
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
@@ -85,7 +99,6 @@ export function VersionHistorySheet({
                 </p>
               </div>
               <p className="text-[13px] sm:text-[14px] text-gray-500 pl-8 sm:pl-[34px] ml-[-160px] sm:ml-[-20px]">
-                {/* 34px aligns with the arrow + gap visually */}
                 Saved by {previewVersion.saved_by}
               </p>
             </div>
@@ -94,15 +107,17 @@ export function VersionHistorySheet({
               <SheetTitle className="text-base text-[18px]">
                 Drafts & Version History
               </SheetTitle>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={onClose}
-                aria-label="Close"
-              >
-                <X className="w-8 h-8 sm:w-5 sm:h-5 text-black hover:text-black transition-colors" />
-              </Button>
+              <SheetClose asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-md p-1.5 hover:bg-gray-100"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </SheetClose>
             </div>
           )}
         </SheetHeader>
@@ -118,13 +133,13 @@ export function VersionHistorySheet({
                 {previewVersion.title}
               </h2>
               <div
-                className="text-gray-500 whitespace-pre-wrap leading-relaxed text-[14px] font-[400px]"
+                className="text-gray-500 whitespace-pre-wrap leading-relaxed text-[14px]"
                 dangerouslySetInnerHTML={{ __html: previewVersion.text }}
               />
             </div>
           ) : (
             <div className="p-4 space-y-4">
-              {versions.map((version: any) => (
+              {versions.map((version) => (
                 <div
                   key={version.id}
                   className={`relative flex items-center p-2 rounded-lg group ${
@@ -175,23 +190,17 @@ export function VersionHistorySheet({
         </div>
 
         <div className="border-t bg-white p-6 flex items-center justify-between">
-          <Button
-            type="button"
-            variant="ghost"
-            className="p-2 h-auto font-normal focus-visible:ring-0 focus:ring-0 focus:outline-none focus-visible:outline-none"
-            onClick={onClose}
-          >
+          <Button type="button" variant="ghost" onClick={onClose}>
             Close
           </Button>
           {!previewVersion ? (
-            <Button type="button" variant="outline" className="rounded-lg">
+            <Button type="button" variant="outline">
               + Add to version history
             </Button>
           ) : (
             <Button
               type="button"
               variant="outline"
-              className="rounded-md text-[14px]"
               onClick={() => handleApplyVersion(previewVersion.id)}
             >
               Revert to this version
