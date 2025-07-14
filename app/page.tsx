@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Form,
   FormControl,
@@ -18,7 +19,6 @@ import { signIn, getSession } from "next-auth/react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Dot } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { LoadingButton } from "@/components/loading-button";
 import { useFlashMessage } from "@/hooks/useFlashMessage";
 import { FlashAlert } from "@/components/flash-alert";
@@ -57,6 +57,8 @@ const LoginPage = () => {
   });
 
   const { mutate: preOtp, isPending } = usePreOtp();
+
+  const otpValue = form.watch("otp_attempt");
 
   const onSubmitLogin = async (data: z.infer<typeof formSchema>) => {
     setLoading(true);
@@ -125,6 +127,20 @@ const LoginPage = () => {
       await onSubmitLogin(data);
     }
   };
+
+  useEffect(() => {
+    const trySubmit = async () => {
+      if (otpValue?.length === 6) {
+        const isValid = await form.trigger();
+        if (isValid) {
+          const data = form.getValues();
+          await onSubmitLogin(data);
+        }
+      }
+    };
+
+    trySubmit();
+  }, [otpValue]);
 
   return (
     <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[1fr_475px]">
@@ -270,14 +286,16 @@ const LoginPage = () => {
             </form>
           </Form>
 
-          <p className="text-sm text-center mt-5">
-            Don’t have an account?
-            <Link href="/signup" className="ml-1 text-link-blue underline">
-              Sign up
-            </Link>
-          </p>
+          {!showOtp && (
+            <p className="text-sm text-center mt-5">
+              Don’t have an account?
+              <Link href="/signup" className="ml-1 text-link-blue underline">
+                Sign up
+              </Link>
+            </p>
+          )}
 
-          <p className="text-sm text-center mt-3">
+          <p className="text-sm text-center mt-5">
             <Link href="/resend_confirmation" className="ml-1 text-link-blue">
               Didn’t receive confirmation instructions?
             </Link>

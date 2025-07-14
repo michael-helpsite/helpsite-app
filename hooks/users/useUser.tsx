@@ -10,5 +10,4 @@ export const useUser = () =>
   useQuery({
     queryKey: ["user"],
     queryFn: fetchUser,
-    staleTime: 86_400_000, // 1 day
   });
