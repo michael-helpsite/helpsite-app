@@ -16,7 +16,7 @@ import AutoWriterModal from "@/components/articles/auto-writer-modal";
 import { ExternalLink, Trash2, SquarePen, History, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { CategorySelect } from "@/components/category-select";
-import AuthorSelect from "@/components/articles/author-select";
+import AuthorDropdown from "@/components/articles/author-dropdown";
 
 import dynamic from "next/dynamic";
 
@@ -38,7 +38,7 @@ import { useDeleteArticle } from "@/hooks/useDeleteArticle";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRollbar } from "@rollbar/react";
 import { VersionHistorySheet } from "@/components/articles/version-history-modal";
-import { ChevronDown } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -47,6 +47,7 @@ const articleSchema = z.object({
   visibility: z.enum(["public_visibility", "internal_visibility"]),
   category_id: z.string(),
   keywords: z.string().optional(),
+  created_by_id: z.number(),
 });
 
 interface ArticleFormProps {
@@ -64,7 +65,6 @@ export default function ArticleForm({
   siteId,
   article,
   articleId,
-  currentUserName, // <-- here
 }: ArticleFormProps) {
   const { toast } = useToast();
   const rollbar = useRollbar();
@@ -76,7 +76,9 @@ export default function ArticleForm({
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [disableWarning, setDisableWarning] = useState(false);
   const [openViewHistoryModal, setOpenViewHistoryModal] = useState(false);
-  const [author, setAuthor] = useState(article?.author_name || "HelpSite User");
+  const { data: session, status } = useSession();
+  // @ts-ignore
+  const currentUserId = status === "authenticated" ? session?.user_id : null;
 
   useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
@@ -85,6 +87,7 @@ export default function ArticleForm({
     control,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(articleSchema),
@@ -95,6 +98,7 @@ export default function ArticleForm({
       visibility: article?.visibility || "public_visibility",
       category_id: article?.category_id?.toString() || "",
       keywords: article?.keywords || "",
+      created_by_id: article?.created_by_id?.toString() || currentUserId || "",
     },
   });
 
@@ -290,6 +294,8 @@ export default function ArticleForm({
     videoResize: true,
   };
 
+  console.log(getValues("created_by_id"));
+
   // @ts-ignore
   return (
     <>
@@ -350,6 +356,13 @@ export default function ArticleForm({
                 Auto-Write Article (Beta)
               </Button>
             </div>
+
+            <Controller
+              name="created_by_id"
+              control={control}
+              render={({ field }) => <input type="hidden" {...field} />}
+            />
+
             <Controller
               name="text"
               control={control}
@@ -482,15 +495,15 @@ export default function ArticleForm({
             </LoadingButton>
 
             <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  toast({
-                    title: "Request Update clicked",
-                    description: "Add your request update logic here.",
-                  });
-                }}
-                className="w-full justify-center gap-2 text-[#3B82F6] hover:bg-[#F0F7FF] hover:text-[#1D4ED8] font-normal text-sm"
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                toast({
+                  title: "Request Update clicked",
+                  description: "Add your request update logic here.",
+                });
+              }}
+              className="w-full justify-center gap-2 text-[#3B82F6] hover:bg-[#F0F7FF] hover:text-[#1D4ED8] font-normal text-sm"
             >
               <SquarePen className="h-5 w-5" />
               Request Update
@@ -593,14 +606,13 @@ export default function ArticleForm({
               />
             </div>
 
-            {article && (
-              <AuthorSelect
-                value={author}
-                onChange={setAuthor}
-                currentUserName={currentUserName}
-                isNewArticle={!articleId}
-              />
-            )}
+            <Controller
+              name="created_by_id"
+              control={control}
+              render={({ field }) => (
+                <AuthorDropdown value={field.value} onChange={field.onChange} />
+              )}
+            />
 
             {article && (
               <div className="space-y-4 pt-4">
@@ -652,10 +664,10 @@ export default function ArticleForm({
 
                 {/* View History */}
                 <Button
-                    variant="outline"
-                    className="w-full justify-center gap-2 rounded-lg border border-gray-300 py-2"
-                    onClick={() => setOpenViewHistoryModal(true)}
-                    type="button"
+                  variant="outline"
+                  className="w-full justify-center gap-2 rounded-lg border border-gray-300 py-2"
+                  onClick={() => setOpenViewHistoryModal(true)}
+                  type="button"
                 >
                   <History className="h-5 w-5 text-black" />
                   View History
@@ -672,15 +684,15 @@ export default function ArticleForm({
 
                 {/* Duplicate Article */}
                 <Button
-                    variant="ghost"
-                    className="w-full justify-center gap-2 rounded-lg bg-gray-100 py-2 text-black hover:bg-gray-200"
-                    onClick={() => {
-                      toast({
-                        title: "Duplicate Article clicked",
-                        description: "Add your duplication logic here.",
-                      });
-                    }}
-                    type="button"
+                  variant="ghost"
+                  className="w-full justify-center gap-2 rounded-lg bg-gray-100 py-2 text-black hover:bg-gray-200"
+                  onClick={() => {
+                    toast({
+                      title: "Duplicate Article clicked",
+                      description: "Add your duplication logic here.",
+                    });
+                  }}
+                  type="button"
                 >
                   <Copy className="h-5 w-5 text-black" />
                   Duplicate Article
