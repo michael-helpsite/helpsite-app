@@ -8,14 +8,13 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetClose,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2Icon, ArrowLeft, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
+import { useArticleVersions } from "@/hooks/articles/useArticleVersions";
 
 export function VersionHistorySheet({
   open,
@@ -32,38 +31,13 @@ export function VersionHistorySheet({
   const queryClient = useQueryClient();
   const [previewVersion, setPreviewVersion] = useState<any | null>(null);
 
-  const dummyVersions = [
-    {
-      id: 1,
-      created_at_human: "April 12, 2025",
-      saved_by: "Bob Smith",
-      avatar: "",
-      text: "<p>Updated the introduction and added a section about usage.</p>",
-      title: "Updated Draft",
-      isCurrent: true,
-    },
-    {
-      id: 2,
-      created_at_human: "April 10, 2025",
-      saved_by: "Alice Johnson",
-      avatar: "",
-      text: "<p>This is the first version content for the article.</p>",
-      title: "First Draft",
-      isCurrent: false,
-    },
-    {
-      id: 3,
-      created_at_human: "April 14, 2025",
-      saved_by: "Charlie Lee",
-      avatar: "",
-      text: "<p>Final review edits with SEO keywords.</p>",
-      title: "Final Edits",
-      isCurrent: false,
-    },
-  ];
+  const {
+    data: versions = [],
+    isLoading,
+    error,
+  } = useArticleVersions(siteId, articleId);
 
-  const versions = dummyVersions;
-  const isLoading = false;
+  console.log(versions);
 
   const handleApplyVersion = (versionId: string | number) => {
     toast({
@@ -107,17 +81,6 @@ export function VersionHistorySheet({
               <SheetTitle className="text-base text-[18px]">
                 Drafts & Version History
               </SheetTitle>
-              <SheetClose asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-md p-1.5 hover:bg-gray-100"
-                  aria-label="Close"
-                >
-                  <X className="w-5 h-5" />
-                </Button>
-              </SheetClose>
             </div>
           )}
         </SheetHeader>
@@ -139,52 +102,74 @@ export function VersionHistorySheet({
             </div>
           ) : (
             <div className="p-4 space-y-4">
-              {versions.map((version) => (
-                <div
-                  key={version.id}
-                  className={`relative flex items-center p-2 rounded-lg group ${
-                    version.isCurrent ? "bg-blue-50" : "hover:bg-gray-100"
-                  }`}
-                >
-                  <div className="relative z-10">
-                    <Avatar className="w-10 h-10">
-                      {version.avatar ? (
-                        <AvatarImage
-                          src={version.avatar}
-                          alt={version.saved_by}
-                        />
-                      ) : (
-                        <AvatarFallback>
-                          {version.saved_by.charAt(0).toUpperCase()}
-                        </AvatarFallback>
+              <div className="relative pl-6">
+                {/* Vertical line */}
+                <div className="absolute left-[18px] top-0 bottom-0 w-0.5 bg-muted-foreground/20 z-0" />
+
+                {/* Top small circle */}
+                <div className="absolute left-[13px] top-0 w-2 h-2 rounded-full border-2 border-[#A1A1AA] bg-background z-10" />
+
+                {/* Bottom small circle */}
+                <div className="absolute left-[13px] bottom-0 w-2 h-2 rounded-full border-2 border-[#A1A1AA] bg-background z-10" />
+
+                {/* Timeline items */}
+                {versions.map((version) => (
+                  <div
+                    key={version.id}
+                    className={`relative flex items-center p-2 pr-4 rounded-lg group transition-colors ${
+                      version.isCurrent ? "bg-blue-50" : "hover:bg-gray-100"
+                    }`}
+                  >
+                    {/* Dot aligned with vertical line */}
+                    <div className="absolute left-[15px] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-muted-foreground z-10" />
+
+                    {/* Avatar */}
+                    <div className="relative z-20">
+                      <Avatar className="w-10 h-10">
+                        {version.avatar_url ? (
+                          <AvatarImage
+                            src={version.avatar_url}
+                            alt={version.saved_by}
+                          />
+                        ) : (
+                          <AvatarFallback>
+                            {version.saved_by.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        )}
+                      </Avatar>
+                    </div>
+
+                    {/* Version info */}
+                    <div className="ml-4 flex-1">
+                      <p className="text-sm font-medium">
+                        {version.created_at_human}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {version.saved_by}
+                      </p>
+                      {version.isCurrent && (
+                        <span className="text-xs text-blue-600 font-semibold">
+                          Current Version
+                        </span>
                       )}
-                    </Avatar>
-                  </div>
-                  <div className="ml-4 flex-1">
-                    <p className="text-sm font-medium">
-                      {version.created_at_human}
-                    </p>
-                    <p className="text-sm text-gray-500">{version.saved_by}</p>
-                    {version.isCurrent && (
-                      <span className="text-xs text-blue-600 font-semibold">
-                        Current Version
-                      </span>
+                    </div>
+
+                    {/* Button */}
+                    {!version.isCurrent && (
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setPreviewVersion(version)}
+                        >
+                          Open Version
+                        </Button>
+                      </div>
                     )}
                   </div>
-                  {!version.isCurrent && (
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setPreviewVersion(version)}
-                      >
-                        Open Version
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>

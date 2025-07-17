@@ -728,8 +728,7 @@ export default function ArticleForm({
                   onClick={() => setOpenViewHistoryModal(true)}
                   type="button"
                 >
-                  <History className="h-5 w-5 text-black" />
-                  View History
+                  View drafts & version history
                 </Button>
 
                 {openViewHistoryModal && (
