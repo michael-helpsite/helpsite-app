@@ -56,7 +56,7 @@ interface ArticleFormProps {
   siteId?: string | string[];
   article?: any;
   articleId?: string | string[];
-  currentUserName: string; // <-- add this
+  currentUserName?: string; // <-- add this
 }
 
 export default function ArticleForm({
@@ -87,7 +87,6 @@ export default function ArticleForm({
     control,
     handleSubmit,
     setValue,
-    getValues,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(articleSchema),
@@ -103,10 +102,11 @@ export default function ArticleForm({
   });
 
   const { mutate, isPending } = useSaveArticle(siteId);
-  const { mutate: mutateUpdate, isPending: isPendingUpdate } = useUpdateArticle(
-    siteId,
-    articleId,
-  );
+  const {
+    mutate: mutateUpdate,
+    mutateAsync: mutateUpdateAsync,
+    isPending: isPendingUpdate,
+  } = useUpdateArticle(siteId, articleId);
   const { mutate: mutateDelete } = useDeleteArticle(siteId);
 
   const handleDelete = (articleId: any) => {
@@ -196,6 +196,33 @@ export default function ArticleForm({
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });
         },
+      });
+    }
+  };
+
+  const handleAutoSave = async (payload: any) => {
+    try {
+      await mutateUpdateAsync(payload);
+
+      toast({
+        title: "Article updated",
+        description: "Article was successfully updated.",
+      });
+
+      queryClient.refetchQueries({
+        queryKey: ["articles", siteId],
+      });
+
+      queryClient.refetchQueries({
+        queryKey: ["article", siteId, articleId],
+      });
+    } catch (error: any) {
+      const { errors } = error?.response?.data || {};
+      toast({
+        title: "Something went wrong",
+        description: renderErrorList(errors),
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
       });
     }
   };
@@ -293,8 +320,6 @@ export default function ArticleForm({
     videoEditButtons: ["videoRemove", "videoSize"],
     videoResize: true,
   };
-
-  console.log(getValues("created_by_id"));
 
   // @ts-ignore
   return (
@@ -398,7 +423,7 @@ export default function ArticleForm({
                           }
                         },
 
-                        keyup(this: any, e: any) {
+                        keyup(this: any) {
                           const selection = this.selection?.element();
                           const isInsideBold = selection?.closest("b, strong");
                           const toolbarBoldActive = this.format.is("bold");
@@ -411,7 +436,8 @@ export default function ArticleForm({
                         keydown(this: any, e: any) {
                           if (e.key === "Enter") {
                             const selection = this.selection?.element();
-                            const isInsideBold = selection?.closest("b, strong");
+                            const isInsideBold =
+                              selection?.closest("b, strong");
                             const toolbarBoldActive = this.format.is("bold");
 
                             if (!toolbarBoldActive && isInsideBold) {
@@ -485,6 +511,16 @@ export default function ArticleForm({
                     onModelChange={(newContent: string) => {
                       field.onChange(newContent);
                       setHasUnsavedChanges(true);
+                    }}
+                    onAutoSave={async (html, milestone) => {
+                      const payload = {
+                        text: html,
+                        auto_save: true,
+                        milestone,
+                      };
+                      if (articleId) {
+                        await handleAutoSave(payload);
+                      }
                     }}
                   />
                 </>
