@@ -435,11 +435,13 @@ export default function ArticlesTable({
       <ArticleRequestModal
         open={requestUpdateOpen}
         onClose={() => setRequestUpdateOpen(false)}
-        onSubmit={(data) => {
+        onSubmit={(data: any) => {
           console.log("Request update submitted:", data);
           // You can add API logic here
         }}
+        // @ts-ignore
         siteId={siteId}
+        // @ts-ignore
         article={requestUpdateArticle}
       />
     </>

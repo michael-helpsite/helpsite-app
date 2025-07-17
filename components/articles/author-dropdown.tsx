@@ -15,7 +15,7 @@ import { useTeamMembers } from "@/hooks/teams/useTeamMembers";
 import { Label } from "@/components/ui/label";
 
 type AuthorDropdownProps = {
-  value?: number;
+  value?: number | string;
   onChange?: (id: string) => void;
 };
 

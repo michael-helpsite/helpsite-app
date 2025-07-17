@@ -1,5 +1,3 @@
-// VersionHistorySheet with the default floating rounded X removed using hideClose
-
 "use client";
 
 import React, { useState } from "react";
@@ -11,7 +9,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2Icon, ArrowLeft, X } from "lucide-react";
+import { Loader2Icon, ArrowLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useArticleVersions } from "@/hooks/articles/useArticleVersions";
@@ -31,11 +29,10 @@ export function VersionHistorySheet({
   const queryClient = useQueryClient();
   const [previewVersion, setPreviewVersion] = useState<any | null>(null);
 
-  const {
-    data: versions = [],
-    isLoading,
-    error,
-  } = useArticleVersions(siteId, articleId);
+  const { data: versions = [], isLoading } = useArticleVersions(
+    siteId,
+    articleId,
+  );
 
   console.log(versions);
 
@@ -113,7 +110,7 @@ export function VersionHistorySheet({
                 <div className="absolute left-[13px] bottom-0 w-2 h-2 rounded-full border-2 border-[#A1A1AA] bg-background z-10" />
 
                 {/* Timeline items */}
-                {versions.map((version) => (
+                {versions.map((version: any) => (
                   <div
                     key={version.id}
                     className={`relative flex items-center p-2 pr-4 rounded-lg group transition-colors ${

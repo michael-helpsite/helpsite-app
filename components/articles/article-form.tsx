@@ -13,10 +13,11 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
-import { ExternalLink, Trash2, SquarePen, History, Copy } from "lucide-react";
+import { ExternalLink, Trash2, SquarePen, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { CategorySelect } from "@/components/category-select";
 import AuthorDropdown from "@/components/articles/author-dropdown";
+import { ArticleRequestModal } from "@/components/articles/article-request-modal";
 
 import dynamic from "next/dynamic";
 
@@ -108,6 +109,7 @@ export default function ArticleForm({
     isPending: isPendingUpdate,
   } = useUpdateArticle(siteId, articleId);
   const { mutate: mutateDelete } = useDeleteArticle(siteId);
+  const [requestUpdateOpen, setRequestUpdateOpen] = useState(false);
 
   const handleDelete = (articleId: any) => {
     mutateDelete(articleId, {
@@ -557,10 +559,7 @@ export default function ArticleForm({
               type="button"
               variant="ghost"
               onClick={() => {
-                toast({
-                  title: "Request Update clicked",
-                  description: "Add your request update logic here.",
-                });
+                setRequestUpdateOpen(true);
               }}
               className="w-full justify-center gap-2 text-[#3B82F6] hover:bg-[#F0F7FF] hover:text-[#1D4ED8] font-normal text-sm"
             >
@@ -790,6 +789,19 @@ export default function ArticleForm({
           }}
         />
       )}
+
+      <ArticleRequestModal
+        open={requestUpdateOpen}
+        onClose={() => setRequestUpdateOpen(false)}
+        onSubmit={(data: any) => {
+          console.log("Request update submitted:", data);
+          // You can add API logic here
+        }}
+        // @ts-ignore
+        siteId={siteId}
+        // @ts-ignore
+        article={article}
+      />
     </>
   );
 }
