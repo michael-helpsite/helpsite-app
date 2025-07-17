@@ -47,7 +47,7 @@ const articleSchema = z.object({
   visibility: z.enum(["public_visibility", "internal_visibility"]),
   category_id: z.string(),
   keywords: z.string().optional(),
-  created_by_id: z.number(),
+  created_by_id: z.string(),
 });
 
 interface ArticleFormProps {
