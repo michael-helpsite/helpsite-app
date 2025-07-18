@@ -118,10 +118,10 @@ export function ArticleRequestModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="w-full h-screen max-w-none rounded-none bg-white sm:w-[400px] sm:h-auto sm:rounded-lg">
-        <DialogHeader>
-          <DialogTitle>Article request</DialogTitle>
-          <p className="text-[12px] text-gray-500 font-[300]">
+      <DialogContent className="w-full h-screen max-w-none rounded-none bg-white sm:w-[512px] sm:h-auto sm:rounded-lg">
+        <DialogHeader className="text-left">
+          <DialogTitle className="text-left">Article request</DialogTitle>
+          <p className="text-left text-[12px] text-gray-500 font-[300]">
             Describe what you want for the article.
           </p>
         </DialogHeader>

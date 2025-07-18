@@ -68,7 +68,7 @@ export function NotificationsSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        className="font-sans leading-5 p-0 w-screen h-screen max-w-none sm:w-[400px] sm:h-auto sm:max-w-md"
+        className="w-full h-screen font-sans leading-5 p-0 max-w-none sm:w-[384px] sm:h-full sm:max-w-md"
         side="right"
       >
         <div className="border-b border-gray-200 w-full pb-2 mb-2 mt-7">
