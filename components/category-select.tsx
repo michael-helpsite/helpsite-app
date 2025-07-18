@@ -2,86 +2,130 @@
 
 import * as React from "react";
 import { useState, useMemo } from "react";
+import { useCategories } from "@/hooks/categories/useCategories";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Search, ChevronDown, Plus } from "lucide-react";
-import { useCategories } from "@/hooks/useCategories";
+import {
+  ChevronsUpDown,
+  Loader2,
+  Search,
+  Folder,
+  FileText,
+  Check,
+  Plus,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { NewCategoryDialog } from "@/app/(protected)/sites/[siteId]/(customize)/categories/category-dialog";
 
-interface CategorySelectProps {
-  siteId: any;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-}
+type Props = {
+  siteId: string;
+  value: string | null;
+  onChange: (categoryId: string) => void;
+};
 
-export const CategorySelect: React.FC<CategorySelectProps> = ({
-  siteId,
-  value,
-  onChange,
-  placeholder = "Select a category",
-}) => {
+export default function CategoryDropdown({ siteId, value, onChange }: Props) {
   const { data: categoriesData, isLoading, isError } = useCategories(siteId);
   const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(false);
   const [openModal, setOpenModal] = useState(false);
+
+  const filterCategories = (categories: any[], query: string): any[] => {
+    const lower = query.toLowerCase();
+
+    return categories
+      .map((cat) => {
+        const matches = cat.title.toLowerCase().includes(lower);
+        const filteredChildren = cat.subcategories
+          ? filterCategories(cat.subcategories, query)
+          : [];
+        if (matches || filteredChildren.length > 0) {
+          return {
+            ...cat,
+            subcategories: filteredChildren,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+  };
 
   const filteredCategories = useMemo(() => {
     if (!categoriesData) return [];
     if (!search.trim()) return categoriesData;
-    const lowerSearch = search.toLowerCase();
-    return categoriesData.filter((category: any) =>
-      category.title.toLowerCase().includes(lowerSearch),
-    );
+    return filterCategories(categoriesData, search.trim());
   }, [categoriesData, search]);
 
+  const findSelectedCategory = (categories: any[]): any => {
+    for (const cat of categories) {
+      if (cat.id.toString() === value) return cat;
+      if (cat.subcategories) {
+        const found = findSelectedCategory(cat.subcategories);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  const selectedCategory = findSelectedCategory(categoriesData || []);
+
   if (isLoading) {
-    return <Loader2 className="animate-spin h-6 w-6 text-muted-foreground" />;
+    return (
+      <div className="w-[280px] px-4 py-2 flex items-center justify-center border rounded-md">
+        <Loader2 className="animate-spin h-5 w-5 text-muted-foreground" />
+      </div>
+    );
   }
 
   if (isError || !categoriesData) {
-    return <p className="text-sm text-red-500">Failed to load categories.</p>;
+    return (
+      <div className="w-[280px] px-4 py-2 border rounded-md text-sm text-red-500">
+        Failed to load categories.
+      </div>
+    );
   }
-
-  const selectedCategory = categoriesData.find(
-    (category: any) => category.id.toString() === value,
-  );
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
-            className="justify-between w-full h-10 rounded-md text-left font-normal mt-2 border border-[#E4E4E7] bg-white"
+            className="w-[280px] h-10 rounded-md justify-between px-3 py-2 bg-white border border-[#E4E4E7] text-left font-normal"
           >
-            {selectedCategory?.title || placeholder}
-            <ChevronDown className="w-4 h-4 opacity-50" />
+            <div className="flex flex-col text-start leading-tight truncate">
+              <span className="text-sm font-medium text-black truncate">
+                {selectedCategory?.title ?? "Select a category"}
+              </span>
+              <span className="text-xs text-muted-foreground truncate">
+                {selectedCategory?.description ?? ""}
+              </span>
+            </div>
+            <ChevronsUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
+          className="w-[320px] max-h-[400px] overflow-y-auto p-0"
           align="start"
-          className="w-[var(--radix-dropdown-menu-trigger-width)] p-0 mt-0 rounded-lg border border-[#E4E4E7] bg-white"
         >
-          {/* Search Bar */}
-          <div className="px-3 py-2 border-b border-[#E4E4E7] flex items-center gap-2">
-            <Search className="w-4 h-4 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Search category..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-8 text-sm bg-transparent border-0 p-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none placeholder:text-muted-foreground text-black"
-            />
+          {/* Search Input */}
+          <div className="px-2 py-1 border-b">
+            <div className="flex items-center gap-1 rounded-md px-2 py-1">
+              <Search className="h-4 w-4 text-muted-foreground" />
+              <Input
+                className="bg-transparent border-none outline-none shadow-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-1 py-0 h-6 text-sm placeholder:text-muted-foreground"
+                placeholder="Search category..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
 
-          {/* Create new category */}
           <DropdownMenuItem
             onClick={() => setOpenModal(true)}
             className="flex items-center gap-2 cursor-pointer px-3 py-2 text-sm hover:bg-gray-50"
@@ -90,28 +134,18 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
             Create new category
           </DropdownMenuItem>
 
-          {/* Divider below Create new category */}
           <div className="border-b border-[#E4E4E7]" />
 
-          {/* Category List */}
-          {filteredCategories.length > 0 ? (
-            filteredCategories.map((category: any) => (
-              <DropdownMenuItem
-                key={`parent-${category.id}`}
-                onClick={() => onChange(category.id.toString())}
-                className="cursor-pointer pl-9 pr-3 py-2 text-sm hover:bg-gray-50 text-black"
-              >
-                {category.title}
-              </DropdownMenuItem>
-            ))
+          {/* Category Items */}
+          {filteredCategories.length === 0 ? (
+            <p className="p-2 text-muted-foreground text-sm">
+              No results found.
+            </p>
           ) : (
-            <div className="p-3 text-sm text-muted-foreground">
-              No categories found.
-            </div>
+            renderCategoryTree(filteredCategories, 0, value, onChange, setOpen)
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-
       <NewCategoryDialog
         siteId={siteId}
         categories={categoriesData}
@@ -127,4 +161,52 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
       />
     </>
   );
-};
+}
+
+// 🔁 Recursive nested rendering with vertical line + indent
+function renderCategoryTree(
+  categories: any[],
+  depth: number,
+  selectedId: string | null,
+  onSelect: (id: string) => void,
+  setOpen: (open: boolean) => void,
+): React.ReactNode[] {
+  return categories.flatMap((category) => {
+    const isLeaf =
+      !category.subcategories || category.subcategories.length === 0;
+    const Icon = isLeaf ? FileText : Folder;
+
+    const current = (
+      <DropdownMenuItem
+        key={category.id}
+        onClick={() => {
+          onSelect(category.id.toString());
+          setOpen(false);
+        }}
+        className="flex justify-between items-center text-sm pr-2"
+      >
+        <div
+          className={`ml-${depth * 2} flex items-center gap-2 pl-3 border-l border-muted`}
+        >
+          <Icon className="w-4 h-4 text-muted-foreground" />
+          <span>{category.title}</span>
+        </div>
+        {selectedId === category.id.toString() && (
+          <Check className="h-4 w-4 text-primary" />
+        )}
+      </DropdownMenuItem>
+    );
+
+    const children = !isLeaf
+      ? renderCategoryTree(
+          category.subcategories,
+          depth + 1,
+          selectedId,
+          onSelect,
+          setOpen,
+        )
+      : [];
+
+    return [current, ...children];
+  });
+}

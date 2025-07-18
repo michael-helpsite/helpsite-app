@@ -15,9 +15,9 @@ import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
 import { ExternalLink, Trash2, SquarePen, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { CategorySelect } from "@/components/category-select";
 import AuthorDropdown from "@/components/articles/author-dropdown";
 import { ArticleRequestModal } from "@/components/articles/article-request-modal";
+import CategorySelect from "@/components/category-select";
 
 import dynamic from "next/dynamic";
 
@@ -637,6 +637,7 @@ export default function ArticleForm({
                 control={control}
                 render={({ field: { value, onChange } }) => (
                   <CategorySelect
+                    // @ts-ignore
                     siteId={siteId}
                     value={value}
                     onChange={onChange}
