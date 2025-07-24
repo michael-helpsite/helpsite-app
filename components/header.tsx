@@ -5,7 +5,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import SiteSwitcher from "@/components/site-switcher";
-import { Bell } from "lucide-react";
+import { BellDot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationsSheet } from "@/components/articles/notifications-sheet";
 
@@ -37,7 +37,7 @@ export default function Header({ children, className }: HeaderProps) {
             size="icon"
             onClick={() => setNotificationsOpen(true)}
           >
-            <Bell className="w-5 h-5" />
+            <BellDot className="w-5 h-5" />
           </Button>
         </div>
       </div>

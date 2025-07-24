@@ -1,14 +1,24 @@
 import { useMutation } from "@tanstack/react-query";
-import api from "@/lib/axios";
+import { TypedSupabaseClient } from "@/utils/types";
+import { TablesUpdate } from "@/utils/database.types";
 
-export function useUpdateNotification() {
+type UpdateNotificationInput = {
+  id: number;
+  payload: TablesUpdate<"user_notifications">;
+};
+
+export const useUpdateNotification = (client: TypedSupabaseClient) => {
   return useMutation({
-    mutationFn: async ({ notificationId, payload }: any) => {
-      const { data } = await api.patch(
-        `/api/v2/notifications/${notificationId}`,
-        payload,
-      );
+    mutationFn: async ({ id, payload }: UpdateNotificationInput) => {
+      const { data, error } = await client
+        .from("user_notifications")
+        .update(payload)
+        .eq("id", id)
+        .select("*")
+        .single();
+
+      if (error || !data) throw error;
       return data;
     },
   });
-}
+};

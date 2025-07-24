@@ -37,6 +37,9 @@ import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { renderErrorList } from "@/lib/formatter";
 import { useQueryClient } from "@tanstack/react-query";
+import useSupabaseBrowser from "@/utils/supabase-browser";
+import { useCreateNotification } from "@/hooks/notifications/useCreateNotification";
+import { useSession } from "next-auth/react";
 
 const schema = z.object({
   assignedTo: z.string().min(1, "Assigned team member is required"),
@@ -61,7 +64,18 @@ export function ArticleRequestModal({
   article,
 }: ArticleRequestModalProps) {
   const { toast } = useToast();
+  const supabase = useSupabaseBrowser();
   const queryClient = useQueryClient();
+  const { data: session, status } = useSession();
+
+  const user = {
+    // @ts-ignore
+    id: status == "authenticated" ? session?.user_id : "",
+    // @ts-ignore
+    name: status == "authenticated" ? session?.full_name : "",
+    email: status == "authenticated" ? session?.user?.email : "",
+    avatar: status == "authenticated" ? session?.user?.image : "CN",
+  };
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -81,10 +95,11 @@ export function ArticleRequestModal({
 
   const { data: { users = [] } = {} } = useTeamMembers();
   const { mutateAsync: createArticleRequest } = useCreateArticleRequest(siteId);
+  const { mutateAsync: createNotification } = useCreateNotification(supabase);
 
   const handleFormSubmit = async (values: FormValues) => {
     try {
-      await createArticleRequest({
+      const result = await createArticleRequest({
         main_request: values.mainRequest,
         description: values.description,
         due_on: null, // Or include due_on in your form if needed
@@ -92,6 +107,24 @@ export function ArticleRequestModal({
         user_id: values.assignedTo,
         article_id:
           values.relatedArticle !== "none" ? values.relatedArticle : null,
+      });
+
+      await createNotification({
+        user_id: Number(values.assignedTo),
+        content: {
+          main_request: values.mainRequest,
+          description: values.description,
+        },
+        metadata: {
+          type: "article_request",
+          article_request_id: result.id,
+          due_on: null,
+          copy_sent: false,
+          article_id:
+            values.relatedArticle !== "none" ? values.relatedArticle : null,
+          article_title: article?.title,
+          author: user,
+        },
       });
 
       toast({

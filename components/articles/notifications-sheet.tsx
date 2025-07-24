@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Tooltip,
   TooltipContent,
@@ -19,7 +19,9 @@ import { useNotifications } from "@/hooks/notifications/useNotifications";
 import { useUpdateNotification } from "@/hooks/notifications/useUpdateNotification";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
-import { useQueryClient } from "@tanstack/react-query";
+import useSupabaseBrowser from "@/utils/supabase-browser";
+import { useSession } from "next-auth/react";
+import { useParams, useRouter } from "next/navigation";
 
 type NotificationsSheetProps = {
   open: boolean;
@@ -30,12 +32,26 @@ export function NotificationsSheet({
   open,
   onOpenChange,
 }: NotificationsSheetProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const queryClient = useQueryClient();
+  const [expandedId] = useState<string | null>(null);
+  const supabase = useSupabaseBrowser();
+  const { siteId } = useParams();
 
-  const { data: notifications = [], isLoading, error } = useNotifications();
-  const { mutateAsync: updateNotification } = useUpdateNotification();
+  const { data: session, status } = useSession();
+
+  const user = {
+    // @ts-ignore
+    id: status == "authenticated" ? session?.user_id : "",
+  };
+
+  const {
+    data: notifications = [],
+    isLoading,
+    error,
+  } = useNotifications(supabase, user.id);
+
+  const { mutateAsync: updateNotification } = useUpdateNotification(supabase);
   const { toast } = useToast();
+  const router = useRouter();
 
   const formatDate = (isoDate: string) => {
     const date = new Date(isoDate);
@@ -45,11 +61,9 @@ export function NotificationsSheet({
   const handleMarkAsRead = async (noteId: number) => {
     try {
       await updateNotification({
+        // @ts-ignore
         notificationId: noteId,
         payload: { read: true },
-      });
-      queryClient.refetchQueries({
-        queryKey: ["notifications"],
       });
       toast({
         title: "Notification marked as read",
@@ -92,29 +106,31 @@ export function NotificationsSheet({
 
           {notifications.map((note: any) => {
             const isExpanded = expandedId === note.id;
+            const authorName = note?.metadata?.author?.name ?? "System";
+            const avatarAlt = authorName.charAt(0);
+
             return (
               <div
                 key={note.id}
                 className="relative p-3 rounded cursor-pointer group hover:bg-gray-100"
-                onClick={() => setExpandedId(isExpanded ? null : note.id)}
+                onClick={() => {
+                  router.push(
+                    `/sites/${siteId}/articles/${note.metadata.article_id}/edit`,
+                  );
+                  //setExpandedId(isExpanded ? null : note.id);
+                }}
               >
                 <div className="flex justify-between items-start mb-1">
                   <div className="flex gap-2 items-start">
                     <Avatar className="w-6 h-6">
-                      {note.author_avatar ? (
-                        <AvatarImage
-                          src={note.author_avatar}
-                          alt={note.author}
-                        />
-                      ) : (
-                        <AvatarFallback>
-                          {note.author?.charAt(0)}
-                        </AvatarFallback>
-                      )}
+                      {/* Optional: replace with actual author avatar if available */}
+                      <AvatarFallback>{avatarAlt}</AvatarFallback>
                     </Avatar>
                     <div>
                       <span className="text-xs text-gray-500 font-medium">
-                        Article Request
+                        {note.metadata?.type === "article_request"
+                          ? "Article Request"
+                          : "Notification"}
                       </span>
                     </div>
                   </div>
@@ -156,7 +172,7 @@ export function NotificationsSheet({
                               className="h-5 w-5"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                console.log("Delete clicked"); // Placeholder
+                                console.log("Delete clicked");
                               }}
                             >
                               <Image
@@ -175,20 +191,24 @@ export function NotificationsSheet({
                 </div>
 
                 <div className="ml-6 pl-1">
+                  <div className="text-sm text-[#71717A] leading-5 font-semibold mb-1">
+                    {note.metadata?.article_title ?? "(No title)"}
+                  </div>
+
                   <div className="text-sm text-black leading-5 font-semibold mb-1">
-                    {note.notifiable.main_request}
+                    {note.content?.main_request ?? "(No title)"}
                   </div>
 
                   <div className="text-sm text-black whitespace-pre-wrap leading-5 mb-1">
                     {isExpanded
-                      ? note.notifiable.description
-                      : `${note.notifiable.description.slice(0, 100)}${
-                          note.notifiable.description.length > 100 ? "..." : ""
+                      ? note.content?.description
+                      : `${note.content?.description?.slice(0, 100) ?? ""}${
+                          note.content?.description?.length > 100 ? "..." : ""
                         }`}
                   </div>
 
                   <div className="text-[11px] text-gray-500 font-light">
-                    {note.author}
+                    {authorName}
                   </div>
                 </div>
               </div>
