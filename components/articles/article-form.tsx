@@ -13,9 +13,11 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useSaveArticle } from "@/hooks/useSaveArticle";
 import { useRouter } from "next/navigation";
 import AutoWriterModal from "@/components/articles/auto-writer-modal";
-import { ExternalLink, Trash2 } from "lucide-react";
+import { ExternalLink, Trash2, SquarePen, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { CategorySelect } from "@/components/category-select";
+import AuthorDropdown from "@/components/articles/author-dropdown";
+import { ArticleRequestModal } from "@/components/articles/article-request-modal";
+import CategorySelect from "@/components/category-select";
 
 import dynamic from "next/dynamic";
 
@@ -36,6 +38,9 @@ import { LoadingButton } from "@/components/loading-button";
 import { useDeleteArticle } from "@/hooks/useDeleteArticle";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRollbar } from "@rollbar/react";
+import { VersionHistorySheet } from "@/components/articles/version-history-modal";
+import { useSession } from "next-auth/react";
+import { useGetAccountPlan } from "@/hooks/accounts/useGetAccountPlan";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -44,6 +49,7 @@ const articleSchema = z.object({
   visibility: z.enum(["public_visibility", "internal_visibility"]),
   category_id: z.string(),
   keywords: z.string().optional(),
+  created_by_id: z.preprocess((val) => String(val), z.string()),
 });
 
 interface ArticleFormProps {
@@ -52,6 +58,7 @@ interface ArticleFormProps {
   siteId?: string | string[];
   article?: any;
   articleId?: string | string[];
+  currentUserName?: string; // <-- add this
 }
 
 export default function ArticleForm({
@@ -61,6 +68,8 @@ export default function ArticleForm({
   article,
   articleId,
 }: ArticleFormProps) {
+  const { data: accountPlan, isLoading: isLoadingAccountPlan } =
+    useGetAccountPlan();
   const { toast } = useToast();
   const rollbar = useRollbar();
   const queryClient = useQueryClient();
@@ -70,6 +79,10 @@ export default function ArticleForm({
   const pendingInsertRef = useRef<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [disableWarning, setDisableWarning] = useState(false);
+  const [openViewHistoryModal, setOpenViewHistoryModal] = useState(false);
+  const { data: session, status } = useSession();
+  // @ts-ignore
+  const currentUserId = status === "authenticated" ? session?.user_id : null;
 
   useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
@@ -88,15 +101,19 @@ export default function ArticleForm({
       visibility: article?.visibility || "public_visibility",
       category_id: article?.category_id?.toString() || "",
       keywords: article?.keywords || "",
+      created_by_id:
+        article?.created_by_id?.toString() || currentUserId.toString() || "",
     },
   });
 
   const { mutate, isPending } = useSaveArticle(siteId);
-  const { mutate: mutateUpdate, isPending: isPendingUpdate } = useUpdateArticle(
-    siteId,
-    articleId,
-  );
+  const {
+    mutate: mutateUpdate,
+    mutateAsync: mutateUpdateAsync,
+    isPending: isPendingUpdate,
+  } = useUpdateArticle(siteId, articleId);
   const { mutate: mutateDelete } = useDeleteArticle(siteId);
+  const [requestUpdateOpen, setRequestUpdateOpen] = useState(false);
 
   const handleDelete = (articleId: any) => {
     mutateDelete(articleId, {
@@ -185,6 +202,33 @@ export default function ArticleForm({
             action: <ToastAction altText="Try again">Try again</ToastAction>,
           });
         },
+      });
+    }
+  };
+
+  const handleAutoSave = async (payload: any) => {
+    try {
+      await mutateUpdateAsync(payload);
+
+      toast({
+        title: "Article updated",
+        description: "Article was successfully updated.",
+      });
+
+      queryClient.refetchQueries({
+        queryKey: ["articles", siteId],
+      });
+
+      queryClient.refetchQueries({
+        queryKey: ["article", siteId, articleId],
+      });
+    } catch (error: any) {
+      const { errors } = error?.response?.data || {};
+      toast({
+        title: "Something went wrong",
+        description: renderErrorList(errors),
+        variant: "destructive",
+        action: <ToastAction altText="Try again">Try again</ToastAction>,
       });
     }
   };
@@ -343,6 +387,13 @@ export default function ArticleForm({
                 Auto-Write Article (Beta)
               </Button>
             </div>
+
+            <Controller
+              name="created_by_id"
+              control={control}
+              render={({ field }) => <input type="hidden" {...field} />}
+            />
+
             <Controller
               name="text"
               control={control}
@@ -378,7 +429,7 @@ export default function ArticleForm({
                           }
                         },
 
-                        keyup(this: any, e: any) {
+                        keyup(this: any) {
                           const selection = this.selection?.element();
                           const isInsideBold = selection?.closest("b, strong");
                           const toolbarBoldActive = this.format.is("bold");
@@ -391,7 +442,8 @@ export default function ArticleForm({
                         keydown(this: any, e: any) {
                           if (e.key === "Enter") {
                             const selection = this.selection?.element();
-                            const isInsideBold = selection?.closest("b, strong");
+                            const isInsideBold =
+                              selection?.closest("b, strong");
                             const toolbarBoldActive = this.format.is("bold");
 
                             if (!toolbarBoldActive && isInsideBold) {
@@ -466,6 +518,15 @@ export default function ArticleForm({
                       field.onChange(newContent);
                       setHasUnsavedChanges(true);
                     }}
+                    onAutoSave={async (html, milestone) => {
+                      const payload = {
+                        text: html,
+                        save_type: milestone ? "milestone" : "autosave",
+                      };
+                      if (articleId) {
+                        await handleAutoSave(payload);
+                      }
+                    }}
                   />
                 </>
               )}
@@ -496,6 +557,18 @@ export default function ArticleForm({
             >
               Save & Done
             </LoadingButton>
+
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setRequestUpdateOpen(true);
+              }}
+              className="w-full justify-center gap-2 text-[#3B82F6] hover:bg-[#F0F7FF] hover:text-[#1D4ED8] font-normal text-sm"
+            >
+              <SquarePen className="h-5 w-5" />
+              Request Update
+            </Button>
 
             {/* Status Field */}
             <div>
@@ -567,6 +640,7 @@ export default function ArticleForm({
                 control={control}
                 render={({ field: { value, onChange } }) => (
                   <CategorySelect
+                    // @ts-ignore
                     siteId={siteId}
                     value={value}
                     onChange={onChange}
@@ -594,42 +668,118 @@ export default function ArticleForm({
               />
             </div>
 
-            {/* Metadata + Delete */}
+            <Controller
+              name="created_by_id"
+              control={control}
+              render={({ field }) => (
+                <AuthorDropdown value={field.value} onChange={field.onChange} />
+              )}
+            />
+
             {article && (
               <div className="space-y-4 pt-4">
-                <div className="text-[12px] leading-[16px] text-[#71717A] space-y-2">
-                  <p>
-                    <span className="font-medium">Created:</span>{" "}
-                    {article.created_at_human} by
-                    <span className="text-[#71717A] font-medium">
-                      {" "}
-                      {article.created_by?.full_name}
+                {/* Created and Updated */}
+                <div className="text-[12px] leading-[16px] text-muted-foreground space-y-1">
+                  <p className="flex items-center gap-1">
+                    <span className="font-normal text-gray-500">Created:</span>
+                    {article.created_at_date || "2025-04-19"}
+                    <span className="flex items-center gap-1 ml-1">
+                      by
+                      <span className="flex items-center gap-1">
+                        <span className="rounded-full bg-gray-100 px-1 text-[10px] font-medium text-gray-500">
+                          vi
+                        </span>
+                        <span className="font-normal text-gray-500">
+                          {article.created_by?.full_name || "<username>"}
+                        </span>
+                      </span>
                     </span>
                   </p>
-                  <p>
-                    <span className="font-medium">Updated:</span>{" "}
-                    {article.updated_at_human} by
-                    <span className="text-[#71717A] font-medium">
-                      {" "}
-                      {article.updated_by?.full_name}
+                  <p className="flex items-center gap-1">
+                    <span className="font-normal text-gray-500">Updated:</span>
+                    {article.updated_at_date || "2025-04-20"}
+                    <span className="flex items-center gap-1 ml-1">
+                      by
+                      <span className="flex items-center gap-1">
+                        <span className="rounded-full bg-gray-100 px-1 text-[10px] font-normal text-gray-500">
+                          vi
+                        </span>
+                        <span className="font-normal text-gray-500">
+                          {article.updated_by?.full_name || "<username>"}
+                        </span>
+                      </span>
                     </span>
                   </p>
                 </div>
 
-                <div className="pb-4">
-                  <ConfirmDialog
-                    title="Delete Article?"
-                    description={`Are you sure you want to delete "${article.title}"? This action cannot be undone.`}
-                    confirmText="Delete"
-                    cancelText="Cancel"
-                    onConfirm={() => handleDelete(article.id)}
-                    triggerText={
-                      <Button className="bg-[#FAFAFA] text-[#DC2626] shadow-none drop-shadow-none mt-4">
-                        <Trash2 className="h-4" /> Delete Article
-                      </Button>
-                    }
-                  />
+                {/* Draft last saved */}
+                <div className="text-xs text-muted-foreground">
+                  Draft last saved by{" "}
+                  <span className="font-normal">
+                    {article.updated_by?.full_name || "<user_Name>"}
+                  </span>
+                  <br />
+                  <span>
+                    {article.updated_at_human || "Mon dd yyyy, 00:00 MM"}
+                  </span>
                 </div>
+
+                {/* View History */}
+                {!isLoadingAccountPlan &&
+                  ["Plus", "Gold", "Enterprise"].includes(
+                    accountPlan?.current_product?.name,
+                  ) && (
+                    <Button
+                      variant="outline"
+                      className="w-full justify-center gap-2 rounded-lg border border-gray-300 py-2"
+                      onClick={() => setOpenViewHistoryModal(true)}
+                      type="button"
+                    >
+                      View drafts & version history
+                    </Button>
+                  )}
+
+                {openViewHistoryModal && (
+                  <VersionHistorySheet
+                    open={openViewHistoryModal}
+                    onClose={() => setOpenViewHistoryModal(false)}
+                    siteId={siteId}
+                    articleId={article.id}
+                  />
+                )}
+
+                {/* Duplicate Article */}
+                <Button
+                  variant="ghost"
+                  className="w-full justify-center gap-2 rounded-lg bg-gray-100 py-2 text-black hover:bg-gray-200"
+                  onClick={() => {
+                    toast({
+                      title: "Duplicate Article clicked",
+                      description: "Add your duplication logic here.",
+                    });
+                  }}
+                  type="button"
+                >
+                  <Copy className="h-5 w-5 text-black" />
+                  Duplicate Article
+                </Button>
+
+                {/* Delete Article */}
+                <ConfirmDialog
+                  title="Delete Article?"
+                  description={`Are you sure you want to delete "${article.title}"? This action cannot be undone.`}
+                  confirmText="Delete"
+                  cancelText="Cancel"
+                  onConfirm={() => handleDelete(article.id)}
+                  triggerText={
+                    <Button
+                      className="w-full justify-center gap-2 bg-transparent text-red-600 shadow-none hover:bg-gray-100"
+                      type="button"
+                    >
+                      <Trash2 className="h-4 w-4" /> Delete Article
+                    </Button>
+                  }
+                />
               </div>
             )}
           </CardContent>
@@ -648,6 +798,19 @@ export default function ArticleForm({
           }}
         />
       )}
+
+      <ArticleRequestModal
+        open={requestUpdateOpen}
+        onClose={() => setRequestUpdateOpen(false)}
+        onSubmit={(data: any) => {
+          console.log("Request update submitted:", data);
+          // You can add API logic here
+        }}
+        // @ts-ignore
+        siteId={siteId}
+        // @ts-ignore
+        article={article}
+      />
     </>
   );
 }

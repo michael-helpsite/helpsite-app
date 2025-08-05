@@ -48,6 +48,7 @@ const authOptions = {
         token.is_invited = user.is_invited;
         token.stripe_customer_id = user.stripe_customer_id;
         token.account_id = user.account_id;
+        token.user_id = user.id;
         token.credentials = {};
       }
 
@@ -66,6 +67,7 @@ const authOptions = {
       session.email = token.email;
       session.account_id = token.account_id;
       session.credentials = token.credentials;
+      session.user_id = token.user_id;
       return session;
     },
   },

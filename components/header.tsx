@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import SiteSwitcher from "@/components/site-switcher";
-import { ExternalLink } from "lucide-react";
+import { BellDot } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { NotificationsSheet } from "@/components/articles/notifications-sheet";
 
 interface HeaderProps {
   children: React.ReactNode;
@@ -12,6 +15,8 @@ interface HeaderProps {
 }
 
 export default function Header({ children, className }: HeaderProps) {
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+
   return (
     <header
       className={cn(
@@ -27,8 +32,20 @@ export default function Header({ children, className }: HeaderProps) {
         </div>
         <div className="flex gap-4 items-center">
           <SiteSwitcher />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setNotificationsOpen(true)}
+          >
+            <BellDot className="w-5 h-5" />
+          </Button>
         </div>
       </div>
+
+      <NotificationsSheet
+        open={notificationsOpen}
+        onOpenChange={setNotificationsOpen}
+      />
     </header>
   );
 }

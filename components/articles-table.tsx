@@ -17,9 +17,9 @@ import {
   Earth,
   Lock,
   MoreVertical,
-  Share2,
   Copy,
   FileMinus,
+  FileSignature,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -46,6 +46,7 @@ import { useUpdateArticleOrder } from "@/hooks/articles/useUpdateArticleOrder";
 import { useDuplicateArticle } from "@/hooks/useDuplicateArticle";
 import { useUnpublishArticle } from "@/hooks/useUnpublishArticle";
 import { useRouter } from "next/navigation";
+import { ArticleRequestModal } from "@/components/articles/article-request-modal";
 
 interface Article {
   id: number;
@@ -74,6 +75,10 @@ export default function ArticlesTable({
   const { mutate: mutateUpdateOrder } = useUpdateArticleOrder(siteId);
   const { mutate: mutateDuplicate } = useDuplicateArticle(siteId);
   const { mutate: mutateUnpublish } = useUnpublishArticle(siteId);
+  const [requestUpdateOpen, setRequestUpdateOpen] = useState(false);
+  const [requestUpdateArticle, setRequestUpdateArticle] = useState<
+    (typeof articles)[0] | null
+  >(null);
 
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
@@ -169,6 +174,11 @@ export default function ArticlesTable({
         });
       },
     });
+  };
+
+  const handleRequestUpdate = (article: (typeof articles)[0]) => {
+    setRequestUpdateArticle(article);
+    setRequestUpdateOpen(true);
   };
 
   const handleDuplicateArticle = (articleId: number) => {
@@ -295,6 +305,10 @@ export default function ArticlesTable({
                   <Pencil className="mr-2 h-4 w-4" />
                   Edit
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleRequestUpdate(row)}>
+                  <FileSignature className="mr-2 h-4 w-4" />
+                  Request Update
+                </DropdownMenuItem>
                 <ConfirmDialog
                   title="Duplicate this article?"
                   description={`We’ll create a copy of this article in the same category. You can rename it and make edits without affecting the original.`}
@@ -361,60 +375,75 @@ export default function ArticlesTable({
     setTableData(articles);
   }, [articles]);
 
+  // @ts-ignore
   return (
-    <TooltipProvider>
-      <DragDropContext onDragEnd={handleDragEnd}>
-        <Droppable droppableId="articles" direction="vertical">
-          {(provided) => (
-            <div
-              ref={provided.innerRef}
-              {...provided.droppableProps}
-              className="w-full border rounded-lg shadow-sm bg-white overflow-x-auto"
-            >
-              <Table>
-                <TableBody>
-                  {table.getRowModel().rows.map((row, index) => (
-                    <Draggable
-                      key={row.original.id}
-                      draggableId={row.original.id.toString()}
-                      index={index}
-                    >
-                      {(provided) => (
-                        <TableRow
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className="cursor-default"
-                        >
-                          {row.getVisibleCells().map((cell) => (
-                            <TableCell
-                              key={cell.id}
-                              className={`p-4 whitespace-nowrap ${
-                                cell.column.id === "drag" ||
-                                cell.column.id === "global"
-                                  ? "w-[52px] text-center"
-                                  : ""
-                              }`}
-                              {...(cell.column.id === "drag"
-                                ? provided.dragHandleProps
-                                : {})}
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext(),
-                              )}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </Droppable>
-      </DragDropContext>
-    </TooltipProvider>
+    <>
+      <TooltipProvider>
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId="articles" direction="vertical">
+            {(provided) => (
+              <div
+                ref={provided.innerRef}
+                {...provided.droppableProps}
+                className="w-full border rounded-lg shadow-sm bg-white overflow-x-auto"
+              >
+                <Table>
+                  <TableBody>
+                    {table.getRowModel().rows.map((row, index) => (
+                      <Draggable
+                        key={row.original.id}
+                        draggableId={row.original.id.toString()}
+                        index={index}
+                      >
+                        {(provided) => (
+                          <TableRow
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className="cursor-default"
+                          >
+                            {row.getVisibleCells().map((cell) => (
+                              <TableCell
+                                key={cell.id}
+                                className={`p-4 whitespace-nowrap ${
+                                  cell.column.id === "drag" ||
+                                  cell.column.id === "global"
+                                    ? "w-[52px] text-center"
+                                    : ""
+                                }`}
+                                {...(cell.column.id === "drag"
+                                  ? provided.dragHandleProps
+                                  : {})}
+                              >
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext(),
+                                )}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
+      </TooltipProvider>
+      <ArticleRequestModal
+        open={requestUpdateOpen}
+        onClose={() => setRequestUpdateOpen(false)}
+        onSubmit={(data: any) => {
+          console.log("Request update submitted:", data);
+          // You can add API logic here
+        }}
+        // @ts-ignore
+        siteId={siteId}
+        // @ts-ignore
+        article={requestUpdateArticle}
+      />
+    </>
   );
 }
