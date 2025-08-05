@@ -40,6 +40,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRollbar } from "@rollbar/react";
 import { VersionHistorySheet } from "@/components/articles/version-history-modal";
 import { useSession } from "next-auth/react";
+import { useGetAccountPlan } from "@/hooks/accounts/useGetAccountPlan";
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -48,7 +49,7 @@ const articleSchema = z.object({
   visibility: z.enum(["public_visibility", "internal_visibility"]),
   category_id: z.string(),
   keywords: z.string().optional(),
-  created_by_id: z.string(),
+  created_by_id: z.preprocess((val) => String(val), z.string()),
 });
 
 interface ArticleFormProps {
@@ -67,6 +68,8 @@ export default function ArticleForm({
   article,
   articleId,
 }: ArticleFormProps) {
+  const { data: accountPlan, isLoading: isLoadingAccountPlan } =
+    useGetAccountPlan();
   const { toast } = useToast();
   const rollbar = useRollbar();
   const queryClient = useQueryClient();
@@ -98,7 +101,8 @@ export default function ArticleForm({
       visibility: article?.visibility || "public_visibility",
       category_id: article?.category_id?.toString() || "",
       keywords: article?.keywords || "",
-      created_by_id: article?.created_by_id?.toString() || currentUserId || "",
+      created_by_id:
+        article?.created_by_id?.toString() || currentUserId.toString() || "",
     },
   });
 
@@ -517,8 +521,7 @@ export default function ArticleForm({
                     onAutoSave={async (html, milestone) => {
                       const payload = {
                         text: html,
-                        auto_save: true,
-                        milestone,
+                        save_type: milestone ? "milestone" : "autosave",
                       };
                       if (articleId) {
                         await handleAutoSave(payload);
@@ -722,14 +725,19 @@ export default function ArticleForm({
                 </div>
 
                 {/* View History */}
-                <Button
-                  variant="outline"
-                  className="w-full justify-center gap-2 rounded-lg border border-gray-300 py-2"
-                  onClick={() => setOpenViewHistoryModal(true)}
-                  type="button"
-                >
-                  View drafts & version history
-                </Button>
+                {!isLoadingAccountPlan &&
+                  ["Plus", "Gold", "Enterprise"].includes(
+                    accountPlan?.current_product?.name,
+                  ) && (
+                    <Button
+                      variant="outline"
+                      className="w-full justify-center gap-2 rounded-lg border border-gray-300 py-2"
+                      onClick={() => setOpenViewHistoryModal(true)}
+                      type="button"
+                    >
+                      View drafts & version history
+                    </Button>
+                  )}
 
                 {openViewHistoryModal && (
                   <VersionHistorySheet

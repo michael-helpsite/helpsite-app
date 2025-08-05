@@ -13,6 +13,17 @@ import { Loader2Icon, ArrowLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useArticleVersions } from "@/hooks/articles/useArticleVersions";
+import {
+  Timeline,
+  TimelineContent,
+  TimelineHeader,
+  TimelineIndicator,
+  TimelineItem,
+  TimelineSeparator,
+  TimelineTitle,
+} from "@/components/ui/timeline";
+import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 export function VersionHistorySheet({
   open,
@@ -27,14 +38,13 @@ export function VersionHistorySheet({
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [previewVersion, setPreviewVersion] = useState<any | null>(null);
 
   const { data: versions = [], isLoading } = useArticleVersions(
     siteId,
     articleId,
   );
-
-  console.log(versions);
 
   const handleApplyVersion = (versionId: string | number) => {
     toast({
@@ -98,75 +108,97 @@ export function VersionHistorySheet({
               />
             </div>
           ) : (
-            <div className="p-4 space-y-4">
-              <div className="relative pl-6">
-                {/* Vertical line */}
-                <div className="absolute left-[18px] top-0 bottom-0 w-0.5 bg-muted-foreground/20 z-0" />
+            <div className="p-6">
+              <Timeline defaultValue={0}>
+                {versions.map((version: any, index: number) => {
+                  const hasMilestone = !!version.title;
+                  const isCurrent = version.isCurrent;
 
-                {/* Top small circle */}
-                <div className="absolute left-[13px] top-0 w-2 h-2 rounded-full border-2 border-[#A1A1AA] bg-background z-10" />
-
-                {/* Bottom small circle */}
-                <div className="absolute left-[13px] bottom-0 w-2 h-2 rounded-full border-2 border-[#A1A1AA] bg-background z-10" />
-
-                {/* Timeline items */}
-                {versions.map((version: any) => (
-                  <div
-                    key={version.id}
-                    className={`relative flex items-center p-2 pr-4 rounded-lg group transition-colors ${
-                      version.isCurrent ? "bg-blue-50" : "hover:bg-gray-100"
-                    }`}
-                  >
-                    {/* Dot aligned with vertical line */}
-                    <div className="absolute left-[15px] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-muted-foreground z-10" />
-
-                    {/* Avatar */}
-                    <div className="relative z-20">
-                      <Avatar className="w-10 h-10">
-                        {version.avatar_url ? (
-                          <AvatarImage
-                            src={version.avatar_url}
-                            alt={version.saved_by}
-                          />
+                  return (
+                    <TimelineItem key={version.id} step={index + 1}>
+                      <TimelineHeader>
+                        {hasMilestone ? (
+                          <>
+                            <TimelineSeparator className="bg-[#e0e0e0] w-[2px] min-h-[50px]" />
+                            <TimelineIndicator
+                              className={cn(
+                                "w-3.5 h-3.5 mt-[2px]",
+                                isCurrent
+                                  ? "bg-blue-600 border-blue-600"
+                                  : "bg-white border border-[#a1a1aa]",
+                              )}
+                            />
+                          </>
                         ) : (
-                          <AvatarFallback>
-                            {version.saved_by.charAt(0).toUpperCase()}
-                          </AvatarFallback>
+                          <div className="w-[2px] min-h-[50px] bg-[#e0e0e0] ml-[6px] rounded-sm" />
                         )}
-                      </Avatar>
-                    </div>
 
-                    {/* Version info */}
-                    <div className="ml-4 flex-1">
-                      <p className="text-sm font-medium">
-                        {version.created_at_human}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {version.saved_by}
-                      </p>
-                      {version.isCurrent && (
-                        <span className="text-xs text-blue-600 font-semibold">
-                          Current Version
-                        </span>
-                      )}
-                    </div>
+                        {isCurrent && (
+                          <TimelineTitle className="text-sm font-medium text-blue-600 ml-3">
+                            Current Version
+                          </TimelineTitle>
+                        )}
+                      </TimelineHeader>
 
-                    {/* Button */}
-                    {!version.isCurrent && (
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setPreviewVersion(version)}
-                        >
-                          Open Version
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      <TimelineContent>
+                        <div className="group flex gap-4 items-center p-2 pr-4 rounded-lg hover:bg-gray-100 transition">
+                          {/* Avatar */}
+                          <Avatar className="w-10 h-10 shrink-0">
+                            {version.avatar_url ? (
+                              <AvatarImage
+                                src={version.avatar_url}
+                                alt={version.saved_by}
+                              />
+                            ) : (
+                              <AvatarFallback>
+                                {version.saved_by?.charAt(0).toUpperCase()}
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+
+                          {/* Metadata */}
+                          <div className="flex flex-col flex-1">
+                            <p className="text-sm text-gray-700 font-medium">
+                              {version.created_at_human}
+                            </p>
+                            {version.title && (
+                              <button
+                                type="button"
+                                className="text-sm font-bold text-black text-left hover:underline"
+                                onClick={() => {
+                                  router.push(
+                                    `/sites/${siteId}/articles/${version.article_id}/edit`,
+                                  );
+                                  onClose();
+                                }}
+                              >
+                                {version.title}
+                              </button>
+                            )}
+                            <p className="text-sm text-gray-500">
+                              {version.saved_by}
+                            </p>
+                          </div>
+
+                          {/* Open Version (on hover) */}
+                          {!isCurrent && (
+                            <div className="opacity-0 group-hover:opacity-100 transition ml-auto">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setPreviewVersion(version)}
+                              >
+                                Open Version
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </TimelineContent>
+                    </TimelineItem>
+                  );
+                })}
+              </Timeline>
             </div>
           )}
         </div>

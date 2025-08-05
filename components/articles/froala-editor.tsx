@@ -31,14 +31,17 @@ import "froala-editor/js/plugins/print.min.js";
 import "froala-editor/js/plugins/quote.min.js";
 import "froala-editor/js/plugins/url.min.js";
 
+type SaveType = "autosave" | "milestone";
+
 interface TextEditorProps {
   config?: any;
   onModelChange?: (content: string) => void;
-  onAutoSave?: (content: string, milestone?: boolean) => void;
+  onAutoSave?: (content: string, saveType: SaveType) => void;
 }
 
-const AUTO_SAVE_INTERVAL_MS = 30000; // 30s debounce
+const AUTO_SAVE_INTERVAL_MS = 10 * 1000; // 10 seconds
 const MILESTONE_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+const MILESTONE_MIN_MS = 25 * 60 * 1000; // 25 minutes
 
 export default function TextEditor({
   config,
@@ -49,32 +52,27 @@ export default function TextEditor({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestContentRef = useRef<string>("");
 
-  // This function handles debounced auto-saving of content.
-  // It ensures that auto-save only happens after a delay, and optionally marks some saves as milestones.
   const debouncedAutoSave = (content: string) => {
-    // Update the latest content reference
     latestContentRef.current = content;
 
-    // Clear any existing timeout to prevent overlapping saves
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
-    // Set a new timeout to trigger the auto-save after a delay
     timeoutRef.current = setTimeout(() => {
       const now = Date.now();
       const timeSinceLastSave = now - lastSavedAt.current;
 
-      // Determine if this auto-save should be marked as a milestone
-      // A milestone is created only if the last save was between 25–30 minutes ago
       const isMilestone =
-        timeSinceLastSave >= 25 * 60 * 1000 && // at least 25 minutes
-        timeSinceLastSave <= MILESTONE_INTERVAL_MS; // at most 30 minutes (assuming MILESTONE_INTERVAL_MS = 30 * 60 * 1000)
+        timeSinceLastSave >= MILESTONE_MIN_MS &&
+        timeSinceLastSave <= MILESTONE_INTERVAL_MS;
 
-      // Update the last saved timestamp
+      const saveType: SaveType = isMilestone ? "milestone" : "autosave";
+
       lastSavedAt.current = now;
 
-      // Trigger the actual auto-save callback with the content and milestone flag
-      if (onAutoSave) onAutoSave(content, isMilestone);
-    }, AUTO_SAVE_INTERVAL_MS); // Wait this long after the last change before triggering auto-save
+      if (onAutoSave) {
+        onAutoSave(content, saveType);
+      }
+    }, AUTO_SAVE_INTERVAL_MS);
   };
 
   useEffect(() => {

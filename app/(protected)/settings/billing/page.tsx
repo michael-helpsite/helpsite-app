@@ -368,6 +368,7 @@ export default function BillingPage() {
                       "Custom HTML/CSS",
                       "Private/Internal KB",
                       "Custom Redirects",
+                      "Versioning & Assignments",
                     ].map((item, i) => (
                       <li
                         key={i}
@@ -441,6 +442,7 @@ export default function BillingPage() {
                       "Private/Internal KB",
                       "Custom Roles/Permissions",
                       "Custom Redirects",
+                      "Versioning & Assignments",
                     ].map((item, i) => (
                       <li
                         key={i}
