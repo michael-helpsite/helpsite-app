@@ -24,17 +24,21 @@ import {
 } from "@/components/ui/timeline";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { LoadingButton } from "@/components/loading-button";
+import { useApplyArticleVersion } from "@/hooks/articles/useApplyArticleVersion";
 
 export function VersionHistorySheet({
   open,
   onClose,
   siteId,
   articleId,
+  refetch,
 }: {
   open: boolean;
   onClose: () => void;
   siteId: string | number | any;
   articleId: string | number;
+  refetch?: any;
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -46,14 +50,29 @@ export function VersionHistorySheet({
     articleId,
   );
 
-  const handleApplyVersion = (versionId: string | number) => {
-    toast({
-      title: "Version applied",
-      description: `Version ID ${versionId} has been reverted successfully.`,
-    });
-    queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
-    queryClient.refetchQueries({ queryKey: ["articles", siteId] });
-    onClose();
+  const { mutateAsync: mutateApply, isPending: isPendingMutateApply } =
+    useApplyArticleVersion(siteId, articleId);
+
+  const handleApplyVersion = async (versionId: string | number) => {
+    try {
+      await mutateApply(versionId);
+      toast({
+        title: "Version applied",
+        description: `Version ID ${versionId} has been reverted successfully.`,
+      });
+      refetch();
+
+      queryClient.refetchQueries({
+        queryKey: ["articles", siteId],
+      });
+      onClose();
+    } catch (error: any) {
+      toast({
+        title: "Failed to apply version",
+        description: error?.message ?? "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -212,13 +231,14 @@ export function VersionHistorySheet({
               + Add to version history
             </Button>
           ) : (
-            <Button
+            <LoadingButton
               type="button"
               variant="outline"
+              loading={isPendingMutateApply}
               onClick={() => handleApplyVersion(previewVersion.id)}
             >
               Revert to this version
-            </Button>
+            </LoadingButton>
           )}
         </div>
       </SheetContent>

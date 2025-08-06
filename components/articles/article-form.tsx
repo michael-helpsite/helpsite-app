@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -58,7 +58,8 @@ interface ArticleFormProps {
   siteId?: string | string[];
   article?: any;
   articleId?: string | string[];
-  currentUserName?: string; // <-- add this
+  currentUserName?: string;
+  refetch?: any;
 }
 
 export default function ArticleForm({
@@ -67,6 +68,7 @@ export default function ArticleForm({
   siteId,
   article,
   articleId,
+  refetch,
 }: ArticleFormProps) {
   const { data: accountPlan, isLoading: isLoadingAccountPlan } =
     useGetAccountPlan();
@@ -91,20 +93,35 @@ export default function ArticleForm({
     control,
     handleSubmit,
     setValue,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(articleSchema),
     defaultValues: {
-      title: article?.title || "",
-      text: article?.text || "",
-      status: article?.status || "draft",
-      visibility: article?.visibility || "public_visibility",
-      category_id: article?.category_id?.toString() || "",
-      keywords: article?.keywords || "",
-      created_by_id:
-        article?.created_by_id?.toString() || currentUserId.toString() || "",
+      title: "",
+      text: "",
+      status: "draft",
+      visibility: "public_visibility",
+      category_id: "",
+      keywords: "",
+      created_by_id: currentUserId?.toString() || "",
     },
   });
+
+  useEffect(() => {
+    if (article) {
+      reset({
+        title: article.title || "",
+        text: article.text || "",
+        status: article.status || "draft",
+        visibility: article.visibility || "public_visibility",
+        category_id: article.category_id?.toString() || "",
+        keywords: article.keywords || "",
+        created_by_id:
+          article.created_by_id?.toString() || currentUserId?.toString() || "",
+      });
+    }
+  }, [article, currentUserId, reset]);
 
   const { mutate, isPending } = useSaveArticle(siteId);
   const {
@@ -209,11 +226,6 @@ export default function ArticleForm({
   const handleAutoSave = async (payload: any) => {
     try {
       await mutateUpdateAsync(payload);
-
-      toast({
-        title: "Article updated",
-        description: "Article was successfully updated.",
-      });
 
       queryClient.refetchQueries({
         queryKey: ["articles", siteId],
@@ -745,6 +757,7 @@ export default function ArticleForm({
                     onClose={() => setOpenViewHistoryModal(false)}
                     siteId={siteId}
                     articleId={article.id}
+                    refetch={refetch}
                   />
                 )}
 

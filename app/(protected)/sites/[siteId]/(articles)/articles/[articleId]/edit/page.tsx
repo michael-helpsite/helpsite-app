@@ -18,7 +18,7 @@ import { useArticle } from "@/hooks/articles/useArticle";
 export default function EditPage() {
   const { siteId, articleId } = useParams();
   const { siteCredentials, error } = useSiteCredentials(siteId);
-  const { data: article, isLoading } = useArticle(siteId, articleId);
+  const { data: article, isLoading, refetch } = useArticle(siteId, articleId);
 
   return (
     <>
@@ -59,6 +59,7 @@ export default function EditPage() {
           s3UploadSignature={siteCredentials.s3_upload_signature}
           article={article}
           articleId={articleId}
+          refetch={refetch}
         />
       )}
     </>

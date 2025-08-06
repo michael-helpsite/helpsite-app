@@ -15,5 +15,9 @@ export function useArticle(
   return useQuery({
     queryKey: ["article", siteId, articleId],
     queryFn: () => fetchArticle(siteId, articleId),
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 }
