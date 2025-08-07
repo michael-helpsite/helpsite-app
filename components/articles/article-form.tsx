@@ -123,6 +123,19 @@ export default function ArticleForm({
     }
   }, [article, currentUserId, reset]);
 
+  useEffect(() => {
+    if (
+      article?.text &&
+      editorRef.current &&
+      typeof editorRef.current.html?.set === "function"
+    ) {
+      const currentHtml = editorRef.current.html.get();
+      if (currentHtml !== article.text) {
+        editorRef.current.html.set(article.text);
+      }
+    }
+  }, [article?.text]);
+
   const { mutate, isPending } = useSaveArticle(siteId);
   const {
     mutate: mutateUpdate,
@@ -530,10 +543,12 @@ export default function ArticleForm({
                       field.onChange(newContent);
                       setHasUnsavedChanges(true);
                     }}
-                    onAutoSave={async (html, milestone) => {
+                    onAutoSave={async (html, saveType) => {
                       const payload = {
-                        text: html,
-                        save_type: milestone ? "milestone" : "autosave",
+                        article: {
+                          text: html,
+                          save_type: saveType,
+                        },
                       };
                       if (articleId) {
                         await handleAutoSave(payload);

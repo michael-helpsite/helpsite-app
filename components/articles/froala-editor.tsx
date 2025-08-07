@@ -7,7 +7,7 @@ import FroalaEditor from "react-froala-wysiwyg";
 import "froala-editor/css/froala_style.min.css";
 import "froala-editor/css/froala_editor.pkgd.min.css";
 
-// Froala JS Plugins
+// Froala Plugins (same as before)
 import "froala-editor/js/plugins/align.min.js";
 import "froala-editor/js/plugins/code_view.min.js";
 import "froala-editor/js/plugins/colors.min.js";
@@ -48,26 +48,28 @@ export default function TextEditor({
   onModelChange,
   onAutoSave,
 }: TextEditorProps) {
-  const lastSavedAt = useRef<number>(Date.now());
+  const lastMilestoneSaveAt = useRef<number>(Date.now());
   const latestContentRef = useRef<string>("");
 
-  // Fires every 10s, even if user is typing
   useEffect(() => {
     const interval = setInterval(() => {
       const content = latestContentRef.current;
       const now = Date.now();
-      const timeSinceLastSave = now - lastSavedAt.current;
+      const timeSinceMilestone = now - lastMilestoneSaveAt.current;
+
+      if (!content.trim()) return;
 
       const isMilestone =
-        timeSinceLastSave >= MILESTONE_MIN_MS &&
-        timeSinceLastSave <= MILESTONE_INTERVAL_MS;
+        timeSinceMilestone >= MILESTONE_MIN_MS &&
+        timeSinceMilestone <= MILESTONE_INTERVAL_MS;
 
       const saveType: SaveType = isMilestone ? "milestone" : "autosave";
 
-      lastSavedAt.current = now;
-
-      if (onAutoSave && content.trim()) {
+      if (onAutoSave) {
         onAutoSave(content, saveType);
+        if (isMilestone) {
+          lastMilestoneSaveAt.current = now;
+        }
       }
     }, AUTO_SAVE_INTERVAL_MS);
 
