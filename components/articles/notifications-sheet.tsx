@@ -35,48 +35,73 @@ export function NotificationsSheet({
   const [expandedId] = useState<string | null>(null);
   const supabase = useSupabaseBrowser();
   const { siteId } = useParams();
-
+  const router = useRouter();
+  const { toast } = useToast();
   const { data: session, status } = useSession();
 
   const user = {
     // @ts-ignore
-    id: status == "authenticated" ? session?.user_id : "",
+    id: status === "authenticated" ? session?.user_id : "",
   };
 
   const {
     data: notifications = [],
     isLoading,
     error,
+    refetch,
   } = useNotifications(supabase, user.id);
-
-  const { mutateAsync: updateNotification } = useUpdateNotification(supabase);
-  const { toast } = useToast();
-  const router = useRouter();
-
-  const formatDate = (isoDate: string) => {
-    const date = new Date(isoDate);
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  };
 
   const handleMarkAsRead = async (noteId: number) => {
     try {
-      await updateNotification({
-        // @ts-ignore
-        notificationId: noteId,
-        payload: { read: true },
-      });
+      const { error } = await supabase
+        .from("user_notifications")
+        .update({ read: true })
+        .eq("id", noteId);
+
+      if (error) throw error;
+
       toast({
         title: "Notification marked as read",
         description: "The notification has been marked as read.",
       });
+
+      refetch();
     } catch (err: any) {
-      const errors = err?.response?.data?.errors;
       toast({
         title: "Error",
-        description: errors ? errors.join(", ") : "Failed to mark as read.",
+        description: err.message || "Failed to mark as read.",
         variant: "destructive",
       });
     }
+  };
+
+  const handleDeleteNotification = async (noteId: number) => {
+    try {
+      const { error } = await supabase
+        .from("user_notifications")
+        .delete()
+        .eq("id", noteId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Notification deleted",
+        description: "The notification has been removed.",
+      });
+
+      refetch();
+    } catch (err: any) {
+      toast({
+        title: "Error",
+        description: err.message || "Failed to delete notification.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const formatDate = (isoDate: string) => {
+    const date = new Date(isoDate);
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
 
   return (
@@ -117,15 +142,18 @@ export function NotificationsSheet({
                   router.push(
                     `/sites/${siteId}/articles/${note.metadata.article_id}/edit`,
                   );
-                  //setExpandedId(isExpanded ? null : note.id);
                 }}
               >
                 <div className="flex justify-between items-start mb-1">
                   <div className="flex gap-2 items-start">
-                    <Avatar className="w-6 h-6">
-                      {/* Optional: replace with actual author avatar if available */}
-                      <AvatarFallback>{avatarAlt}</AvatarFallback>
-                    </Avatar>
+                    <div className="relative w-6 h-6">
+                      <Avatar className="w-6 h-6">
+                        <AvatarFallback>{avatarAlt}</AvatarFallback>
+                      </Avatar>
+                      {!note.read && (
+                        <span className="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-red-600 border-2 border-white" />
+                      )}
+                    </div>
                     <div>
                       <span className="text-xs text-gray-500 font-medium">
                         {note.metadata?.type === "article_request"
@@ -172,7 +200,7 @@ export function NotificationsSheet({
                               className="h-5 w-5"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                console.log("Delete clicked");
+                                handleDeleteNotification(note.id);
                               }}
                             >
                               <Image
