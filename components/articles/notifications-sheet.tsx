@@ -16,7 +16,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
-import { useUpdateNotification } from "@/hooks/notifications/useUpdateNotification";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import useSupabaseBrowser from "@/utils/supabase-browser";
@@ -32,7 +31,7 @@ export function NotificationsSheet({
   open,
   onOpenChange,
 }: NotificationsSheetProps) {
-  const [expandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const supabase = useSupabaseBrowser();
   const { siteId } = useParams();
   const router = useRouter();
@@ -57,19 +56,12 @@ export function NotificationsSheet({
         .from("user_notifications")
         .update({ read: true })
         .eq("id", noteId);
-
       if (error) throw error;
-
-      toast({
-        title: "Notification marked as read",
-        description: "The notification has been marked as read.",
-      });
-
       refetch();
     } catch (err: any) {
       toast({
         title: "Error",
-        description: err.message || "Failed to mark as read.",
+        description: err.message || "Failed to update.",
         variant: "destructive",
       });
     }
@@ -81,19 +73,12 @@ export function NotificationsSheet({
         .from("user_notifications")
         .delete()
         .eq("id", noteId);
-
       if (error) throw error;
-
-      toast({
-        title: "Notification deleted",
-        description: "The notification has been removed.",
-      });
-
       refetch();
     } catch (err: any) {
       toast({
         title: "Error",
-        description: err.message || "Failed to delete notification.",
+        description: err.message || "Failed to delete.",
         variant: "destructive",
       });
     }
@@ -131,24 +116,28 @@ export function NotificationsSheet({
 
           {notifications.map((note: any) => {
             const isExpanded = expandedId === note.id;
+            const description = note.content?.description ?? "";
+            const shortText = description.slice(0, 110);
+            const showMore = description.length > 110;
             const authorName = note?.metadata?.author?.name ?? "System";
-            const avatarAlt = authorName.charAt(0);
 
             return (
               <div
                 key={note.id}
-                className="relative p-3 rounded cursor-pointer group hover:bg-gray-100"
-                onClick={() => {
-                  router.push(
-                    `/sites/${siteId}/articles/${note.metadata.article_id}/edit`,
-                  );
-                }}
+                className={`relative p-3 rounded cursor-pointer group hover:bg-gray-100`}
               >
-                <div className="flex justify-between items-start mb-1">
+                <div
+                  className="flex justify-between items-start mb-1"
+                  onClick={() =>
+                    router.push(
+                      `/sites/${siteId}/articles/${note.metadata.article_id}/edit`,
+                    )
+                  }
+                >
                   <div className="flex gap-2 items-start">
                     <div className="relative w-6 h-6">
                       <Avatar className="w-6 h-6">
-                        <AvatarFallback>{avatarAlt}</AvatarFallback>
+                        <AvatarFallback>{authorName.charAt(0)}</AvatarFallback>
                       </Avatar>
                       {!note.read && (
                         <span className="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-red-600 border-2 border-white" />
@@ -218,6 +207,7 @@ export function NotificationsSheet({
                   </div>
                 </div>
 
+                {/* Content */}
                 <div className="ml-6 pl-1">
                   <div className="text-sm text-[#71717A] leading-5 font-semibold mb-1">
                     {note.metadata?.article_title ?? "(No title)"}
@@ -228,11 +218,37 @@ export function NotificationsSheet({
                   </div>
 
                   <div className="text-sm text-black whitespace-pre-wrap leading-5 mb-1">
-                    {isExpanded
-                      ? note.content?.description
-                      : `${note.content?.description?.slice(0, 100) ?? ""}${
-                          note.content?.description?.length > 100 ? "..." : ""
-                        }`}
+                    {isExpanded ? (
+                      <>
+                        {description}
+                        {showMore && (
+                          <button
+                            className="ml-1 text-xs text-muted-foreground underline"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedId(null);
+                            }}
+                          >
+                            less
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {shortText}
+                        {showMore && (
+                          <button
+                            className="ml-1 text-xs text-muted-foreground underline"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedId(note.id);
+                            }}
+                          >
+                            ...more
+                          </button>
+                        )}
+                      </>
+                    )}
                   </div>
 
                   <div className="text-[11px] text-gray-500 font-light">

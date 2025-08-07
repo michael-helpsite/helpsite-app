@@ -81,7 +81,7 @@ export function VersionHistorySheet({
         side="right"
         className="w-full h-full sm:max-w-[681px] p-0 pt-4 sm:pt-5 flex flex-col"
       >
-        <SheetHeader className="sm:h-[80px] h-[70px] px-3 border-b flex items-center justify-between">
+        <SheetHeader className="sm:h-[80px] h-[70px] px-6 border-b flex items-center justify-between">
           {previewVersion ? (
             <div className="flex flex-col mr-auto">
               <div className="flex items-center space-x-2">
@@ -113,11 +113,11 @@ export function VersionHistorySheet({
 
         <div className="flex-1 overflow-auto">
           {isLoading ? (
-            <div className="px-6 py-6 flex justify-center">
+            <div className="p-6 flex justify-center">
               <Loader2Icon className="animate-spin" />
             </div>
           ) : previewVersion ? (
-            <div className="px-6 py-8">
+            <div className="p-8">
               <h2 className="text-[24px] font-bold mb-2">
                 {previewVersion.title}
               </h2>
@@ -127,7 +127,7 @@ export function VersionHistorySheet({
               />
             </div>
           ) : (
-            <div className="px-6 py-6">
+            <div className="p-6">
               <Timeline defaultValue={0}>
                 {versions.map((version: any, index: number) => {
                   const hasMilestone = !!version.title;
@@ -161,6 +161,7 @@ export function VersionHistorySheet({
 
                       <TimelineContent>
                         <div className="group flex gap-4 items-center p-2 pr-4 rounded-lg hover:bg-gray-100 transition">
+                          {/* Avatar */}
                           <Avatar className="w-10 h-10 shrink-0">
                             {version.avatar_url ? (
                               <AvatarImage
@@ -174,6 +175,7 @@ export function VersionHistorySheet({
                             )}
                           </Avatar>
 
+                          {/* Metadata */}
                           <div className="flex flex-col flex-1">
                             <p className="text-sm text-gray-700 font-medium">
                               {version.created_at_human}
@@ -197,6 +199,7 @@ export function VersionHistorySheet({
                             </p>
                           </div>
 
+                          {/* Open Version (on hover) */}
                           {!isCurrent && (
                             <div className="opacity-0 group-hover:opacity-100 transition ml-auto">
                               <Button
@@ -219,7 +222,7 @@ export function VersionHistorySheet({
           )}
         </div>
 
-        <div className="border-t bg-white px-6 py-6 flex items-center justify-between">
+        <div className="border-t bg-white p-6 flex items-center justify-between">
           <Button type="button" variant="ghost" onClick={onClose}>
             Close
           </Button>
