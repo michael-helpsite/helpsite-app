@@ -49,15 +49,12 @@ export default function TextEditor({
   onAutoSave,
 }: TextEditorProps) {
   const lastSavedAt = useRef<number>(Date.now());
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestContentRef = useRef<string>("");
 
-  const debouncedAutoSave = (content: string) => {
-    latestContentRef.current = content;
-
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-    timeoutRef.current = setTimeout(() => {
+  // Fires every 10s, even if user is typing
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const content = latestContentRef.current;
       const now = Date.now();
       const timeSinceLastSave = now - lastSavedAt.current;
 
@@ -69,17 +66,13 @@ export default function TextEditor({
 
       lastSavedAt.current = now;
 
-      if (onAutoSave) {
+      if (onAutoSave && content.trim()) {
         onAutoSave(content, saveType);
       }
     }, AUTO_SAVE_INTERVAL_MS);
-  };
 
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
+    return () => clearInterval(interval);
+  }, [onAutoSave]);
 
   return (
     <FroalaEditor
@@ -90,8 +83,8 @@ export default function TextEditor({
           ...(config?.events || {}),
           contentChanged: function () {
             const html = this.html?.get?.() || "";
+            latestContentRef.current = html;
             onModelChange?.(html);
-            debouncedAutoSave(html);
           },
         },
       }}
