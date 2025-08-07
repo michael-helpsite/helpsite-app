@@ -40,6 +40,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import useSupabaseBrowser from "@/utils/supabase-browser";
 import { useCreateNotification } from "@/hooks/notifications/useCreateNotification";
 import { useSession } from "next-auth/react";
+import ArticleDropdown from "@/components/articles/article-dropdown";
 
 const schema = z.object({
   assignedTo: z.string().min(1, "Assigned team member is required"),
@@ -245,24 +246,43 @@ export function ArticleRequestModal({
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="relatedArticle"
-              render={() => (
-                <FormItem>
-                  <FormLabel>Relates to existing article?</FormLabel>
-                  <FormControl>
-                    <Input
-                      value={article?.title || "None"}
-                      disabled
-                      readOnly
-                      className="bg-gray-100"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {article ? (
+              <FormField
+                control={form.control}
+                name="relatedArticle"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>Relates to existing article?</FormLabel>
+                    <FormControl>
+                      <Input
+                        value={article.title || "None"}
+                        readOnly
+                        className="bg-gray-100"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ) : (
+              <FormField
+                control={form.control}
+                name="relatedArticle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Relates to existing article?</FormLabel>
+                    <FormControl>
+                      <ArticleDropdown
+                        siteId={siteId}
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             <DialogFooter className="flex justify-between pt-2">
               <Button
