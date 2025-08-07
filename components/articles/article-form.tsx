@@ -738,9 +738,10 @@ export default function ArticleForm({
 
                 {/* View History */}
                 {!isLoadingAccountPlan &&
-                  ["Plus", "Gold", "Enterprise"].includes(
-                    accountPlan?.current_product?.name,
-                  ) && (
+                  (accountPlan?.trial_period === true ||
+                    ["Plus", "Gold", "Enterprise"].includes(
+                      accountPlan?.current_product?.name,
+                    )) && (
                     <Button
                       variant="outline"
                       className="w-full justify-center gap-2 rounded-lg border border-gray-300 py-2"
