@@ -113,8 +113,17 @@ export function NotificationsSheet({
             const authorName = note?.metadata?.author?.name ?? "System";
             const avatarInitial = authorName.charAt(0);
             const description = note.content?.description ?? "";
-            const shortText = description.slice(0, 110);
-            const showMore = description.length > 110;
+
+            const MAX_LINES = 4;
+            const MAX_CHARS = 300;
+
+            const lines = description.split("\n");
+            const isLong =
+              lines.length > MAX_LINES || description.length > MAX_CHARS;
+
+            const visibleText = isExpanded
+              ? description
+              : lines.slice(0, MAX_LINES).join("\n").slice(0, MAX_CHARS);
 
             const navigateToArticle = () => {
               if (note.metadata?.article_id) {
@@ -153,7 +162,6 @@ export function NotificationsSheet({
                         {note.created_at ? formatDate(note.created_at) : ""}
                       </span>
 
-                      {/* ✅ Now shows on hover via group-hover */}
                       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white rounded-md p-1 ml-2">
                         <TooltipProvider>
                           <Tooltip>
@@ -230,37 +238,29 @@ export function NotificationsSheet({
                     </div>
 
                     <div className="text-[15px] text-black italic whitespace-pre-wrap leading-snug mb-1">
-                      {isExpanded ? (
-                        <>
-                          {description}
-                          {showMore && (
-                            <button
-                              className="ml-1 text-xs text-muted-foreground underline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setExpandedId(null);
-                              }}
-                            >
-                              less
-                            </button>
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          {shortText}
-                          {showMore && (
-                            <button
-                              className="ml-1 text-xs text-muted-foreground underline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setExpandedId(note.id);
-                              }}
-                            >
-                              ...more
-                            </button>
-                          )}
-                        </>
-                      )}
+                      {visibleText}
+                      {isLong &&
+                        (!isExpanded ? (
+                          <button
+                            className="ml-1 text-xs text-muted-foreground underline"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedId(note.id);
+                            }}
+                          >
+                            ...more
+                          </button>
+                        ) : (
+                          <button
+                            className="ml-1 text-xs text-muted-foreground underline"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedId(null);
+                            }}
+                          >
+                            less
+                          </button>
+                        ))}
                     </div>
 
                     <div className="text-sm italic text-gray-500 font-light">
