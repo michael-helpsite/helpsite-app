@@ -14,16 +14,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useArticleVersions } from "@/hooks/articles/useArticleVersions";
 import AddToVersionHistoryModal from "@/components/articles/add-to-version-history-modal";
-import {
-  Timeline,
-  TimelineContent,
-  TimelineHeader,
-  TimelineIndicator,
-  TimelineItem,
-  TimelineSeparator,
-  TimelineTitle,
-} from "@/components/ui/timeline";
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { LoadingButton } from "@/components/loading-button";
 import { useApplyArticleVersion } from "@/hooks/articles/useApplyArticleVersion";
@@ -54,12 +44,10 @@ export function VersionHistorySheet({
     siteId,
     articleId.toString(),
   );
-
   const { data: versions = [], isLoading } = useArticleVersions(
     siteId,
     articleId,
   );
-
   const { mutateAsync: mutateApply, isPending: isPendingMutateApply } =
     useApplyArticleVersion(siteId, articleId);
 
@@ -71,10 +59,7 @@ export function VersionHistorySheet({
         description: `Version ID ${versionId} has been reverted successfully.`,
       });
       refetch();
-
-      queryClient.refetchQueries({
-        queryKey: ["articles", siteId],
-      });
+      queryClient.refetchQueries({ queryKey: ["articles", siteId] });
       onClose();
     } catch (error: any) {
       toast({
@@ -88,15 +73,8 @@ export function VersionHistorySheet({
   const handleAutoSave = async (payload: any) => {
     try {
       await mutateUpdateAsync(payload);
-
-      queryClient.refetchQueries({
-        queryKey: ["articles", siteId],
-      });
-
-      queryClient.refetchQueries({
-        queryKey: ["article", siteId, articleId],
-      });
-
+      queryClient.refetchQueries({ queryKey: ["articles", siteId] });
+      queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
       queryClient.refetchQueries({
         queryKey: ["article_versions", siteId, articleId],
       });
@@ -123,21 +101,12 @@ export function VersionHistorySheet({
           save_type: "manual_add",
         },
       };
-
       await handleAutoSave(payload);
-
       queryClient.refetchQueries({
         queryKey: ["article_versions", siteId, articleId],
       });
-
-      queryClient.refetchQueries({
-        queryKey: ["articles", siteId],
-      });
-
-      queryClient.refetchQueries({
-        queryKey: ["article", siteId, articleId],
-      });
-
+      queryClient.refetchQueries({ queryKey: ["articles", siteId] });
+      queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
       toast({
         title: "Version added",
         description: "This version was saved to history.",
@@ -152,6 +121,8 @@ export function VersionHistorySheet({
       });
     }
   };
+
+  console.log(versions);
 
   return (
     <>
@@ -190,9 +161,9 @@ export function VersionHistorySheet({
             )}
           </SheetHeader>
 
-          <div className="flex-1 overflow-auto">
+          <div className="flex-1 overflow-auto px-4 sm:px-6 py-6">
             {isLoading ? (
-              <div className="px-6 py-6 flex justify-center">
+              <div className="flex justify-center py-8">
                 <Loader2Icon className="animate-spin" />
               </div>
             ) : previewVersion ? (
@@ -206,94 +177,108 @@ export function VersionHistorySheet({
                 />
               </div>
             ) : (
-              <div className="px-6 py-6">
-                <Timeline defaultValue={0}>
-                  {versions.map((version: any, index: number) => {
-                    const hasMilestone = !!version.title;
-                    const isCurrent = version.isCurrent;
+              <div className="ml-[-6.5rem]">
+                {versions.map((version: any) => {
+                  const isCurrent = version.isCurrent;
+                  const hasMilestone =
+                    version.save_type === "milestone" ||
+                    version.save_type === "manual_add";
 
-                    return (
-                      <TimelineItem key={version.id} step={index + 1}>
-                        <TimelineHeader>
-                          {hasMilestone ? (
-                            <>
-                              <TimelineSeparator className="bg-[#e0e0e0] w-[2px] min-h-[50px]" />
-                              <TimelineIndicator
-                                className={cn(
-                                  "w-3.5 h-3.5 mt-[2px]",
-                                  isCurrent
-                                    ? "bg-blue-600 border-blue-600"
-                                    : "bg-white border border-[#a1a1aa]",
-                                )}
-                              />
-                            </>
-                          ) : (
-                            <div className="w-[2px] min-h-[50px] bg-[#e0e0e0] ml-[6px] rounded-sm" />
-                          )}
-
-                          {isCurrent && (
-                            <TimelineTitle className="text-sm font-medium text-blue-600 ml-3">
-                              Current Version
-                            </TimelineTitle>
-                          )}
-                        </TimelineHeader>
-
-                        <TimelineContent>
-                          <div className="group flex gap-4 items-center p-2 pr-4 rounded-lg hover:bg-gray-100 transition">
-                            <Avatar className="w-10 h-10 shrink-0">
+                  return (
+                    <div
+                      key={version.id}
+                      className="relative pl-8 sm:pl-32 py-1 group"
+                    >
+                      <div
+                        className={`
+  flex flex-col sm:flex-row items-start mb-1 group-last:before:hidden 
+  before:absolute before:left-2 sm:before:left-0 before:h-full before:px-px before:bg-slate-300 
+  sm:before:ml-[6.5rem] before:self-start before:-translate-x-1/2 before:translate-y-3
+  ${
+    hasMilestone
+      ? "after:absolute after:left-2 sm:after:left-0 after:w-[6px] after:h-[6px] after:bg-white after:border-[2px] after:border-[color:var(--HelpSite-sidebar-ring,#A1A1AA)] after:box-content after:rounded-full sm:after:ml-[6.5rem] after:-translate-x-1/2 after:translate-y-1"
+      : ""
+  }
+`}
+                      >
+                        {version.save_type === "manual_add" ? (
+                          <div className="flex gap-[16px] mt-[-12px]">
+                            <Avatar className="w-10 h-10">
                               {version.avatar_url ? (
                                 <AvatarImage
                                   src={version.avatar_url}
                                   alt={version.saved_by}
+                                  height={40}
+                                  width={40}
                                 />
                               ) : (
                                 <AvatarFallback>
-                                  {version.saved_by?.charAt(0).toUpperCase()}
+                                  {version.saved_by?.[0]?.toUpperCase() ?? "?"}
                                 </AvatarFallback>
                               )}
                             </Avatar>
-
-                            <div className="flex flex-col flex-1">
-                              <p className="text-sm text-gray-700 font-medium">
+                            <div>
+                              <p className="text-sm font-semibold text-black leading-none">
+                                {version.title || "<Title>"}
+                              </p>
+                              <p className="text-sm text-muted-foreground truncate">
+                                {(version.text || "<Description>").slice(
+                                  0,
+                                  60,
+                                ) + (version.text?.length > 20 ? "…" : "")}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {version.saved_by}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
                                 {version.created_at_human}
                               </p>
-                              {version.title && (
-                                <button
-                                  type="button"
-                                  className="text-sm font-bold text-black text-left hover:underline"
-                                  onClick={() => {
-                                    router.push(
-                                      `/sites/${siteId}/articles/${version.article_id}/edit`,
-                                    );
-                                    onClose();
-                                  }}
-                                >
-                                  {version.title}
-                                </button>
+                            </div>
+                          </div>
+                        ) : (
+                          // ✅ default layout
+                          <div className="flex gap-[16px] items-center mt-[-12px]">
+                            <Avatar className="w-10 h-10">
+                              {version.avatar_url ? (
+                                <AvatarImage
+                                  src={version.avatar_url}
+                                  alt={version.saved_by}
+                                  height={40}
+                                  width={40}
+                                />
+                              ) : (
+                                <AvatarFallback>
+                                  {version.saved_by?.[0]?.toUpperCase() ?? "?"}
+                                </AvatarFallback>
                               )}
-                              <p className="text-sm text-gray-500">
+                            </Avatar>
+                            <div>
+                              <p className="text-sm font-medium leading-none text-foreground truncate mb-[2px]">
+                                {version.created_at_human}
+                              </p>
+                              <p className="text-sm font-normal leading-[20px] text-muted-foreground truncate">
                                 {version.saved_by}
                               </p>
                             </div>
-
-                            {!isCurrent && (
-                              <div className="opacity-0 group-hover:opacity-100 transition ml-auto">
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => setPreviewVersion(version)}
-                                >
-                                  Open Version
-                                </Button>
-                              </div>
-                            )}
                           </div>
-                        </TimelineContent>
-                      </TimelineItem>
-                    );
-                  })}
-                </Timeline>
+                        )}
+
+                        {!isCurrent && (
+                          <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPreviewVersion(version)}
+                            >
+                              Open Version
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -302,24 +287,13 @@ export function VersionHistorySheet({
             <Button type="button" variant="ghost" onClick={onClose}>
               Close
             </Button>
-            {!previewVersion ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsAddToHistoryOpen(true)}
-              >
-                + Add to version history
-              </Button>
-            ) : (
-              <LoadingButton
-                type="button"
-                variant="outline"
-                loading={isPendingMutateApply}
-                onClick={() => handleApplyVersion(previewVersion.id)}
-              >
-                Revert to this version
-              </LoadingButton>
-            )}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsAddToHistoryOpen(true)}
+            >
+              + Add to version history
+            </Button>
           </div>
         </SheetContent>
       </Sheet>
