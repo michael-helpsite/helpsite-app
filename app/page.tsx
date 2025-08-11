@@ -31,11 +31,14 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+// ⭐ ADDED
+import { Checkbox } from "@/components/ui/checkbox";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(6, "Password must be 8 characters or longer"),
   otp_attempt: z.string().optional(),
+  remember: z.boolean().optional().default(false), // ⭐ ADDED
 });
 
 const LoginPage = () => {
@@ -52,12 +55,12 @@ const LoginPage = () => {
       email: "",
       password: "",
       otp_attempt: "",
+      remember: false, // ⭐ ADDED
     },
     resolver: zodResolver(formSchema),
   });
 
   const { mutate: preOtp, isPending } = usePreOtp();
-
   const otpValue = form.watch("otp_attempt");
 
   const onSubmitLogin = async (data: z.infer<typeof formSchema>) => {
@@ -68,6 +71,7 @@ const LoginPage = () => {
       email: data.email,
       password: data.password,
       otp_attempt: data.otp_attempt,
+      remember: data.remember ? "1" : "0", // ⭐ ADDED
       redirect: false,
     });
 
@@ -270,6 +274,29 @@ const LoginPage = () => {
                           />
                         </FormControl>
                         <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  {/* ⭐ ADDED Remember Me */}
+                  <FormField
+                    control={form.control}
+                    name="remember"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center space-x-2">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={(v) => field.onChange(Boolean(v))}
+                            id="remember"
+                            className="h-5 w-5 rounded-sm border border-blue-400 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500 data-[state=checked]:text-white focus-visible:ring-1 focus-visible:ring-blue-500"
+                          />
+                        </FormControl>
+                        <FormLabel
+                          htmlFor="remember"
+                          className="text-sm font-normal cursor-pointer"
+                        >
+                          Remember me
+                        </FormLabel>
                       </FormItem>
                     )}
                   />

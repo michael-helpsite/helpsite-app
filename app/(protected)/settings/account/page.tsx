@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +20,39 @@ import { renderErrorList } from "@/lib/formatter";
 import { ErrorMessage } from "@/components/error-message";
 import { useDisableTwoFactor } from "@/hooks/two-factors/useDisableTwoFactor";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+
+/* ---------- helpers for pretty GMT label ---------- */
+const getOffsetLabel = (tz: string) => {
+  try {
+    const now = new Date();
+    const parts =
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        timeZoneName: "shortOffset",
+      }).formatToParts(now) || [];
+    const raw = parts.find((p) => p.type === "timeZoneName")?.value || "GMT";
+    // raw examples: "GMT+8", "GMT-5", "GMT"
+    const sign = raw.includes("-") ? "-" : "+";
+    const hasOffset = /GMT[+-]\d+/.test(raw);
+    const hoursNum = hasOffset ? Number(raw.replace("GMT", "")) : 0;
+    const hoursAbs = Math.abs(hoursNum);
+    const pretty = hasOffset
+      ? `GMT${sign}${String(hoursAbs).padStart(2, "0")}:00`
+      : "GMT";
+    const region = tz.split("/")[1]?.replace(/_/g, " ") || tz;
+    return `(${pretty}) ${region}`;
+  } catch {
+    return tz;
+  }
+};
 
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
@@ -53,12 +86,49 @@ export default function MyProfile() {
     },
   });
 
+  /* ---------- timezone state ---------- */
+  const localTZ = useMemo(
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    [],
+  );
+
+  const supportedTimeZones: string[] = useMemo(() => {
+    // @ts-ignore (Node < v20 polyfill)
+    const list = Intl.supportedValuesOf?.("timeZone");
+    return Array.isArray(list) && list.length
+      ? list
+      : [
+        "UTC",
+        "America/Los_Angeles",
+        "America/New_York",
+        "Europe/London",
+        "Europe/Paris",
+        "Asia/Manila",
+        "Asia/Singapore",
+        "Asia/Tokyo",
+        "Australia/Sydney",
+      ];
+  }, []);
+
+  const [timeZone, setTimeZone] = useState<string>(localTZ);
+  const [autoLocalTZ, setAutoLocalTZ] = useState<boolean>(true);
+  const [savingTZ, setSavingTZ] = useState<boolean>(false);
+
   useEffect(() => {
     if (user) {
       setValue("full_name", user.full_name || "");
       setValue("email", user.email || "");
+
+      setTimeZone(user.time_zone || user.timezone || localTZ);
+      setAutoLocalTZ(
+        typeof user?.auto_timezone === "boolean"
+          ? user.auto_timezone
+          : typeof user?.auto_time_zone === "boolean"
+            ? user.auto_time_zone
+            : true,
+      );
     }
-  }, [user, setValue]);
+  }, [user, setValue, localTZ]);
 
   const onSubmit = (formData: any) => {
     updateUser(formData, {
@@ -83,19 +153,14 @@ export default function MyProfile() {
 
   const handleDisableOTP = async () => {
     try {
-      await disableTwoFactor(user.id); // using mutateAsync, no arguments
-
+      await disableTwoFactor(user.id);
       toast({
         title: "Profile Updated",
         description: "You updated your account successfully.",
       });
-
-      queryClient.refetchQueries({
-        queryKey: ["user"],
-      });
+      queryClient.refetchQueries({ queryKey: ["user"] });
     } catch (error: any) {
       const errors = error?.response?.data?.errors;
-
       toast({
         title: "Something went wrong",
         description: renderErrorList(errors),
@@ -103,6 +168,41 @@ export default function MyProfile() {
         action: <ToastAction altText="Try again">Try again</ToastAction>,
       });
     }
+  };
+
+  /* ---------- timezone saving helpers ---------- */
+  const saveTimeZone = (payload: Record<string, any>) => {
+    setSavingTZ(true);
+    updateUser(payload, {
+      onSuccess: () => {
+        setSavingTZ(false);
+        toast({ title: "Saved", description: "Time zone preference updated." });
+      },
+      onError: (error) => {
+        setSavingTZ(false);
+        // @ts-ignore
+        const { errors } = error?.response?.data;
+        toast({
+          title: "Something went wrong",
+          description: renderErrorList(errors),
+          variant: "destructive",
+          action: <ToastAction altText="Try again">Try again</ToastAction>,
+        });
+      },
+    });
+  };
+
+  const onToggleAutoLocal = (checked: boolean) => {
+    setAutoLocalTZ(checked);
+    const next = checked ? localTZ : timeZone;
+    if (checked) setTimeZone(localTZ);
+    // adjust keys if your API uses different ones
+    saveTimeZone({ user: { time_zone: next, auto_timezone: checked } });
+  };
+
+  const onChangeSelectTZ = (value: string) => {
+    setTimeZone(value);
+    saveTimeZone({ user: { time_zone: value, auto_timezone: false } });
   };
 
   if (error) return <ErrorMessage error={error} resource="account" />;
@@ -194,19 +294,68 @@ export default function MyProfile() {
             >
               Update
             </LoadingButton>
+
+            {/* ---------- Time zone selector (auto-save) ---------- */}
+            <div className="pt-3">
+              <Separator />
+              <div className="pt-5">
+                <Label className="text-[#18181B] text-md font-medium leading-none">
+                  Time zone
+                </Label>
+
+                <div className="mt-2">
+                  <Select
+                    value={timeZone}
+                    onValueChange={(val) => onChangeSelectTZ(val)}
+                    disabled={autoLocalTZ}
+                  >
+                    <SelectTrigger className="w-full border border-[#E4E4E7] text-[#18181B] disabled:opacity-60 disabled:cursor-not-allowed">
+                      <SelectValue placeholder="Select time zone" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[300px] overflow-y-auto">
+                      {supportedTimeZones.map((tz) => (
+                        <SelectItem key={tz} value={tz}>
+                          {getOffsetLabel(tz)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2">
+                  <Checkbox
+                    id="auto-tz"
+                    checked={autoLocalTZ}
+                    onCheckedChange={(v) => onToggleAutoLocal(Boolean(v))}
+                    className="h-4 w-4 rounded-sm border border-blue-400 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500 data-[state=checked]:text-white [&_svg]:scale-90"
+                  />
+                  <label
+                    htmlFor="auto-tz"
+                    className="text-sm text-[#18181B] select-none cursor-pointer"
+                  >
+                    Automatically set to local timezone
+                  </label>
+
+                  {savingTZ && (
+                    <span className="ml-2 text-xs text-[#71717A]">Saving…</span>
+                  )}
+                </div>
+              </div>
+            </div>
+            {/* ---------- End Time zone selector ---------- */}
           </form>
 
           <Separator />
 
           {/* Two-Factor Authentication */}
-          <div className="py-5">
+          <div className="py-5 pt-6">
             <h3 className="text-[#18181B] text-lg font-medium leading-[28px]">
               Two-Factor Authentication
             </h3>
             <p className="text-[#71717A] text-sm leading-[20px]">
               Two-factor authentication adds an additional layer of protection.
             </p>
-            {user.otp_required_for_login ? (
+            {user?.otp_required_for_login ? (
               <LoadingButton
                 variant="outline"
                 className="text-[#DC2626] mt-4 transition-colors"
@@ -227,7 +376,6 @@ export default function MyProfile() {
             )}
           </div>
 
-          {/* Separator */}
           <Separator className="my-7" />
 
           {/* Delete Account */}

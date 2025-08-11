@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
-  ChevronsUpDown,
+  ChevronDown,
   Loader2,
   Search,
   Folder,
@@ -36,7 +36,6 @@ export default function CategoryDropdown({ siteId, value, onChange }: Props) {
 
   const filterCategories = (categories: any[], query: string): any[] => {
     const lower = query.toLowerCase();
-
     return categories
       .map((cat) => {
         const matches = cat.title.toLowerCase().includes(lower);
@@ -44,10 +43,7 @@ export default function CategoryDropdown({ siteId, value, onChange }: Props) {
           ? filterCategories(cat.subcategories, query)
           : [];
         if (matches || filteredChildren.length > 0) {
-          return {
-            ...cat,
-            subcategories: filteredChildren,
-          };
+          return { ...cat, subcategories: filteredChildren };
         }
         return null;
       })
@@ -75,15 +71,15 @@ export default function CategoryDropdown({ siteId, value, onChange }: Props) {
 
   if (isLoading) {
     return (
-      <div className="w-[280px] px-4 py-2 flex items-center justify-center border rounded-md">
-        <Loader2 className="animate-spin h-5 w-5 text-muted-foreground" />
+      <div className="w-full px-3 h-9 flex items-center justify-center border rounded-md">
+        <Loader2 className="animate-spin h-4 w-4 text-muted-foreground" />
       </div>
     );
   }
 
   if (isError || !categoriesData) {
     return (
-      <div className="w-[280px] px-4 py-2 border rounded-md text-sm text-red-500">
+      <div className="w-full px-3 h-9 flex items-center border rounded-md text-sm text-red-500">
         Failed to load categories.
       </div>
     );
@@ -93,27 +89,24 @@ export default function CategoryDropdown({ siteId, value, onChange }: Props) {
     <>
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
+          {/* Styled like shadcn SelectTrigger */}
           <Button
             variant="outline"
-            className="w-[280px] h-10 rounded-md justify-between px-3 py-2 bg-white border border-[#E4E4E7] text-left font-normal"
+            className="w-full h-9 rounded-md justify-between px-3 bg-white border border-[#E4E4E7] text-left font-normal"
           >
-            <div className="flex flex-col text-start leading-tight truncate">
-              <span className="text-sm font-medium text-black truncate">
-                {selectedCategory?.title ?? "Select a category"}
-              </span>
-              <span className="text-xs text-muted-foreground truncate">
-                {selectedCategory?.description ?? ""}
-              </span>
-            </div>
-            <ChevronsUpDown className="ml-2 h-4 w-4 text-muted-foreground" />
+            <span className="text-sm truncate">
+              {selectedCategory?.title ?? "Select a category"}
+            </span>
+            <ChevronDown className="ml-2 h-4 w-4 text-muted-foreground shrink-0" />
           </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
-          className="w-[320px] max-h-[400px] overflow-y-auto p-0"
+          // Make menu the same width as trigger
+          className="w-[--radix-dropdown-menu-trigger-width] max-h-[400px] overflow-y-auto p-0"
           align="start"
         >
-          {/* Search Input */}
+          {/* Search */}
           <div className="px-2 py-1 border-b">
             <div className="flex items-center gap-1 rounded-md px-2 py-1">
               <Search className="h-4 w-4 text-muted-foreground" />
@@ -138,42 +131,37 @@ export default function CategoryDropdown({ siteId, value, onChange }: Props) {
 
           {/* Category Items */}
           {filteredCategories.length === 0 ? (
-            <p className="p-2 text-muted-foreground text-sm">
-              No results found.
-            </p>
+            <p className="p-2 text-muted-foreground text-sm">No results found.</p>
           ) : (
             renderCategoryTree(filteredCategories, 0, value, onChange, setOpen)
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
       <NewCategoryDialog
         siteId={siteId}
         categories={categoriesData}
         open={openModal}
         setOpen={setOpenModal}
         onSuccess={(newCategory: any) => {
-          // Auto-select newly created category
-          if (newCategory && newCategory.id) {
-            onChange(newCategory.id.toString());
-          }
-          setOpenModal(false); // ensure modal closes
+          if (newCategory?.id) onChange(newCategory.id.toString());
+          setOpenModal(false);
         }}
       />
     </>
   );
 }
 
-// 🔁 Recursive nested rendering with vertical line + indent
+// Recursive renderer (uses inline marginLeft to avoid dynamic Tailwind classes)
 function renderCategoryTree(
   categories: any[],
   depth: number,
   selectedId: string | null,
   onSelect: (id: string) => void,
-  setOpen: (open: boolean) => void,
+  setOpen: (open: boolean) => void
 ): React.ReactNode[] {
   return categories.flatMap((category) => {
-    const isLeaf =
-      !category.subcategories || category.subcategories.length === 0;
+    const isLeaf = !category.subcategories || category.subcategories.length === 0;
     const Icon = isLeaf ? FileText : Folder;
 
     const current = (
@@ -186,25 +174,26 @@ function renderCategoryTree(
         className="flex justify-between items-center text-sm pr-2"
       >
         <div
-          className={`ml-${depth * 2} flex items-center gap-2 pl-3 border-l border-muted`}
+          className="flex items-center gap-2 pl-3 border-l border-muted"
+          style={{ marginLeft: depth * 8 }} // 8px * depth
         >
           <Icon className="w-4 h-4 text-muted-foreground" />
-          <span>{category.title}</span>
+          <span className="truncate">{category.title}</span>
         </div>
         {selectedId === category.id.toString() && (
-          <Check className="h-4 w-4 text-primary" />
+          <Check className="h-4 w-4 text-primary shrink-0" />
         )}
       </DropdownMenuItem>
     );
 
     const children = !isLeaf
       ? renderCategoryTree(
-          category.subcategories,
-          depth + 1,
-          selectedId,
-          onSelect,
-          setOpen,
-        )
+        category.subcategories,
+        depth + 1,
+        selectedId,
+        onSelect,
+        setOpen
+      )
       : [];
 
     return [current, ...children];
