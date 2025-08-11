@@ -32,9 +32,12 @@ import {
 
 import dynamic from "next/dynamic";
 
-const TextEditor = dynamic(() => import("@/components/articles/froala-editor"), {
-  ssr: false,
-});
+const TextEditor = dynamic(
+  () => import("@/components/articles/froala-editor"),
+  {
+    ssr: false,
+  },
+);
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import Image from "next/image";
 import React from "react";
@@ -49,25 +52,32 @@ import { useRollbar } from "@rollbar/react";
 import { VersionHistorySheet } from "@/components/articles/version-history-modal";
 import { useSession } from "next-auth/react";
 import { useGetAccountPlan } from "@/hooks/accounts/useGetAccountPlan";
+import { useUser } from "@/hooks/users/useUser";
 
 /** Local-time formatter used by the tooltip/popover */
 const formatLocal = (
   d: string | number | Date | undefined,
-  withSeconds = false
+  withSeconds = false,
+  tz?: string | null,
 ) => {
   if (!d) return "";
   const date = new Date(d);
+
   const datePart = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz || undefined, // ← use user timezone if provided
     month: "short",
     day: "2-digit",
     year: "numeric",
   }).format(date);
+
   const timePart = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz || undefined, // ← use user timezone if provided
     hour: "2-digit",
     minute: "2-digit",
     second: withSeconds ? "2-digit" : undefined,
     hour12: true,
   }).format(date);
+
   return `${datePart}, ${timePart}`;
 };
 
@@ -92,15 +102,16 @@ interface ArticleFormProps {
 }
 
 export default function ArticleForm({
-                                      froala_key,
-                                      s3UploadSignature,
-                                      siteId,
-                                      article,
-                                      articleId,
-                                      refetch,
-                                    }: ArticleFormProps) {
+  froala_key,
+  s3UploadSignature,
+  siteId,
+  article,
+  articleId,
+  refetch,
+}: ArticleFormProps) {
   const { data: accountPlan, isLoading: isLoadingAccountPlan } =
     useGetAccountPlan();
+  const { data: user } = useUser();
   const { toast } = useToast();
   const rollbar = useRollbar();
   const queryClient = useQueryClient();
@@ -159,7 +170,8 @@ export default function ArticleForm({
       typeof editorRef.current.html?.set === "function"
     ) {
       const currentHtml = editorRef.current.html.get();
-      if (currentHtml !== article.text) editorRef.current.html.set(article.text);
+      if (currentHtml !== article.text)
+        editorRef.current.html.set(article.text);
     }
   }, [article?.text]);
 
@@ -204,7 +216,9 @@ export default function ArticleForm({
             description: "Article was successfully updated.",
           });
           queryClient.refetchQueries({ queryKey: ["articles", siteId] });
-          queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
+          queryClient.refetchQueries({
+            queryKey: ["article", siteId, articleId],
+          });
           if (submitType == "done") {
             setDisableWarning(true);
             router.push(`/sites/${siteId}/articles`);
@@ -334,7 +348,11 @@ export default function ArticleForm({
         ],
         buttonsVisible: 6,
       },
-      moreMisc: { buttons: ["fullscreen", "print", "html"], align: "right", buttonsVisible: 3 },
+      moreMisc: {
+        buttons: ["fullscreen", "print", "html"],
+        align: "right",
+        buttonsVisible: 3,
+      },
     },
     paragraphFormat: {
       N: "Normal",
@@ -466,7 +484,8 @@ export default function ArticleForm({
                         keydown(this: any, e: any) {
                           if (e.key === "Enter") {
                             const selection = this.selection?.element();
-                            const isInsideBold = selection?.closest("b, strong");
+                            const isInsideBold =
+                              selection?.closest("b, strong");
                             const toolbarBoldActive = this.format.is("bold");
                             if (!toolbarBoldActive && isInsideBold) {
                               this.format.remove("bold");
@@ -474,21 +493,45 @@ export default function ArticleForm({
                           }
                         },
                         "file.error": (error: any, response: any) =>
-                          rollbar.error("Froala file upload error", { error, response }),
+                          rollbar.error("Froala file upload error", {
+                            error,
+                            response,
+                          }),
                         "filesManager.error": (error: any, response: any) =>
-                          rollbar.error("Froala files manager error", { error, response }),
+                          rollbar.error("Froala files manager error", {
+                            error,
+                            response,
+                          }),
                         "imageManager.error": (error: any, response: any) =>
-                          rollbar.error("Froala image manager error", { error, response }),
+                          rollbar.error("Froala image manager error", {
+                            error,
+                            response,
+                          }),
                         "save.error": (error: any, response: any) =>
-                          rollbar.error("Froala save error", { error, response }),
+                          rollbar.error("Froala save error", {
+                            error,
+                            response,
+                          }),
                         "video.codeError": (error: any, response: any) =>
-                          rollbar.error("Froala video code error", { error, response }),
+                          rollbar.error("Froala video code error", {
+                            error,
+                            response,
+                          }),
                         "video.linkError": (error: any, response: any) =>
-                          rollbar.error("Froala video link error", { error, response }),
+                          rollbar.error("Froala video link error", {
+                            error,
+                            response,
+                          }),
                         "video.error": (error: any, response: any) =>
-                          rollbar.error("Froala video upload error", { error, response }),
+                          rollbar.error("Froala video upload error", {
+                            error,
+                            response,
+                          }),
                         "image.error": (error: any, response: any) =>
-                          rollbar.error("Froala image upload error", { error, response }),
+                          rollbar.error("Froala image upload error", {
+                            error,
+                            response,
+                          }),
                       },
                     }}
                     onModelChange={(newContent: string) => {
@@ -496,7 +539,9 @@ export default function ArticleForm({
                       setHasUnsavedChanges(true);
                     }}
                     onAutoSave={async (html, saveType) => {
-                      const payload = { article: { text: html, save_type: saveType } };
+                      const payload = {
+                        article: { text: html, save_type: saveType },
+                      };
                       if (articleId) await handleAutoSave(payload);
                     }}
                   />
@@ -582,11 +627,17 @@ export default function ArticleForm({
                     className="mt-2 gap-4 flex justify-between"
                   >
                     <div className="flex items-center gap-2">
-                      <RadioGroupItem id="visibility-public" value="public_visibility" />
+                      <RadioGroupItem
+                        id="visibility-public"
+                        value="public_visibility"
+                      />
                       <Label htmlFor="visibility-public">Standard</Label>
                     </div>
                     <div className="flex items-center gap-2">
-                      <RadioGroupItem id="visibility-internal" value="internal_visibility" />
+                      <RadioGroupItem
+                        id="visibility-internal"
+                        value="internal_visibility"
+                      />
                       <Label htmlFor="visibility-internal">Internal</Label>
                     </div>
                   </RadioGroup>
@@ -646,7 +697,7 @@ export default function ArticleForm({
                 {!isLoadingAccountPlan &&
                   (accountPlan?.trial_period === true ||
                     ["Plus", "Gold", "Enterprise"].includes(
-                      accountPlan?.current_product?.name
+                      accountPlan?.current_product?.name,
                     )) && (
                     <Button
                       variant="outline"
@@ -720,7 +771,9 @@ export default function ArticleForm({
                             </div>
                             <div>
                               {formatLocal(
-                                article.updated_at || article.updated_at_date
+                                article.updated_at || article.updated_at_date,
+                                false,
+                                user?.time_zone,
                               )}
                             </div>
                           </button>
@@ -741,7 +794,8 @@ export default function ArticleForm({
                           on{" "}
                           {formatLocal(
                             article.updated_at || article.updated_at_date,
-                            true
+                            true,
+                            user?.time_zone,
                           )}
                           <br />
                           Created by{" "}
@@ -751,7 +805,8 @@ export default function ArticleForm({
                           on{" "}
                           {formatLocal(
                             article.created_at || article.created_at_date,
-                            true
+                            true,
+                            user?.time_zone,
                           )}
                         </div>
                       </TooltipContent>
@@ -770,7 +825,8 @@ export default function ArticleForm({
                           on{" "}
                           {formatLocal(
                             article.updated_at || article.updated_at_date,
-                            true
+                            true,
+                            user?.time_zone,
                           )}
                         </div>
                         <div>
@@ -781,7 +837,8 @@ export default function ArticleForm({
                           on{" "}
                           {formatLocal(
                             article.created_at || article.created_at_date,
-                            true
+                            true,
+                            user?.time_zone,
                           )}
                         </div>
                       </PopoverContent>
