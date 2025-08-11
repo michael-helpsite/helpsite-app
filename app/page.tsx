@@ -282,7 +282,7 @@ const LoginPage = () => {
                     control={form.control}
                     name="remember"
                     render={({ field }) => (
-                      <FormItem className="flex items-center space-x-2">
+                      <FormItem className="flex items-center space-x-2 space-y-0">
                         <FormControl>
                           <Checkbox
                             checked={field.value}

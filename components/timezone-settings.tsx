@@ -101,7 +101,7 @@ export default function TimezoneSettings() {
         queryClient.refetchQueries({ queryKey: ["user"] });
       },
       // @ts-ignore
-      onError: (error) => {
+      onError: (error: any) => {
         setSavingTZ(false);
         const { errors } = error?.response?.data || {};
         toast({
