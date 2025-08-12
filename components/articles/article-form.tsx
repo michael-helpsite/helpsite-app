@@ -239,14 +239,6 @@ export default function ArticleForm({
   const handleAutoSave = async (payload: any) => {
     try {
       await mutateUpdateAsync(payload);
-
-      queryClient.refetchQueries({
-        queryKey: ["articles", siteId],
-      });
-
-      queryClient.refetchQueries({
-        queryKey: ["article", siteId, articleId],
-      });
     } catch (error: any) {
       const { errors } = error?.response?.data || {};
       toast({
