@@ -14,7 +14,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useArticleVersions } from "@/hooks/articles/useArticleVersions";
 import AddToVersionHistoryModal from "@/components/articles/add-to-version-history-modal";
-import { useRouter } from "next/navigation";
 import { LoadingButton } from "@/components/loading-button";
 import { useApplyArticleVersion } from "@/hooks/articles/useApplyArticleVersion";
 import { useUpdateArticle } from "@/hooks/useUpdateArticle";
@@ -36,7 +35,6 @@ export function VersionHistorySheet({
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const router = useRouter();
   const [isAddToHistoryOpen, setIsAddToHistoryOpen] = useState(false);
   const [previewVersion, setPreviewVersion] = useState<any | null>(null);
 
