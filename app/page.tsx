@@ -31,14 +31,15 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-// ⭐ ADDED
 import { Checkbox } from "@/components/ui/checkbox";
+
+const STORAGE_KEY = "hs_remember_me"; // ⭐ store checkbox state in localStorage
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
-  password: z.string().min(6, "Password must be 8 characters or longer"),
+  password: z.string().min(8, "Password must be 8 characters or longer"),
   otp_attempt: z.string().optional(),
-  remember: z.boolean().optional().default(false), // ⭐ ADDED
+  remember: z.boolean().optional().default(false),
 });
 
 const LoginPage = () => {
@@ -55,10 +56,32 @@ const LoginPage = () => {
       email: "",
       password: "",
       otp_attempt: "",
-      remember: false, // ⭐ ADDED
+      remember: false,
     },
     resolver: zodResolver(formSchema),
   });
+
+  // ⭐ Load stored checkbox state on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored != null) {
+        form.setValue("remember", stored === "1");
+      }
+    } catch {}
+  }, [form]);
+
+  // ⭐ Save state to localStorage whenever it changes
+  useEffect(() => {
+    const sub = form.watch((values, { name }) => {
+      if (name === "remember") {
+        try {
+          localStorage.setItem(STORAGE_KEY, values.remember ? "1" : "0");
+        } catch {}
+      }
+    });
+    return () => sub.unsubscribe();
+  }, [form]);
 
   const { mutate: preOtp, isPending } = usePreOtp();
   const otpValue = form.watch("otp_attempt");
@@ -71,7 +94,7 @@ const LoginPage = () => {
       email: data.email,
       password: data.password,
       otp_attempt: data.otp_attempt,
-      remember: data.remember ? "1" : "0", // ⭐ ADDED
+      remember: data.remember ? "1" : "0", // pass to backend
       redirect: false,
     });
 
@@ -142,7 +165,6 @@ const LoginPage = () => {
         }
       }
     };
-
     trySubmit();
   }, [otpValue]);
 
@@ -277,7 +299,7 @@ const LoginPage = () => {
                       </FormItem>
                     )}
                   />
-                  {/* ⭐ ADDED Remember Me */}
+                  {/* ⭐ Remember Me */}
                   <FormField
                     control={form.control}
                     name="remember"
