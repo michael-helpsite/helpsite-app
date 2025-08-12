@@ -122,8 +122,6 @@ export function VersionHistorySheet({
     }
   };
 
-  console.log(versions);
-
   return (
     <>
       <Sheet open={open} onOpenChange={onClose}>
@@ -161,13 +159,13 @@ export function VersionHistorySheet({
             )}
           </SheetHeader>
 
-          <div className="flex-1 overflow-auto px-4 sm:px-6 py-6">
+          <div className="flex-1 overflow-auto px-4 sm:px-4 py-1">
             {isLoading ? (
               <div className="flex justify-center py-8">
                 <Loader2Icon className="animate-spin" />
               </div>
             ) : previewVersion ? (
-              <div className="px-6 py-8">
+              <div className="px-1 py-1">
                 <h2 className="text-[24px] font-bold mb-2">
                   {previewVersion.title}
                 </h2>
@@ -236,7 +234,6 @@ export function VersionHistorySheet({
                             </div>
                           </div>
                         ) : (
-                          // ✅ default layout
                           <div className="flex gap-[16px] items-center mt-[-12px]">
                             <Avatar className="w-10 h-10">
                               {version.avatar_url ? (
@@ -283,17 +280,30 @@ export function VersionHistorySheet({
             )}
           </div>
 
+          {/* Footer */}
           <div className="border-t bg-white px-6 py-6 flex items-center justify-between">
             <Button type="button" variant="ghost" onClick={onClose}>
               Close
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setIsAddToHistoryOpen(true)}
-            >
-              + Add to version history
-            </Button>
+            {previewVersion ? (
+              <LoadingButton
+                type="button"
+                variant="outline"
+                onClick={() => handleApplyVersion(previewVersion.id)}
+                loading={isPendingMutateApply}
+                disabled={previewVersion.isCurrent}
+              >
+                Revert to this version
+              </LoadingButton>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsAddToHistoryOpen(true)}
+              >
+                + Add to version history
+              </Button>
+            )}
           </div>
         </SheetContent>
       </Sheet>

@@ -7,7 +7,7 @@ import FroalaEditor from "react-froala-wysiwyg";
 import "froala-editor/css/froala_style.min.css";
 import "froala-editor/css/froala_editor.pkgd.min.css";
 
-// Froala Plugins (same as before)
+// Froala Plugins
 import "froala-editor/js/plugins/align.min.js";
 import "froala-editor/js/plugins/code_view.min.js";
 import "froala-editor/js/plugins/colors.min.js";
@@ -36,12 +36,13 @@ type SaveType = "autosave" | "milestone";
 interface TextEditorProps {
   config?: any;
   onModelChange?: (content: string) => void;
-  onAutoSave?: (content: string, saveType: SaveType) => void;
+  onAutoSave?: (content: string, saveType: SaveType) => void | Promise<void>;
 }
 
-const AUTO_SAVE_INTERVAL_MS = 10 * 1000; // 10 seconds
-const MILESTONE_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
-const MILESTONE_MIN_MS = 25 * 60 * 1000; // 25 minutes
+const AUTO_SAVE_INTERVAL_MS = 10 * 1000; // 10s
+const MILESTONE_INTERVAL_MS = 30 * 60 * 1000; // 30m
+const MILESTONE_MIN_MS = 25 * 60 * 1000; // 25m
+const IDLE_THRESHOLD_MS = 3000; // don't autosave if typing within last 3s
 
 export default function TextEditor({
   config,
@@ -50,6 +51,18 @@ export default function TextEditor({
 }: TextEditorProps) {
   const lastMilestoneSaveAt = useRef<number>(Date.now());
   const latestContentRef = useRef<string>("");
+  const isTypingRef = useRef<boolean>(false);
+  const stopTypingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Debounce helper to mark "not typing" after inactivity
+  const markTypingActivity = () => {
+    isTypingRef.current = true;
+    if (stopTypingTimerRef.current) clearTimeout(stopTypingTimerRef.current);
+    stopTypingTimerRef.current = setTimeout(() => {
+      isTypingRef.current = false;
+      stopTypingTimerRef.current = null;
+    }, IDLE_THRESHOLD_MS);
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -58,6 +71,9 @@ export default function TextEditor({
       const timeSinceMilestone = now - lastMilestoneSaveAt.current;
 
       if (!content.trim()) return;
+
+      // 🚫 Skip autosave while typing or within idle threshold window
+      if (isTypingRef.current) return;
 
       const isMilestone =
         timeSinceMilestone >= MILESTONE_MIN_MS &&
@@ -76,6 +92,12 @@ export default function TextEditor({
     return () => clearInterval(interval);
   }, [onAutoSave]);
 
+  useEffect(() => {
+    return () => {
+      if (stopTypingTimerRef.current) clearTimeout(stopTypingTimerRef.current);
+    };
+  }, []);
+
   return (
     <FroalaEditor
       tag="textarea"
@@ -83,11 +105,32 @@ export default function TextEditor({
         ...config,
         events: {
           ...(config?.events || {}),
+          // Fires frequently while editing; keep the latest HTML in a ref
           contentChanged: function () {
             const html = this.html?.get?.() || "";
             latestContentRef.current = html;
             onModelChange?.(html);
           },
+          // Mark typing on key activity (reliable even if contentChanged batches)
+          keydown: () => {
+            markTypingActivity();
+          },
+          keyup: () => {
+            markTypingActivity();
+          },
+          // IME composition handling (for asian languages, etc.)
+          compositionstart: () => {
+            isTypingRef.current = true;
+          },
+          compositionend: () => {
+            markTypingActivity();
+          },
+          // Save immediately on blur if you like:
+          // blur: () => {
+          //   if (onAutoSave && latestContentRef.current.trim()) {
+          //     onAutoSave(latestContentRef.current, "autosave");
+          //   }
+          // },
         },
       }}
       onModelChange={onModelChange}
