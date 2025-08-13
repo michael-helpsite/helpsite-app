@@ -97,14 +97,20 @@ export default function ArticleForm({
   );
 
   // Helper to format ISO -> human (fallback if API doesn't send *_human)
-  const formatHuman = (iso: string) =>
-    new Date(iso).toLocaleString(undefined, {
+  const formatHuman = (iso: string) => {
+    const d = new Date(iso);
+    const datePart = d.toLocaleDateString("en-US", {
       year: "numeric",
-      month: "short",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
+      month: "long",
+      day: "numeric",
     });
+    const timePart = d.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+    return `${datePart} at ${timePart}`;
+  };
 
   const {
     control,
