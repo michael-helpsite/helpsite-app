@@ -89,6 +89,23 @@ export default function ArticleForm({
   useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
 
+  const [localUpdatedAtHuman, setLocalUpdatedAtHuman] = useState<string | null>(
+    null,
+  );
+  const [localUpdatedByName, setLocalUpdatedByName] = useState<string | null>(
+    null,
+  );
+
+  // Helper to format ISO -> human (fallback if API doesn't send *_human)
+  const formatHuman = (iso: string) =>
+    new Date(iso).toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
   const {
     control,
     handleSubmit,
@@ -120,6 +137,9 @@ export default function ArticleForm({
         created_by_id:
           article.created_by_id?.toString() || currentUserId?.toString() || "",
       });
+
+      setLocalUpdatedAtHuman(null);
+      setLocalUpdatedByName(null);
     }
   }, [article, currentUserId, reset]);
 
@@ -236,9 +256,29 @@ export default function ArticleForm({
     }
   };
 
+  // 3) Update handleAutoSave to use the server response
   const handleAutoSave = async (payload: any) => {
     try {
-      await mutateUpdateAsync(payload);
+      const result = await mutateUpdateAsync(payload); // server returns the updated article
+
+      // Prefer fields from the API response; fall back to formatting ISO date
+      const updatedAtISO =
+        result?.updated_at ?? result?.article?.updated_at ?? null;
+
+      const updatedHuman =
+        result?.updated_at_human ??
+        (updatedAtISO ? formatHuman(updatedAtISO) : null);
+
+      const updatedBy =
+        result?.updated_by?.full_name ??
+        result?.article?.updated_by?.full_name ??
+        null;
+
+      // ✅ reflect autosave in UI immediately from server truth
+      if (updatedHuman) setLocalUpdatedAtHuman(updatedHuman);
+      if (updatedBy) setLocalUpdatedByName(updatedBy);
+
+      setHasUnsavedChanges(false);
     } catch (error: any) {
       const { errors } = error?.response?.data || {};
       toast({
@@ -735,11 +775,13 @@ export default function ArticleForm({
                 <div className="text-xs text-muted-foreground">
                   Draft last saved by{" "}
                   <span className="font-normal">
-                    {article.updated_by?.full_name || "<user_Name>"}
+                    {localUpdatedByName ||
+                      article.updated_by?.full_name ||
+                      "<user_Name>"}
                   </span>
                   <br />
                   <span>
-                    {article.updated_at_human || "Mon dd yyyy, 00:00 MM"}
+                    {localUpdatedAtHuman || article.updated_at_human || "—"}
                   </span>
                 </div>
 
