@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogHeader,
   DialogFooter,
@@ -30,9 +28,16 @@ const deleteSchema = z.object({
 
 type DeleteForm = z.infer<typeof deleteSchema>;
 
-export default function DeleteAccountModal() {
+interface DeleteAccountModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export default function DeleteAccountModal({
+  open,
+  onOpenChange,
+}: DeleteAccountModalProps) {
   const { toast } = useToast();
-  const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
   const { mutate: deleteUser, isPending } = useDeleteUser();
 
@@ -44,7 +49,7 @@ export default function DeleteAccountModal() {
     resolver: zodResolver(deleteSchema),
     // @ts-ignore
     defaultValues: { confirmText: "" },
-    mode: "onChange", // ✅ Real-time validation
+    mode: "onChange",
   });
 
   const onDelete = () => {
@@ -54,7 +59,7 @@ export default function DeleteAccountModal() {
           title: "Account Deleted",
           description: "Account was successfully deleted.",
         });
-        setIsOpen(false);
+        onOpenChange(false);
         router.push(`/`);
       },
       onError: (error) => {
@@ -71,15 +76,7 @@ export default function DeleteAccountModal() {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      {/* Trigger Button */}
-      <DialogTrigger asChild>
-        <Button variant="destructive" className="bg-[#DC2626] text-white mt-4">
-          Delete my account
-        </Button>
-      </DialogTrigger>
-
-      {/* Modal Content */}
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg rounded-lg">
         <DialogHeader>
           <DialogTitle className="text-[#18181B] text-lg font-medium leading-none text-center mb-4">
@@ -87,7 +84,6 @@ export default function DeleteAccountModal() {
           </DialogTitle>
         </DialogHeader>
 
-        {/* Body */}
         <p className="text-[#18181B] text-sm leading-[20px] mb-2">
           We’re sorry to see you go. Once you delete your account, all of your
           content will be permanently deleted.
@@ -102,7 +98,6 @@ export default function DeleteAccountModal() {
           instead.
         </p>
 
-        {/* Confirmation Form */}
         <form onSubmit={handleSubmit(onDelete)} className="space-y-4">
           <label className="text-[#18181B] text-sm font-medium leading-none block">
             To confirm deletion, type ‘delete’ below
@@ -117,17 +112,19 @@ export default function DeleteAccountModal() {
 
           <DialogFooter className="flex justify-between pt-4">
             <Button
+              type="button"
               variant="outline"
               className="bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7] rounded-md"
-              onClick={() => setIsOpen(false)}
+              onClick={() => onOpenChange(false)}
               disabled={isPending}
             >
               Cancel
             </Button>
+
             <LoadingButton
               type="submit"
               variant="destructive"
-              disabled={!isValid}
+              disabled={!isValid || isPending}
               loading={isPending}
               className="bg-[#DC2626] text-white rounded-md flex items-center gap-2"
             >
