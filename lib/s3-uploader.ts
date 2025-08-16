@@ -1,7 +1,7 @@
 export async function uploadToS3(
-    file: Blob,
-    filename: string,
-    s3UploadSignature: any,
+  file: Blob,
+  filename: string,
+  s3UploadSignature: any,
 ) {
   const key = `${s3UploadSignature.key_start}${filename}`;
   const formData = new FormData();
@@ -13,7 +13,7 @@ export async function uploadToS3(
   formData.append("signature", s3UploadSignature.signature);
   formData.append("Content-Type", file.type);
   formData.append("x-requested-with", "xhr");
-  formData.append("success_action_status", "201"); // ✅ Add this
+  formData.append("success_action_status", "201");
   formData.append("file", file);
 
   const uploadRes = await fetch(
@@ -29,5 +29,7 @@ export async function uploadToS3(
     throw new Error(`Failed to upload to S3: ${errText}`);
   }
 
-  return `https://${s3UploadSignature.bucket}.s3.amazonaws.com/${key}`;
+  const cdnBase = process.env.NEXT_PUBLIC_CDN_HOST;
+
+  return `${cdnBase}/${encodeURIComponent(key)}`;
 }
