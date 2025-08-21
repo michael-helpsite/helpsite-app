@@ -18,6 +18,17 @@ import { useToast } from "@/hooks/use-toast";
 import AuthorDropdown from "@/components/articles/author-dropdown";
 import { ArticleRequestModal } from "@/components/articles/article-request-modal";
 import CategorySelect from "@/components/category-select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import dynamic from "next/dynamic";
 
@@ -41,6 +52,34 @@ import { useRollbar } from "@rollbar/react";
 import { VersionHistorySheet } from "@/components/articles/version-history-modal";
 import { useSession } from "next-auth/react";
 import { useGetAccountPlan } from "@/hooks/accounts/useGetAccountPlan";
+import { useUser } from "@/hooks/users/useUser";
+
+/** Local-time formatter used by the tooltip/popover */
+const formatLocal = (
+  d: string | number | Date | undefined,
+  withSeconds = false,
+  tz?: string | null,
+) => {
+  if (!d) return "";
+  const date = new Date(d);
+
+  const datePart = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz || undefined, // ← use user timezone if provided
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  }).format(date);
+
+  const timePart = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz || undefined, // ← use user timezone if provided
+    hour: "2-digit",
+    minute: "2-digit",
+    second: withSeconds ? "2-digit" : undefined,
+    hour12: true,
+  }).format(date);
+
+  return `${datePart}, ${timePart}`;
+};
 
 const articleSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
@@ -72,6 +111,7 @@ export default function ArticleForm({
 }: ArticleFormProps) {
   const { data: accountPlan, isLoading: isLoadingAccountPlan } =
     useGetAccountPlan();
+  const { data: user } = useUser();
   const { toast } = useToast();
   const rollbar = useRollbar();
   const queryClient = useQueryClient();
@@ -156,9 +196,8 @@ export default function ArticleForm({
       typeof editorRef.current.html?.set === "function"
     ) {
       const currentHtml = editorRef.current.html.get();
-      if (currentHtml !== article.text) {
+      if (currentHtml !== article.text)
         editorRef.current.html.set(article.text);
-      }
     }
   }, [article?.text]);
 
@@ -205,14 +244,10 @@ export default function ArticleForm({
             title: "Article updated",
             description: "Article was successfully updated.",
           });
-
-          queryClient.refetchQueries({
-            queryKey: ["articles", siteId],
-          });
+          queryClient.refetchQueries({ queryKey: ["articles", siteId] });
           queryClient.refetchQueries({
             queryKey: ["article", siteId, articleId],
           });
-
           if (submitType == "done") {
             setDisableWarning(true);
             router.push(`/sites/${siteId}/articles`);
@@ -236,16 +271,11 @@ export default function ArticleForm({
             title: "Article created",
             description: "Article was successfully created.",
           });
-
-          queryClient.refetchQueries({
-            queryKey: ["articles", siteId],
-          });
-
+          queryClient.refetchQueries({ queryKey: ["articles", siteId] });
           setDisableWarning(true);
           const basePath = `/sites/${siteId}/articles`;
           const targetPath =
             submitType === "done" ? basePath : `${basePath}/${result.id}/edit`;
-
           router.push(targetPath);
         },
         onError: (error) => {
@@ -298,7 +328,7 @@ export default function ArticleForm({
 
   if (!s3UploadSignature) {
     console.error("Missing s3UploadSignature");
-    return null; // or show a loading spinner or fallback UI
+    return null;
   }
 
   const froalaS3 = {
@@ -322,7 +352,7 @@ export default function ArticleForm({
     toolbarButtons: {
       moreText: {
         buttons: [
-          "paragraphFormat", // enables heading dropdown
+          "paragraphFormat",
           "bold",
           "italic",
           "strikeThrough",
@@ -371,7 +401,6 @@ export default function ArticleForm({
         buttonsVisible: 3,
       },
     },
-    // ✅ This part is critical to enable headings
     paragraphFormat: {
       N: "Normal",
       H1: "Heading 1",
@@ -494,90 +523,65 @@ export default function ArticleForm({
                             setHasUnsavedChanges(true);
                           }
                         },
-
                         keyup(this: any) {
                           const selection = this.selection?.element();
                           const isInsideBold = selection?.closest("b, strong");
                           const toolbarBoldActive = this.format.is("bold");
-
                           if (!toolbarBoldActive && isInsideBold) {
                             this.format.remove("bold");
                           }
                         },
-
                         keydown(this: any, e: any) {
                           if (e.key === "Enter") {
                             const selection = this.selection?.element();
                             const isInsideBold =
                               selection?.closest("b, strong");
                             const toolbarBoldActive = this.format.is("bold");
-
                             if (!toolbarBoldActive && isInsideBold) {
                               this.format.remove("bold");
                             }
                           }
                         },
-
-                        "file.error": function (error: any, response: any) {
+                        "file.error": (error: any, response: any) =>
                           rollbar.error("Froala file upload error", {
                             error,
                             response,
-                          });
-                        },
-                        "filesManager.error": function (
-                          error: any,
-                          response: any,
-                        ) {
+                          }),
+                        "filesManager.error": (error: any, response: any) =>
                           rollbar.error("Froala files manager error", {
                             error,
                             response,
-                          });
-                        },
-                        "imageManager.error": function (
-                          error: any,
-                          response: any,
-                        ) {
+                          }),
+                        "imageManager.error": (error: any, response: any) =>
                           rollbar.error("Froala image manager error", {
                             error,
                             response,
-                          });
-                        },
-                        "save.error": function (error: any, response: any) {
+                          }),
+                        "save.error": (error: any, response: any) =>
                           rollbar.error("Froala save error", {
                             error,
                             response,
-                          });
-                        },
-                        "video.codeError": function (
-                          error: any,
-                          response: any,
-                        ) {
+                          }),
+                        "video.codeError": (error: any, response: any) =>
                           rollbar.error("Froala video code error", {
                             error,
                             response,
-                          });
-                        },
-                        "video.linkError": function (
-                          error: any,
-                          response: any,
-                        ) {
+                          }),
+                        "video.linkError": (error: any, response: any) =>
                           rollbar.error("Froala video link error", {
                             error,
                             response,
-                          });
-                        },
-                        "video.error": function (error: any, response: any) {
+                          }),
+                        "video.error": (error: any, response: any) =>
                           rollbar.error("Froala video upload error", {
                             error,
                             response,
-                          });
-                        },
-                        "image.error": function (error: any, response: any) {
+                          }),
+                        "image.error": (error: any, response: any) =>
                           rollbar.error("Froala image upload error", {
                             error,
                             response,
-                          });
-                        },
+                          }),
 
                         // ✅ CDN URL replacement logic
                         "image.uploaded": function (response: any) {
@@ -918,6 +922,100 @@ export default function ArticleForm({
                     </Button>
                   }
                 />
+
+                {/* Last edited (moved under Delete) — hover tooltip + click popover */}
+                <TooltipProvider delayDuration={150}>
+                  <Tooltip>
+                    <Popover>
+                      {/* Shared trigger for both hover & click */}
+                      <TooltipTrigger asChild>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            className="text-xs text-muted-foreground text-left mt-1 outline-none"
+                          >
+                            <div>
+                              Last edited by{" "}
+                              <span className="font-normal">
+                                {article.updated_by?.full_name || "HelpSite"}
+                              </span>
+                            </div>
+                            <div>
+                              {formatLocal(
+                                article.updated_at || article.updated_at_date,
+                                false,
+                                user?.time_zone,
+                              )}
+                            </div>
+                          </button>
+                        </PopoverTrigger>
+                      </TooltipTrigger>
+
+                      {/* Hover tooltip */}
+                      <TooltipContent
+                        side="left"
+                        align="start"
+                        className="max-w-sm bg-white border text-black"
+                      >
+                        <div className="text-xs leading-5">
+                          Edited by{" "}
+                          <b>
+                            {article.updated_by?.full_name || "<user_Name>"}
+                          </b>{" "}
+                          on{" "}
+                          {formatLocal(
+                            article.updated_at || article.updated_at_date,
+                            true,
+                            user?.time_zone,
+                          )}
+                          <br />
+                          Created by{" "}
+                          <b>
+                            {article.created_by?.full_name || "<user_Name>"}
+                          </b>{" "}
+                          on{" "}
+                          {formatLocal(
+                            article.created_at || article.created_at_date,
+                            true,
+                            user?.time_zone,
+                          )}
+                        </div>
+                      </TooltipContent>
+
+                      {/* Click popover */}
+                      <PopoverContent
+                        side="left"
+                        align="start"
+                        className="max-w-sm text-xs leading-5"
+                      >
+                        <div>
+                          Edited by{" "}
+                          <b>
+                            {article.updated_by?.full_name || "<user_Name>"}
+                          </b>{" "}
+                          on{" "}
+                          {formatLocal(
+                            article.updated_at || article.updated_at_date,
+                            true,
+                            user?.time_zone,
+                          )}
+                        </div>
+                        <div>
+                          Created by{" "}
+                          <b>
+                            {article.created_by?.full_name || "<user_Name>"}
+                          </b>{" "}
+                          on{" "}
+                          {formatLocal(
+                            article.created_at || article.created_at_date,
+                            true,
+                            user?.time_zone,
+                          )}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </Tooltip>
+                </TooltipProvider>
               </div>
             )}
           </CardContent>
@@ -942,7 +1040,6 @@ export default function ArticleForm({
         onClose={() => setRequestUpdateOpen(false)}
         onSubmit={(data: any) => {
           console.log("Request update submitted:", data);
-          // You can add API logic here
         }}
         // @ts-ignore
         siteId={siteId}

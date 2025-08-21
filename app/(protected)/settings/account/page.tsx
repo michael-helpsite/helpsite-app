@@ -20,6 +20,7 @@ import { renderErrorList } from "@/lib/formatter";
 import { ErrorMessage } from "@/components/error-message";
 import { useDisableTwoFactor } from "@/hooks/two-factors/useDisableTwoFactor";
 import { useQueryClient } from "@tanstack/react-query";
+import TimezoneSettings from "@/components/timezone-settings";
 
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
@@ -227,7 +228,8 @@ export default function MyProfile() {
             )}
           </div>
 
-          {/* Separator */}
+          <TimezoneSettings />
+
           <Separator className="my-7" />
 
           {/* Delete Account */}
