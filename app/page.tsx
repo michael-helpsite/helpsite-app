@@ -31,15 +31,11 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { Checkbox } from "@/components/ui/checkbox";
-
-const STORAGE_KEY = "hs_remember_me"; // store checkbox state in localStorage
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
-  password: z.string().min(8, "Password must be 8 characters or longer"),
+  password: z.string().min(6, "Password must be 8 characters or longer"),
   otp_attempt: z.string().optional(),
-  remember: z.boolean().optional().default(false),
 });
 
 const LoginPage = () => {
@@ -56,53 +52,22 @@ const LoginPage = () => {
       email: "",
       password: "",
       otp_attempt: "",
-      remember: false,
     },
     resolver: zodResolver(formSchema),
   });
 
-  // Load stored checkbox state on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored != null) {
-        form.setValue("remember", stored === "1");
-      }
-    } catch {}
-  }, [form]);
-
-  // Save state to localStorage whenever it changes
-  useEffect(() => {
-    const sub = form.watch((values, { name }) => {
-      if (name === "remember") {
-        try {
-          localStorage.setItem(STORAGE_KEY, values.remember ? "1" : "0");
-        } catch {}
-      }
-    });
-    return () => sub.unsubscribe();
-  }, [form]);
-
   const { mutate: preOtp, isPending } = usePreOtp();
+
   const otpValue = form.watch("otp_attempt");
 
   const onSubmitLogin = async (data: z.infer<typeof formSchema>) => {
     setLoading(true);
     setError("");
 
-    // Optional: set a simple UI cookie mirroring the checkbox (for defaulting the checkbox later)
-    try {
-      document.cookie = `hs_remember_me=${data.remember ? "1" : "0"}; Max-Age=${
-        60 * 60 * 24 * 60
-      }; Path=/`;
-    } catch {}
-
     const result = await signIn("credentials", {
       email: data.email,
       password: data.password,
       otp_attempt: data.otp_attempt,
-      // IMPORTANT: Devise expects remember_me, not "remember"
-      remember_me: data.remember ? "1" : "0",
       redirect: false,
     });
 
@@ -129,16 +94,14 @@ const LoginPage = () => {
   };
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
-    // ✅ If "Remember me" is checked, skip preOtp entirely and let the server decide (it will skip OTP).
-    if (data.remember) {
-      await onSubmitLogin(data);
-      return;
-    }
-
-    // Otherwise, do the pre-OTP probe once
     if (!otpCheck) {
       preOtp(
-        { user: { email: data.email } },
+        {
+          user: {
+            email: data.email,
+            password: data.password,
+          },
+        },
         {
           onSuccess: (result: any) => {
             setOtpCheck(true);
@@ -150,7 +113,7 @@ const LoginPage = () => {
           },
           onError: (error) => {
             // @ts-ignore
-            const { errors } = error?.response?.data || {};
+            const { errors } = error?.response?.data;
             toast({
               title: "Something went wrong",
               description: renderErrorList(errors),
@@ -175,8 +138,8 @@ const LoginPage = () => {
         }
       }
     };
+
     trySubmit();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [otpValue]);
 
   return (
@@ -307,29 +270,6 @@ const LoginPage = () => {
                           />
                         </FormControl>
                         <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  {/* Remember Me */}
-                  <FormField
-                    control={form.control}
-                    name="remember"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center space-x-2 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={(v) => field.onChange(Boolean(v))}
-                            id="remember"
-                            className="h-5 w-5 rounded-sm border border-blue-400 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500 data-[state=checked]:text-white focus-visible:ring-1 focus-visible:ring-blue-500"
-                          />
-                        </FormControl>
-                        <FormLabel
-                          htmlFor="remember"
-                          className="text-sm font-normal cursor-pointer"
-                        >
-                          Remember me
-                        </FormLabel>
                       </FormItem>
                     )}
                   />

@@ -129,6 +129,29 @@ export default function ArticleForm({
   useUnsavedChangesWarning(hasUnsavedChanges, disableWarning);
   const [submitType, setSubmitType] = useState<"done" | "continue">("done");
 
+  const [localUpdatedAtHuman, setLocalUpdatedAtHuman] = useState<string | null>(
+    null,
+  );
+  const [localUpdatedByName, setLocalUpdatedByName] = useState<string | null>(
+    null,
+  );
+
+  // Helper to format ISO -> human (fallback if API doesn't send *_human)
+  const formatHuman = (iso: string) => {
+    const d = new Date(iso);
+    const datePart = d.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+    const timePart = d.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+    return `${datePart} at ${timePart}`;
+  };
+
   const {
     control,
     handleSubmit,
@@ -160,6 +183,9 @@ export default function ArticleForm({
         created_by_id:
           article.created_by_id?.toString() || currentUserId?.toString() || "",
       });
+
+      setLocalUpdatedAtHuman(null);
+      setLocalUpdatedByName(null);
     }
   }, [article, currentUserId, reset]);
 
@@ -191,7 +217,10 @@ export default function ArticleForm({
           title: "Article deleted successfully",
           description: "Article was successfully deleted.",
         });
-        queryClient.refetchQueries({ queryKey: ["articles", siteId] });
+
+        queryClient.refetchQueries({
+          queryKey: ["articles", siteId],
+        });
         router.push(`/sites/${siteId}/articles`);
       },
       onError: (error) => {
@@ -263,11 +292,29 @@ export default function ArticleForm({
     }
   };
 
+  // 3) Update handleAutoSave to use the server response
   const handleAutoSave = async (payload: any) => {
     try {
-      await mutateUpdateAsync(payload);
-      queryClient.refetchQueries({ queryKey: ["articles", siteId] });
-      queryClient.refetchQueries({ queryKey: ["article", siteId, articleId] });
+      const result = await mutateUpdateAsync(payload); // server returns the updated article
+
+      // Prefer fields from the API response; fall back to formatting ISO date
+      const updatedAtISO =
+        result?.updated_at ?? result?.article?.updated_at ?? null;
+
+      const updatedHuman =
+        result?.updated_at_human ??
+        (updatedAtISO ? formatHuman(updatedAtISO) : null);
+
+      const updatedBy =
+        result?.updated_by?.full_name ??
+        result?.article?.updated_by?.full_name ??
+        null;
+
+      // ✅ reflect autosave in UI immediately from server truth
+      if (updatedHuman) setLocalUpdatedAtHuman(updatedHuman);
+      if (updatedBy) setLocalUpdatedByName(updatedBy);
+
+      setHasUnsavedChanges(false);
     } catch (error: any) {
       const { errors } = error?.response?.data || {};
       toast({
@@ -371,6 +418,9 @@ export default function ArticleForm({
     videoEditButtons: ["videoRemove", "videoSize"],
     videoResize: true,
   };
+
+  const cdnHost = process.env.NEXT_PUBLIC_CDN_HOST;
+  const s3UploadHost = "https://s3.amazonaws.com/helpsite-uploads";
 
   // @ts-ignore
   return (
@@ -532,6 +582,72 @@ export default function ArticleForm({
                             error,
                             response,
                           }),
+
+                        // ✅ CDN URL replacement logic
+                        "image.uploaded": function (response: any) {
+                          try {
+                            const res = JSON.parse(response);
+                            if (res && res.link) {
+                              const cdnLink = res.link.replace(
+                                s3UploadHost,
+                                cdnHost,
+                              );
+                              // @ts-ignore
+                              this.image.insert(
+                                cdnLink,
+                                false,
+                                null,
+                                // @ts-ignore
+                                this.image.get(),
+                              );
+                              return false; // Prevent Froala from inserting the S3 URL
+                            }
+                          } catch (e) {
+                            console.error(
+                              "Error replacing Froala image URL with CDN",
+                              e,
+                            );
+                          }
+                        },
+                        "image.inserted": function ($img: any) {
+                          const src = $img.attr("src");
+                          if (src && src.startsWith(s3UploadHost)) {
+                            const cdnSrc = src.replace(s3UploadHost, cdnHost);
+                            $img.attr("src", cdnSrc);
+                          }
+                        },
+                        "file.uploaded": function (response: any) {
+                          try {
+                            const res = JSON.parse(response);
+                            if (res && res.link) {
+                              res.link = res.link.replace(
+                                s3UploadHost,
+                                cdnHost,
+                              );
+                            }
+                          } catch (e) {
+                            console.error(
+                              "Error replacing Froala file URL with CDN",
+                              e,
+                            );
+                          }
+                        },
+                        "video.uploaded": function (response: any) {
+                          try {
+                            const res = JSON.parse(response);
+                            if (res && res.link) {
+                              res.link = res.link.replace(
+                                s3UploadHost,
+                                cdnHost,
+                              );
+                            }
+                          } catch (e) {
+                            console.error(
+                              "Error replacing Froala video URL with CDN",
+                              e,
+                            );
+                          }
+                        },
                       },
                     }}
                     onModelChange={(newContent: string) => {
@@ -540,9 +656,14 @@ export default function ArticleForm({
                     }}
                     onAutoSave={async (html, saveType) => {
                       const payload = {
-                        article: { text: html, save_type: saveType },
+                        article: {
+                          text: html,
+                          save_type: saveType,
+                        },
                       };
-                      if (articleId) await handleAutoSave(payload);
+                      if (articleId) {
+                        await handleAutoSave(payload);
+                      }
                     }}
                   />
                 </>
@@ -578,7 +699,9 @@ export default function ArticleForm({
             <Button
               type="button"
               variant="ghost"
-              onClick={() => setRequestUpdateOpen(true)}
+              onClick={() => {
+                setRequestUpdateOpen(true);
+              }}
               className="w-full justify-center gap-2 text-[#3B82F6] hover:bg-[#F0F7FF] hover:text-[#1D4ED8] font-normal text-sm"
             >
               <SquarePen className="h-5 w-5" />
@@ -693,6 +816,54 @@ export default function ArticleForm({
 
             {article && (
               <div className="space-y-4 pt-4">
+                {/* Created and Updated */}
+                <div className="text-[12px] leading-[16px] text-muted-foreground space-y-1">
+                  <p className="flex items-center gap-1">
+                    <span className="font-normal text-gray-500">Created:</span>
+                    {article.created_at_date || "2025-04-19"}
+                    <span className="flex items-center gap-1 ml-1">
+                      by
+                      <span className="flex items-center gap-1">
+                        <span className="rounded-full bg-gray-100 px-1 text-[10px] font-medium text-gray-500">
+                          vi
+                        </span>
+                        <span className="font-normal text-gray-500">
+                          {article.created_by?.full_name || "<username>"}
+                        </span>
+                      </span>
+                    </span>
+                  </p>
+                  <p className="flex items-center gap-1">
+                    <span className="font-normal text-gray-500">Updated:</span>
+                    {article.updated_at_date || "2025-04-20"}
+                    <span className="flex items-center gap-1 ml-1">
+                      by
+                      <span className="flex items-center gap-1">
+                        <span className="rounded-full bg-gray-100 px-1 text-[10px] font-normal text-gray-500">
+                          vi
+                        </span>
+                        <span className="font-normal text-gray-500">
+                          {article.updated_by?.full_name || "<username>"}
+                        </span>
+                      </span>
+                    </span>
+                  </p>
+                </div>
+
+                {/* Draft last saved */}
+                <div className="text-xs text-muted-foreground">
+                  Draft last saved by{" "}
+                  <span className="font-normal">
+                    {localUpdatedByName ||
+                      article.updated_by?.full_name ||
+                      "<user_Name>"}
+                  </span>
+                  <br />
+                  <span>
+                    {localUpdatedAtHuman || article.updated_at_human || "—"}
+                  </span>
+                </div>
+
                 {/* View History */}
                 {!isLoadingAccountPlan &&
                   (accountPlan?.trial_period === true ||

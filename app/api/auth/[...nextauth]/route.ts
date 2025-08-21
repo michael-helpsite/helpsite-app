@@ -10,31 +10,17 @@ const authOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
-        otp_attempt: { label: "OTP Attempt", type: "text" },
-        // ✅ include remember_me so we can forward to Rails/Devise
-        remember_me: { label: "Remember me", type: "text" }, // "1" or "0"
+        otp_attempt: { label: "OTP Attempt", type: "otp_attempt" },
       },
       async authorize(credentials) {
         try {
-          // ✅ forward remember_me and allow cookies so Rails can set its remember cookie
-          const res = await api.post(
-            "/api/login",
-            {
-              user: {
-                email: credentials?.email,
-                password: credentials?.password,
-                otp_attempt: credentials?.otp_attempt,
-                remember_me: credentials?.remember_me, // <- important
-              },
-            },
-            { withCredentials: true },
-          );
+          const res = await api.post("/api/login", { user: credentials });
 
           if (!res || !res.data) {
             throw new Error("Invalid credentials");
           }
 
-          const authHeader = res.headers?.["authorization"];
+          const authHeader = res.headers["authorization"];
           if (!authHeader || !authHeader.startsWith("Bearer ")) {
             throw new Error("Missing or invalid Authorization header");
           }
@@ -44,11 +30,10 @@ const authOptions = {
           const user = res.data;
           user.token = token;
           return user;
-        } catch (error: any) {
-          // Surface server-provided error when available
-          const msg =
-            error?.response?.data?.error || error?.message || "Login failed";
-          throw new Error(msg);
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+          // @ts-ignore
+          throw new Error(error.response.data.error);
         }
       },
     }),
@@ -71,7 +56,6 @@ const authOptions = {
         token.site_id = session.site_id;
         token.credentials = session.credentials;
       }
-
       return token;
     },
     async session({ session, token }: any) {
