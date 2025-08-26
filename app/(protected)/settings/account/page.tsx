@@ -22,6 +22,7 @@ import { useDisableTwoFactor } from "@/hooks/two-factors/useDisableTwoFactor";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetAccountPlan } from "@/hooks/accounts/useGetAccountPlan";
 import ActiveSubscriptionModal from "./active-subscription-modal";
+import TimezoneSettings from "@/components/timezone-settings";
 
 const profileSchema = z.object({
   full_name: z.string().min(3, "Full name must be at least 3 characters"),
@@ -236,6 +237,10 @@ export default function MyProfile() {
                 </Link>
               )}
             </div>
+
+            <Separator className="my-7" />
+
+            <TimezoneSettings />
 
             <Separator className="my-7" />
 
